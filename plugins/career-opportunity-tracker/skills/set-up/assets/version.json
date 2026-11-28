@@ -1,6 +1,6 @@
 {
-  "version": "4.4",
-  "notes": "Career Opportunity Tracker now comes as a Claude plugin. Everything it needs is included, so it no longer loads anything from other websites. Your records do not change.",
+  "version": "4.4.1",
+  "notes": "Fewer dead jobs. The job search now adds a job only after the company's own hiring system confirms it is open, keeps that proof with the job, never saves a summary in place of the real posting, and checks every new job again before it finishes. The prospect search applies the same proof rule to job postings it uses as signals. Your records do not change.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -22,6 +22,10 @@
     {
       "version": "4.4",
       "notes": "Career Opportunity Tracker now comes as a Claude plugin. Everything it needs is included, so it no longer loads anything from other websites. Your records do not change."
+    },
+    {
+      "version": "4.4.1",
+      "notes": "Fewer dead jobs. The job search now adds a job only after the company's own hiring system confirms it is open, keeps that proof with the job, never saves a summary in place of the real posting, and checks every new job again before it finishes. The prospect search applies the same proof rule to job postings it uses as signals. Your records do not change."
     }
   ]
 }
