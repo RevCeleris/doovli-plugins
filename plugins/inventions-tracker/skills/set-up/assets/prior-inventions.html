@@ -104,6 +104,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 .dhero a{color:#ffc23d}
 .dhero .dnote{color:#fff;border-left:3px solid #ffc23d;padding-left:10px}
 @media (prefers-color-scheme:dark){.dhero{background:#1c2f66}}
+.lookbtn{margin-left:auto;align-self:center;margin-bottom:4px}
 .subnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-6px}
 .exhbtn{font-weight:600}
 .exhbtn[aria-pressed="true"]{background:var(--gold);color:var(--navy);border-color:var(--gold)}
@@ -120,8 +121,6 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 .copyline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .copyline input{flex:1 1 320px;width:auto}
 .found{font-size:12px;color:var(--muted)}
-.lookpanel{border-left:4px solid var(--gold)}
-.lookpanel .btn.primary{font-size:15px;padding:10px 18px}
 .srcrow{display:grid;gap:6px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface)}
 .srcrow.flash{animation:flash 2.4s ease-out}
 .srcrow h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center}
@@ -146,6 +145,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
     <button class="tab" role="tab" data-tab="approval" aria-selected="false" type="button">Approval List<span class="badge" id="ap-badge" hidden></span></button>
     <button class="tab" role="tab" data-tab="register" aria-selected="false" type="button">Register</button>
     <button class="tab" role="tab" data-tab="settings" aria-selected="false" type="button" id="tab-settings" hidden>Settings</button>
+    <button class="btn primary sm lookbtn" id="look-btn" data-act="look-now" type="button" hidden>Look for new items now</button>
   </div>
   <div class="subnav"><button class="btn exhbtn" id="exh-btn" data-act="goto-exhibit" aria-pressed="false" type="button">Employment Prior Inventions Exhibit</button><div class="srcbar" id="srcbar" hidden></div></div>
 
@@ -161,7 +161,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.5.1";
+const APP_VERSION="2.5.2";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -223,8 +223,9 @@ function renderUpdate(){
   $("update-later").onclick=()=>S.db.doc("settings/update").update({dismissed:u.version}).catch(()=>{});
 }
 function renderSources(){
-  const bar=$("srcbar"),tb=$("tab-settings");
-  const show=S.loaded&&S.canWrite&&!!S.db;tb.hidden=!show;
+  const bar=$("srcbar"),tb=$("tab-settings"),lb=$("look-btn");
+  const show=S.loaded&&S.canWrite&&!!S.db;tb.hidden=!show;lb.hidden=!show;
+  if(show){const r=running("look");lb.disabled=!!r;lb.textContent=r?"Looking now...":"Look for new items now";lb.title=r?"Claude is looking for new items. You get a notification when it is done.":"Claude looks "+schedText(S.main.scheduleApplied)+". Change it in Settings."}
   if(!show){bar.hidden=true;return}
   bar.hidden=false;
   bar.innerHTML='<span class="lbl">Claude looks in:</span>'+SOURCES.map(([k,l])=>{const st=srcState(k);return '<button class="src '+st+'" type="button" data-act="src" data-src="'+k+'" title="'+esc(srcLong(k)+": "+(st==="on"?"on":st==="warn"?"on, but Claude could not reach it last time":"off")+". Change it in Settings.")+'">'+esc(l)+'</button>'}).join("");
@@ -250,7 +251,7 @@ function renderSettings(){
     '<div class="rowb"><label class="f">How often<select id="sched-freq">'+FREQ.map(([k,l])=>'<option value="'+k+'"'+(cur.freq===k?" selected":"")+'>'+esc(l)+'</option>').join("")+'</select></label>'+
     '<label class="f" id="sched-day-wrap"'+(cur.freq==="weekly"?"":" hidden")+'>Day<select id="sched-day">'+DAYS.map((d,i)=>'<option value="'+i+'"'+((+cur.day||1)===i?" selected":"")+'>'+d+'</option>').join("")+'</select></label>'+
     '<button class="btn primary sm" data-act="sched-save" type="button" style="align-self:end">Save</button>'+msgSpan("sched")+'</div>'+
-    '<p class="note">Each look uses some of your Claude plan\'s usage, so looking every day uses more. You can also start a look any time from the Dashboard.</p>'+
+    '<p class="note">Each look uses some of your Claude plan\'s usage, so looking every day uses more. You can also start a look any time with the Look for new items now button next to the tabs.</p>'+
     (cr?'':'<p class="note">To change it now, start a chat in Claude and send:</p>'+copyLine("Change how often my Inventions Tracker looks for new items to "+schedText(cur)+"."))+'</div>';
   h+='<div class="panel" id="sources"><h3>Where Claude looks</h3><p class="note">Turn a source on and Claude looks there right away. Turning one off keeps everything already found on your list.</p>'+SOURCES.map(x=>srcRow(x[0])).join("")+'</div>';
   v.innerHTML=h;
@@ -320,9 +321,7 @@ function renderDashboard(){
   if(!S.items.length)next="Your list is empty. Run the Setup Prompt in a new Claude chat to find your candidates.";
   else if(c.none||c.Discuss){const op=S.items.filter(isOpen).sort(sortItems),names=op.slice(0,3).map(itemLabel).join(", ")+(op.length>3?" and "+(op.length-3)+" more":"");next="Decide In or Out on "+names+". Open the Approval List: the item"+(op.length===1?" is":"s are")+" in the Needs your decision box at the top. Then go back to your setup chat and send: My approvals are done."}
   else next="Every item is decided. Review the Exhibit, then download it as Word or PDF and take it to your lawyer before you sign anything.";
-  const runL=running("look"),cr=canRun();
   let h='';
-  if(S.canWrite)h+='<div class="panel lookpanel"><div class="bar"><div><h3>Look for new items</h3><p class="note" style="margin-top:4px">Claude looks '+esc(schedText(m.scheduleApplied))+(m.lastLook?'. Last look: '+esc(dmy(new Date(m.lastLook))):'')+'. <a href="#settings" data-act="goto-settings">Change in Settings</a></p></div>'+(cr?'<button class="btn primary" data-act="look-now" type="button"'+(runL?' disabled':'')+'>'+(runL?'Looking now...':'Look for new items now')+'</button>':'')+'</div>'+(runL?'<p class="note">Claude is looking for new items now. This can take several minutes. You get a notification when it is done, and anything it finds waits in Needs your decision.</p>':'')+(cr?'':'<p class="note">To look now, start a chat in Claude and send:</p>'+copyLine("Look for new items for my Inventions Tracker."))+msgSpan("look")+'</div>';
   h+='<div class="strip">'+[["In",c.In],["Out",c.Out],["Discuss",c.Discuss,1],["Not set",c.none,1],["Dates to confirm",c.confirm,1]].concat(S.items.some(patOn)?[["Patents and applications",S.items.filter(patOn).length,2]]:[]).map(x=>x[2]&&x[1]?'<button class="stat" data-act="'+(x[2]===2?"goto-patents":"goto-needs")+'" type="button" title="Show these items"><b>'+x[1]+'</b><span>'+x[0]+'</span></button>':'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("")+'</div>';
   h+='<div class="panel"><h3>Next step</h3><p style="margin:0">'+esc(next)+'</p></div>';
   h+='<div class="panel"><h3>Document control</h3><div class="tw"><table class="t"><tbody>'+
@@ -486,7 +485,7 @@ document.addEventListener("click",async e=>{
   if(act==="src"){const k=b.dataset.src;showTab("settings");requestAnimationFrame(()=>{const el=$("srcrow-"+k);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}});return}
   if(act==="goto-exhibit"){showTab("exhibit");try{history.replaceState(null,"","#exhibit")}catch(_){location.hash="exhibit"}return}
   if(act==="goto-settings"){e.preventDefault();showTab("settings");return}
-  if(act==="look-now"){b.disabled=true;try{await fireTask("look","Look for new items",["MODE: LOOK NOW"]);toast("Claude is looking for new items now.")}catch(err){b.disabled=false;setMsg("look",err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.",true)}return}
+  if(act==="look-now"){if(!canRun()){toast("To look now, start a chat in Claude and send: Look for new items for my Inventions Tracker.");return}b.disabled=true;try{await fireTask("look","Look for new items",["MODE: LOOK NOW"]);toast("Claude is looking for new items now. You get a notification when it is done.")}catch(err){b.disabled=false;toast(err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.")}return}
   if(act==="sched-save"){const freq=$("sched-freq").value,day=+$("sched-day").value,sc=freq==="weekly"?{freq,day}:{freq};b.disabled=true;
     try{await S.db.doc("settings/main").update({schedule:sc});if(canRun()){await fireTask("schedule","Change the schedule to "+schedText(sc),["MODE: SET SCHEDULE"]);toast("Saved. Claude will look "+schedText(sc)+".")}else toast("Saved. Send the message below in a Claude chat to apply it.")}
     catch(err){b.disabled=false;setMsg("sched",err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not work. Try again in a minute.",true)}return}
