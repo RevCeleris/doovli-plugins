@@ -23,7 +23,7 @@ Everything is stored in your own Claude account, on the database of your Inventi
 - Lists of items found but not listed, questions for legal counsel, and the sources searched.
 - A revision history of changes to your list.
 
-If you choose to keep the list current, setup saves one short note to your Claude memory. If you turn on updates, setup creates one scheduled task in your Claude account, named "Inventions Tracker Updates". On the schedule you choose (once a month unless you change it, or any time you press Scan for new items now), it checks for a new version and looks for new items in the sources you allowed, and adds what it finds for you to approve.
+If you choose to keep the list current, setup saves one short note to your Claude memory. If you turn on updates, setup creates one scheduled task in your Claude account, named "Inventions Tracker Updates". On the schedule you choose (once a month unless you change it, or any time you press Scan for new items and updates), it checks for a new version and looks for new items in the sources you allowed, and adds what it finds for you to approve.
 
 ## Outside connections
 

@@ -1,4 +1,4 @@
 {
-  "version": "2.6.0",
-  "notes": "Settings now has a Manual only choice, so Claude scans only when you press Scan for new items now, and a Create design documents when Claude scans option. Each Register entry without a design document has a Create design document button. Keep It Current is always on: Claude asks to add each new build and gives it a version history. Your list does not change."
+  "version": "2.7.0",
+  "notes": "Scans now suggest updates to items when your work changes them; approve, edit or reject each one in Needs your decision. The Register has a search and filters, checkboxes for creating or approving design documents in bulk, and an Approve button on each design document. You can approve your list as version 1.0 from the Dashboard. Your list does not change."
 }

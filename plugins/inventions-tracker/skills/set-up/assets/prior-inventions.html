@@ -104,6 +104,16 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 .dhero a{color:#ffc23d}
 .dhero .dnote{color:#fff;border-left:3px solid #ffc23d;padding-left:10px}
 @media (prefers-color-scheme:dark){.dhero{background:#1c2f66}}
+.regbar{display:grid;gap:8px}
+.regbar .rowb input[type=search]{flex:1 1 240px;width:auto}
+.regbar select{width:auto}
+.regsel{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+.regsel input{width:auto;margin:0}
+.pill.draft{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.chg{margin:4px 0 0;padding-left:20px}
+.rejbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.rejbox input{flex:1 1 260px;width:auto}
 .lookbtn{margin-left:auto;align-self:center;margin-bottom:4px}
 .subnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-6px}
 .exhbtn{font-weight:600}
@@ -145,7 +155,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
     <button class="tab" role="tab" data-tab="approval" aria-selected="false" type="button">Approval List<span class="badge" id="ap-badge" hidden></span></button>
     <button class="tab" role="tab" data-tab="register" aria-selected="false" type="button">Register</button>
     <button class="tab" role="tab" data-tab="settings" aria-selected="false" type="button" id="tab-settings" hidden>Settings</button>
-    <button class="btn primary sm lookbtn" id="look-btn" data-act="look-now" type="button" hidden>Scan for new items now</button>
+    <button class="btn primary sm lookbtn" id="look-btn" data-act="look-now" type="button" hidden>Scan for new items and updates</button>
   </div>
   <div class="subnav"><button class="btn exhbtn" id="exh-btn" data-act="goto-exhibit" aria-pressed="false" type="button">Employment Prior Inventions Exhibit</button><div class="srcbar" id="srcbar" hidden></div></div>
 
@@ -161,7 +171,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.6.0";
+const APP_VERSION="2.7.0";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -172,7 +182,7 @@ const SOURCES=[["chats","Chats","your Claude chats"],["artifacts","Artifacts","t
 const FREQ=[["monthly","Once a month, on the 1st"],["weekly","Once a week"],["daily","Every day"],["manual","Manual only"]];
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const WHERE={chat:"Claude chat",artifact:"Artifact",memory:"Claude memory",drive:"Google Drive",gmail:"Gmail",github:"GitHub",manual:"Added by you",link:"Link"};
-const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null};
+const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null,regSel:new Set(),regQ:"",regType:"",regQuick:"",rejecting:null,propEdit:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=x=>Array.isArray(x)?x:[];
@@ -225,7 +235,7 @@ function renderUpdate(){
 function renderSources(){
   const bar=$("srcbar"),tb=$("tab-settings"),lb=$("look-btn");
   const show=S.loaded&&S.canWrite&&!!S.db;tb.hidden=!show;lb.hidden=!show;
-  if(show){const r=running("look");lb.disabled=!!r;lb.textContent=r?"Scanning now...":"Scan for new items now";lb.title=r?"Claude is looking for new items. You get a notification when it is done.":"Claude looks "+schedText(S.main.scheduleApplied)+". Change it in Settings."}
+  if(show){const r=running("look");lb.disabled=!!r;lb.textContent=r?"Scanning now...":"Scan for new items and updates";lb.title=r?"Claude is looking for new items. You get a notification when it is done.":"Claude looks "+schedText(S.main.scheduleApplied)+". Change it in Settings."}
   if(!show){bar.hidden=true;return}
   bar.hidden=false;
   bar.innerHTML='<span class="lbl">Claude looks in:</span>'+SOURCES.map(([k,l])=>{const st=srcState(k);return '<button class="src '+st+'" type="button" data-act="src" data-src="'+k+'" title="'+esc(srcLong(k)+": "+(st==="on"?"on":st==="warn"?"on, but Claude could not reach it last time":"off")+". Change it in Settings.")+'">'+esc(l)+'</button>'}).join("");
@@ -252,7 +262,8 @@ function renderSettings(){
     '<label class="f" id="sched-day-wrap"'+(cur.freq==="weekly"?"":" hidden")+'>Day<select id="sched-day">'+DAYS.map((d,i)=>'<option value="'+i+'"'+((+cur.day||1)===i?" selected":"")+'>'+d+'</option>').join("")+'</select></label>'+
     '<button class="btn primary sm" data-act="sched-save" type="button" style="align-self:end">Save</button>'+msgSpan("sched")+'</div>'+
     '<label class="chk"><input type="checkbox" id="sched-dd"'+(m.autoDesignDocs?" checked":"")+'> Create design documents when Claude scans</label><p class="note" style="margin-top:-4px">Claude writes a design document for each item marked In that does not have one yet, up to 10 each scan. You can also create one for any item with the Create design document button on its Register entry.</p>'+
-    '<p class="note">Each scan uses some of your Claude plan\'s usage, so scanning every day uses more. You can also start a scan any time with the Scan for new items now button next to the tabs.</p>'+
+    (cur.freq==="manual"?'<p class="note">With Manual only, Claude also stops asking to add new builds in your chats. Use Scan for new items and updates when you want it to look.</p>':'<p class="note">Claude also asks in your chats to add each new thing you build, and gives each new build a version history.</p>')+
+    '<p class="note">Each scan uses some of your Claude plan\'s usage, so scanning every day uses more. You can also start a scan any time with the Scan for new items and updates button next to the tabs.</p>'+
     (cr?'':'<p class="note">To change it now, start a chat in Claude and send:</p>'+copyLine("Change how often my Inventions Tracker looks for new items to "+schedText(cur)+"."))+'</div>';
   h+='<div class="panel" id="sources"><h3>Where Claude looks</h3><p class="note">Turn a source on and Claude looks there right away. Turning one off keeps everything already found on your list.</p>'+SOURCES.map(x=>srcRow(x[0])).join("")+'</div>';
   v.innerHTML=h;
@@ -270,7 +281,7 @@ function hasMatch(i){return !!(i.possibleMatch&&i.possibleMatch.id)}
 function srcOn(){return Array.isArray(S.main.sources)?S.main.sources:["chats","artifacts","memory"]}
 function srcState(k){if(!srcOn().includes(k))return "off";return arr(S.main.unreachable).includes(k)?"warn":"on"}
 function srcLong(k){return k==="drive"?"Google Drive":(SOURCES.find(x=>x[0]===k)||[k,k])[1]}
-function schedText(s){s=s||{};return s.freq==="manual"?"only when you press Scan for new items now":s.freq==="daily"?"every day":s.freq==="weekly"?"every "+DAYS[+s.day||0]:"once a month, on the 1st"}
+function schedText(s){s=s||{};return s.freq==="manual"?"only when you press Scan for new items and updates":s.freq==="daily"?"every day":s.freq==="weekly"?"every "+DAYS[+s.day||0]:"once a month, on the 1st"}
 function canRun(){return !!(S.mcp&&S.tasks.update)}
 function running(kind,src){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>a.kind===kind&&(!src||a.source===src)&&a.status==="running"&&Date.parse(a.startedAt||0)>lim)}
 async function fireTask(kind,label,lines,extra){
@@ -280,6 +291,10 @@ async function fireTask(kind,label,lines,extra){
   catch(e){await S.db.doc("activity/"+id).update({status:"failed",finishedAt:nowIso(),result:"Did not start"}).catch(()=>{});throw e}
 }
 function copyLine(text){return '<div class="copyline"><input readonly value="'+esc(text)+'" aria-label="Message to send to Claude"><button class="btn sm" data-act="src-copy" type="button">Copy</button></div>'}
+function ddState(i){const d=arr(i.designDocs);if(!d.length)return "none";return d.every(x=>x.approved)?"approved":"draft"}
+function hasProp(i){return !!(i.proposed&&arr(i.proposed.changes).length)}
+function itemBusy(i){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>(a.kind==="design"||a.kind==="approve")&&a.status==="running"&&Date.parse(a.startedAt||0)>lim&&(arr(a.items).includes(i.id)||a.source===i.id))}
+function listReady(){return S.items.length&&!S.items.some(i=>isOpen(i)||hasMatch(i))}
 function srcRunning(k){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>a.kind==="source"&&a.source===k&&a.status==="running"&&Date.parse(a.startedAt||0)>lim)}
 function dmy(d){try{return new Intl.DateTimeFormat("en-GB",{timeZone:tzIana(),day:"numeric",month:"short",year:"numeric"}).format(d||new Date())}catch(e){return new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"}).format(d||new Date())}}
 function whereOf(u){u=String(u||"");if(/claude\.ai\/(chat|code)\//.test(u))return "chat";if(/claude\.ai\/artifact\//.test(u))return "artifact";if(/(drive|docs)\.google\.com/.test(u))return "drive";if(/mail\.google\.com/.test(u))return "gmail";if(/github\.com/.test(u))return "github";return "link"}
@@ -325,6 +340,7 @@ function renderDashboard(){
   let h='';
   h+='<div class="strip">'+[["In",c.In],["Out",c.Out],["Discuss",c.Discuss,1],["Not set",c.none,1],["Dates to confirm",c.confirm,1]].concat(S.items.some(patOn)?[["Patents and applications",S.items.filter(patOn).length,2]]:[]).map(x=>x[2]&&x[1]?'<button class="stat" data-act="'+(x[2]===2?"goto-patents":"goto-needs")+'" type="button" title="Show these items"><b>'+x[1]+'</b><span>'+x[0]+'</span></button>':'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("")+'</div>';
   h+='<div class="panel"><h3>Next step</h3><p style="margin:0">'+esc(next)+'</p></div>';
+  if(S.canWrite&&/^0\./.test(String(m.docVersion||"0.1")))h+='<div class="panel"><div class="bar"><div><h3>Approve your list</h3><p class="note" style="margin-top:4px">'+(listReady()?'Every item is decided. Approving makes this version 1.0 and records you as the approver. Later changes become 1.1, 1.2 and so on.':'Decide every item on the Approval List first, then approve the list as version 1.0.')+'</p></div><button class="btn primary" data-act="approve-list" type="button"'+(listReady()?'':' disabled')+'>Approve as version 1.0</button></div>'+msgSpan("appr")+'</div>';
   h+='<div class="panel"><h3>Document control</h3><div class="tw"><table class="t"><tbody>'+
     [["Document ID",m.docId||"Not set"],["Owner",(m.name||"")+(m.name?". Every item on this list is owned by "+m.name+" personally.":"")],["Classification","Confidential (Approval List and Register). The Exhibit is written for disclosure."],["Current version",m.docVersion||"0.1 (Draft, becomes 1.0 on approval)"],["Inventions Tracker version",APP_VERSION],["Review cycle","On every new invention, and before signing any employment or contractor agreement"],["Time zone","All times "+(m.timezone||"local")]].map(r=>'<tr><th style="width:200px">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div>';
   h+='<h3 style="font-size:15px">Revision history (oldest first)</h3><div class="tw"><table class="t"><thead><tr><th>Version</th><th>Date</th><th>Time</th><th>Author</th><th>Description of change</th><th>Approved by</th></tr></thead><tbody>'+
@@ -362,11 +378,16 @@ function patentsPanel(){const list=S.items.filter(patOn).sort(sortItems);if(!lis
   return '<div class="panel" id="patents"><h3>Patents and patent applications</h3><p class="note">Every item with Patent filed or granted? ticked, at any stage.</p><div class="tw"><table class="t"><thead><tr><th>ID</th><th>Item</th><th>Status</th><th>Patent or application number</th><th>Filed</th><th>Issued</th><th></th></tr></thead><tbody>'+
   list.map(i=>{const p=i.patent||{},num=patNumber(p),link=/^https:\/\//.test(p.url||"");return '<tr><td class="idc">'+esc(i.id)+'</td><td>'+esc(i.name)+'</td><td>'+esc(p.status||"")+(p.kind?'<br><span class="note">'+esc(p.kind)+'</span>':'')+'</td><td>'+(link?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(num)+'</a>':esc(num))+(p.office?'<br><span class="note">'+esc(p.office)+'</span>':'')+'</td><td>'+esc(p.filed||"")+'</td><td>'+esc(p.issued||"")+'</td><td><button class="btn sm" data-act="goto-row" data-id="'+esc(i._doc)+'" type="button">Go to row</button></td></tr>'}).join("")+'</tbody></table></div></div>'}
 function needsPanel(){
-  const mt=S.items.filter(hasMatch).sort(sortItems),op=S.items.filter(i=>isOpen(i)&&!hasMatch(i)).sort(sortItems),dt=S.items.filter(i=>!isOpen(i)&&needsDate(i)).sort(sortItems);
-  if(!op.length&&!dt.length&&!mt.length)return "";
+  const pu=S.items.filter(hasProp).sort(sortItems),mt=S.items.filter(hasMatch).sort(sortItems),op=S.items.filter(i=>isOpen(i)&&!hasMatch(i)).sort(sortItems),dt=S.items.filter(i=>!isOpen(i)&&needsDate(i)).sort(sortItems);
+  if(!op.length&&!dt.length&&!mt.length&&!pu.length)return "";
   const go=i=>'<button class="btn sm" data-act="goto-row" data-id="'+esc(i._doc)+'" type="button">Go to row</button>';
   const short=s=>{s=String(s||"");return s.length>140?s.slice(0,137).replace(/\s+\S*$/,"")+"...":s};
   let h='<div class="panel needs" id="needs"><h3>Needs your decision</h3><p class="note">Choose In, Out or Discuss right here, or use Go to row to see the item in the full list. Each item leaves this box once it is decided.</p>';
+  if(pu.length){
+    h+='<h3 style="font-size:15px">Suggested updates</h3><p class="note">Claude found new work that changes these items. Approve to apply the changes, Edit New Version to adjust them first, or Reject with a reason so Claude does not suggest them again.</p>';
+    pu.forEach(i=>{const pr=i.proposed;h+='<div class="srcrow" id="prop-'+esc(i._doc)+'"><h4>'+esc(i.id)+' '+esc(i.name)+'</h4><ul class="chg">'+arr(pr.changes).map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul>'+(arr(pr.sources).length?'<p class="note" style="margin:0">Based on: '+arr(pr.sources).map(s=>/^https?:\/\//.test(s.url||"")?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.label||"source")+'</a>':esc(s.label||"")).join(", ")+'</p>':'')+
+      (S.canWrite?(S.rejecting===i._doc?'<div class="rejbox"><input id="rej-reason" placeholder="Reason, so Claude does not suggest this again" aria-label="Reason for rejecting"><button class="btn danger sm" data-act="prop-reject-go" data-id="'+esc(i._doc)+'" type="button">Reject</button><button class="btn sm" data-act="prop-reject-cancel" type="button">Cancel</button></div>':'<div class="rowb"><button class="btn primary sm" data-act="prop-approve" data-id="'+esc(i._doc)+'" type="button">Approve</button><button class="btn sm" data-act="prop-edit" data-id="'+esc(i._doc)+'" type="button">Edit New Version</button><button class="btn danger sm" data-act="prop-reject" data-id="'+esc(i._doc)+'" type="button">Reject</button></div>'):'')+'</div>'});
+  }
   if(mt.length){
     h+='<h3 style="font-size:15px">Possible matches</h3><p class="note">Claude found these and thinks each may be the same invention as an item you already have. Same item merges them into one record and keeps the earliest dates. Different items keeps both.</p><div class="tw"><table class="t"><thead><tr><th>New item</th><th>May be the same as</th><th>Why</th><th></th></tr></thead><tbody>'+
       mt.map(i=>{const pm=i.possibleMatch,tg=S.items.find(x=>x.id===pm.id);return '<tr><td><b>'+esc(i.id)+'</b> '+esc(i.name)+'</td><td><b>'+esc(pm.id)+'</b> '+esc(tg?tg.name:"")+'</td><td>'+esc(pm.reason||"")+'</td><td class="rowb">'+(S.canWrite?'<button class="btn primary sm" data-act="merge" data-id="'+esc(i._doc)+'" type="button">Same item</button><button class="btn sm" data-act="not-same" data-id="'+esc(i._doc)+'" type="button">Different items</button>':'')+'<button class="btn sm" data-act="goto-row" data-id="'+esc(i._doc)+'" type="button">Go to row</button></td></tr>'}).join("")+'</tbody></table></div>';
@@ -417,23 +438,27 @@ function renderRegister(){
   const ins=S.items.filter(i=>/^in$/i.test(i.include)).sort(sortItems);
   let h='<div class="panel"><h3>Register</h3><p style="margin:0">One entry for every item marked In on the Approval List. Each entry covers the problem the item solves, the value it was designed to bring, how it works and what sets it apart, so any item can be explained without going back to the original work. Items marked Out are not carried here.</p></div>';
   if(!ins.length)h+='<div class="panel"><p class="empty" style="margin:0">No items are marked In yet.</p></div>';
+  else h+='<div class="panel regbar"><div class="rowb"><input type="search" id="reg-q" placeholder="Search ID, name or any text" aria-label="Search the Register" value="'+esc(S.regQ)+'"><select id="reg-type" aria-label="Type"><option value="">All types</option>'+TYPES.map(([k,l])=>'<option value="'+k+'"'+(S.regType===k?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select><select id="reg-quick" aria-label="Show"><option value="">All entries</option>'+[["none","No design document"],["draft","Design document not approved"],["pat","Has a patent"],["prop","Has a suggested update"]].map(([k,l])=>'<option value="'+k+'"'+(S.regQuick===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+(S.canWrite?'<div class="rowb"><label class="regsel"><input type="checkbox" id="reg-all"> Select all shown</label><span class="note" id="reg-count"></span><button class="btn sm" data-act="bulk-dd" type="button">Create design documents</button><button class="btn sm" data-act="bulk-approve" type="button">Approve design documents</button></div>':'<span class="note" id="reg-count"></span>')+'</div>';
   ins.forEach(i=>{
-    const ed=S.regEdit===i._doc;
-    h+='<div class="panel" id="reg-'+esc(i._doc)+'"><div class="bar"><h3>'+esc(i.id)+' '+esc(i.name)+'</h3>'+(S.canWrite&&!ed?'<span class="rowb">'+(S.sample&&!(i.problem||i.how)?'<button class="btn sm" data-act="reg-draft" data-id="'+esc(i._doc)+'" type="button">Draft with Claude</button>':'')+(!arr(i.designDocs).length?(running("design",i.id)?'<button class="btn sm" type="button" disabled>Creating design document...</button>':'<button class="btn sm" data-act="make-dd" data-id="'+esc(i._doc)+'" type="button">Create design document</button>'):'')+'<button class="btn sm" data-act="reg-edit" data-id="'+esc(i._doc)+'" type="button">Edit</button></span>':'')+'</div>';
+    const ed=S.regEdit===i._doc,dd=ddState(i),busy=itemBusy(i);
+    const hay=[i.id,i.name,i.what,i.problem,i.value,i.how,i.apart,i.related,arr(i.aka).join(' '),i.exhibitDesc].join(' ').toLowerCase();
+    h+='<div class="panel regentry" id="reg-'+esc(i._doc)+'" data-hay="'+esc(hay)+'" data-type="'+esc(i.type)+'" data-dd="'+dd+'" data-pat="'+(patOn(i)?1:0)+'" data-prop="'+(hasProp(i)?1:0)+'"><div class="bar"><h3>'+(S.canWrite?'<input type="checkbox" class="regchk" data-sel="'+esc(i._doc)+'"'+(S.regSel.has(i._doc)?' checked':'')+' aria-label="Select '+esc(i.id)+'" style="width:auto;margin-right:8px">':'')+esc(i.id)+' '+esc(i.name)+(dd==="draft"?' <span class="pill draft">Design document draft</span>':dd==="approved"?' <span class="pill ok">Design document approved</span>':'')+(hasProp(i)?' <span class="pill discuss">Suggested update</span>':'')+'</h3>'+(S.canWrite&&!ed?'<span class="rowb">'+(S.sample&&!(i.problem||i.how)?'<button class="btn sm" data-act="reg-draft" data-id="'+esc(i._doc)+'" type="button">Draft with Claude</button>':'')+(busy?'<button class="btn sm" type="button" disabled>'+(busy.kind==="approve"?'Approving...':'Creating design document...')+'</button>':dd==="none"?'<button class="btn sm" data-act="make-dd" data-id="'+esc(i._doc)+'" type="button">Create design document</button>':dd==="draft"?'<button class="btn sm" data-act="approve-dd" data-id="'+esc(i._doc)+'" type="button">Approve design document</button>':'')+'<button class="btn sm" data-act="reg-edit" data-id="'+esc(i._doc)+'" type="button">Edit</button></span>':'')+'</div>';
     h+='<div class="tw"><table class="t"><thead><tr><th>Type</th><th>Status</th><th>Conceived</th><th>Built</th></tr></thead><tbody><tr><td>'+esc(TYPE_NAME[i.type]||i.type)+'</td><td>'+esc(i.status||(i.type==="D"?"Designed, not built":"Built"))+'</td><td>'+dateHtml(i.conceived)+'</td><td>'+(i.type==="D"?"Not built":dateHtml(i.built))+'</td></tr></tbody></table></div>';
     if(ed){
-      h+='<div class="reg">'+regField(i,"problem","Problem it solves")+regField(i,"value","Value it was designed to bring")+regField(i,"how","How it works")+regField(i,"apart","What sets it apart")+regField(i,"related","Related (IDs and item names only)")+
+      h+='<div class="reg">'+regField(i,"what","What it is")+regField(i,"problem","Problem it solves")+regField(i,"value","Value it was designed to bring")+regField(i,"how","How it works")+regField(i,"apart","What sets it apart")+regField(i,"related","Related (IDs and item names only)")+
         '<label class="f">Design documents (one per line: link text | link)<textarea data-r="designDocsText">'+esc((S.regDraft[i._doc]||{}).designDocsText!=null?S.regDraft[i._doc].designDocsText:arr(i.designDocs).map(d=>(d.label||"")+" | "+(d.url||"")).join("\n"))+'</textarea></label>'+
         '<label class="f">Exhibit description (one or two general sentences, nothing confidential)<textarea data-r="exhibitDesc">'+esc((S.regDraft[i._doc]||{}).exhibitDesc!=null?S.regDraft[i._doc].exhibitDesc:(i.exhibitDesc||""))+'</textarea></label>'+
         '<div class="rowb"><button class="btn primary sm" data-act="reg-save" data-id="'+esc(i._doc)+'" type="button">Save</button><button class="btn sm" data-act="reg-cancel" type="button">Cancel</button>'+msgSpan("reg")+'</div></div>';
     } else {
       const P=(k,l)=>'<p><span class="lbl">'+l+'.</span> '+(i[k]?esc(i[k]):'<span class="empty">Not written yet.</span>')+'</p>';
-      h+='<div class="reg">'+P("what","What it is")+P("problem","Problem it solves")+P("value","Value it was designed to bring")+P("how","How it works")+P("apart","What sets it apart")+'<p><span class="lbl">Related.</span> '+(i.related?esc(i.related):'None.')+'</p>'+foundFull(i)+(arr(i.aka).length?'<p><span class="lbl">Also known as.</span> '+esc(arr(i.aka).join(", "))+'</p>':'')+(patOn(i)?patentView(i):'')+(arr(i.files).length?'<p><span class="lbl">Files and links.</span></p>'+filesView(i.files):'')+(arr(i.designDocs).length?'<p><span class="lbl">Design documents.</span> '+arr(i.designDocs).map(d=>/^https?:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.label||"Design document")+'</a>':esc(d.label)).join(", ")+'</p>':'')+'</div>';
+      h+='<div class="reg">'+P("what","What it is")+P("problem","Problem it solves")+P("value","Value it was designed to bring")+P("how","How it works")+P("apart","What sets it apart")+'<p><span class="lbl">Related.</span> '+(i.related?esc(i.related):'None.')+'</p>'+foundFull(i)+(arr(i.aka).length?'<p><span class="lbl">Also known as.</span> '+esc(arr(i.aka).join(", "))+'</p>':'')+(patOn(i)?patentView(i):'')+(arr(i.files).length?'<p><span class="lbl">Files and links.</span></p>'+filesView(i.files):'')+(arr(i.designDocs).length?'<p><span class="lbl">Design documents.</span> '+arr(i.designDocs).map(d=>(/^https?:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.label||"Design document")+'</a>':esc(d.label))+(d.approved?' <span class="pill ok">Approved, '+esc(d.approved.version||"1.0")+'</span>':' <span class="pill draft">Draft</span>')).join(", ")+'</p>':'')+'</div>';
     }
     h+='</div>';
   });
-  v.innerHTML=h;
+  v.innerHTML=h;applyRegFilter();
 }
+function applyRegFilter(){const q=S.regQ.toLowerCase().trim();let n=0,tot=0;document.querySelectorAll('#view-register .regentry').forEach(el=>{tot++;const ok=(!q||el.dataset.hay.includes(q))&&(!S.regType||el.dataset.type===S.regType)&&(!S.regQuick||(S.regQuick==="pat"?el.dataset.pat==="1":S.regQuick==="prop"?el.dataset.prop==="1":el.dataset.dd===S.regQuick));el.hidden=!ok;if(ok)n++});
+  const c=$("reg-count");if(c)c.textContent=n+" of "+tot+" shown"+(S.regSel.size?", "+S.regSel.size+" selected":"");const all=$("reg-all");if(all){const vis=[...document.querySelectorAll('#view-register .regentry:not([hidden]) .regchk')];all.checked=vis.length>0&&vis.every(x=>x.checked)}}
 function exhibitItems(){return S.items.filter(i=>/^in$/i.test(i.include)).sort(sortItems)}
 function renderExhibit(){
   const v=$("view-exhibit");if(!S.loaded){v.innerHTML="";return}
@@ -468,8 +493,12 @@ async function addRevision(desc){
   await S.db.doc("revisions/"+id).set({version:ver,date:today({year:"numeric",month:"2-digit",day:"2-digit"}).replace(/(\d+)\/(\d+)\/(\d+)/,"$3-$1-$2"),time:today({hour:"2-digit",minute:"2-digit",hour12:false}),author:m.name||"Owner",description:desc,approvedBy:m.name||"Owner",order:d.getTime()});
   if(parts)await S.db.doc("settings/main").update({docVersion:ver});
 }
-document.addEventListener("input",e=>{const f=e.target.closest("[data-fi][data-ff]");if(!f)return;const x=S.editFiles[+f.dataset.fi];if(x)x[f.dataset.ff]=f.value.trim()});
+document.addEventListener("input",e=>{if(e.target.id==="reg-q"){S.regQ=e.target.value;applyRegFilter();return}const f=e.target.closest("[data-fi][data-ff]");if(!f)return;const x=S.editFiles[+f.dataset.fi];if(x)x[f.dataset.ff]=f.value.trim()});
 document.addEventListener("change",async e=>{
+  if(e.target.id==="reg-type"){S.regType=e.target.value;applyRegFilter();return}
+  if(e.target.id==="reg-quick"){S.regQuick=e.target.value;applyRegFilter();return}
+  if(e.target.id==="reg-all"){document.querySelectorAll("#view-register .regentry:not([hidden]) .regchk").forEach(c=>{c.checked=e.target.checked;if(e.target.checked)S.regSel.add(c.dataset.sel);else S.regSel.delete(c.dataset.sel)});applyRegFilter();return}
+  if(e.target.classList&&e.target.classList.contains("regchk")){if(e.target.checked)S.regSel.add(e.target.dataset.sel);else S.regSel.delete(e.target.dataset.sel);applyRegFilter();return}
   if(e.target.id==="sched-freq"){const w=$("sched-day-wrap");if(w)w.hidden=e.target.value!=="weekly";return}
   const up=e.target.closest('[data-act="add-files"]');if(up){const list=Array.from(up.files||[]);up.value="";if(list.length)await addFiles(list);return}
   const s=e.target.closest('[data-act="incl"]');if(!s||!S.db)return;
@@ -484,14 +513,38 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
   const act=b.dataset.act;
   if(act==="src"){const k=b.dataset.src;showTab("settings");requestAnimationFrame(()=>{const el=$("srcrow-"+k);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}});return}
+  if(act==="approve-list"){if(!listReady())return;b.disabled=true;const m=S.main,nm=m.name||"Owner";
+    try{for(const r of S.revs)if(/pending/i.test(r.approvedBy||""))await S.db.doc("revisions/"+r._doc).update({approvedBy:nm});
+      const d=new Date();await S.db.doc("revisions/r-"+d.getTime()).set({version:"1.0",date:today({year:"numeric",month:"2-digit",day:"2-digit"}).replace(/(\d+)\/(\d+)\/(\d+)/,"$3-$1-$2"),time:today({hour:"2-digit",minute:"2-digit",hour12:false}),author:nm,description:"Approved as version 1.0.",approvedBy:nm,order:d.getTime()});
+      await S.db.doc("settings/main").update({docVersion:"1.0"});toast("Your list is approved as version 1.0.")}
+    catch(err){b.disabled=false;setMsg("appr","Could not save. Try again.",true)}return}
+  if(act==="prop-approve"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it||!hasProp(it))return;b.disabled=true;const pr=it.proposed,f=pr.fields||{},u={updatedAt:nowIso(),proposed:null,updateHistory:arr(it.updateHistory).concat([{at:nowIso(),changes:arr(pr.changes),outcome:"approved"}])};
+    ["what","problem","value","how","apart","related","exhibitDesc","status"].forEach(k=>{if(typeof f[k]==="string"&&f[k].trim())u[k]=f[k]});
+    try{await S.db.doc("items/"+it._doc).update(u);await addRevision("Updated "+it.id+" "+(it.name||"")+": "+arr(pr.changes).join("; "));toast(it.id+" updated. Saved.")}catch(err){b.disabled=false;toast("Could not save. Try again.")}return}
+  if(act==="prop-edit"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it||!hasProp(it))return;const f=it.proposed.fields||{},dr={};["what","problem","value","how","apart","related","exhibitDesc"].forEach(k=>{if(typeof f[k]==="string")dr[k]=f[k]});
+    S.regDraft[it._doc]=dr;S.regEdit=it._doc;S.propEdit=it._doc;renderRegister();showTab("register");requestAnimationFrame(()=>{const el=$("reg-"+it._doc);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});setMsg("reg","Claude's suggested text is filled in. Change it as you like, then Save.");return}
+  if(act==="prop-reject"){S.rejecting=b.dataset.id;renderApproval();requestAnimationFrame(()=>{const f=$("rej-reason");if(f)f.focus()});return}
+  if(act==="prop-reject-cancel"){S.rejecting=null;renderApproval();return}
+  if(act==="prop-reject-go"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it||!hasProp(it))return;const why=($("rej-reason")||{}).value||"";if(!why.trim()){toast("Add a short reason first.");return}
+    try{await S.db.doc("items/"+it._doc).update({updatedAt:nowIso(),proposed:null,rejectedUpdates:arr(it.rejectedUpdates).concat([{at:nowIso(),changes:arr(it.proposed.changes),reason:why.trim()}])});S.rejecting=null;toast("Rejected. Claude will not suggest those changes again.")}catch(err){toast("Could not save. Try again.")}return}
+  if(act==="approve-dd"||act==="bulk-dd"||act==="bulk-approve"){
+    const appr=act!=="bulk-dd";let list;
+    if(act==="approve-dd"){const it=S.items.find(x=>x._doc===b.dataset.id);list=it?[it]:[]}
+    else list=S.items.filter(i=>S.regSel.has(i._doc)&&!(document.getElementById("reg-"+i._doc)||{}).hidden).filter(i=>appr?ddState(i)==="draft":ddState(i)==="none").filter(i=>!itemBusy(i));
+    if(!list.length){toast(act==="bulk-dd"?"Check at least one entry without a design document.":"Check at least one entry with a draft design document.");return}
+    const ids=list.map(i=>i.id),msg=appr?"Approve the design documents for "+ids.join(", ")+" on my Inventions Tracker.":"Create design documents for "+ids.join(", ")+" on my Inventions Tracker.";
+    if(!canRun()){toast("To do this, start a chat in Claude and send: "+msg);return}
+    b.disabled=true;
+    try{await fireTask(appr?"approve":"design",(appr?"Approve design documents for ":"Create design documents for ")+ids.join(", "),[appr?"MODE: APPROVE DESIGN DOC":"MODE: DESIGN DOC","ITEMS: "+ids.join(", ")],{items:ids});S.regSel.clear();toast("Claude is working on "+ids.length+" design document"+(ids.length===1?"":"s")+". You get a notification when it is done.")}
+    catch(err){b.disabled=false;toast(err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.")}return}
   if(act==="make-dd"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it)return;
     if(!canRun()){toast("To create it, start a chat in Claude and send: Create a design document for "+it.id+" on my Inventions Tracker.");return}
     b.disabled=true;b.textContent="Creating design document...";
-    try{await fireTask("design","Create a design document for "+it.id,["MODE: DESIGN DOC","ITEM: "+it.id],{source:it.id});toast("Claude is writing the design document for "+it.id+". You get a notification when it is done.")}
+    try{await fireTask("design","Create a design document for "+it.id,["MODE: DESIGN DOC","ITEMS: "+it.id],{items:[it.id]});toast("Claude is writing the design document for "+it.id+". You get a notification when it is done.")}
     catch(err){b.disabled=false;b.textContent="Create design document";toast(err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.")}return}
   if(act==="goto-exhibit"){showTab("exhibit");try{history.replaceState(null,"","#exhibit")}catch(_){location.hash="exhibit"}return}
   if(act==="goto-settings"){e.preventDefault();showTab("settings");return}
-  if(act==="look-now"){if(!canRun()){toast("To look now, start a chat in Claude and send: Scan for new items for my Inventions Tracker.");return}b.disabled=true;try{await fireTask("look","Scan for new items",["MODE: LOOK NOW"]);toast("Claude is looking for new items now. You get a notification when it is done.")}catch(err){b.disabled=false;toast(err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.")}return}
+  if(act==="look-now"){if(!canRun()){toast("To look now, start a chat in Claude and send: Scan for new items and updates for my Inventions Tracker.");return}b.disabled=true;try{await fireTask("look","Scan for new items and updates",["MODE: LOOK NOW"]);toast("Claude is looking for new items now. You get a notification when it is done.")}catch(err){b.disabled=false;toast(err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.")}return}
   if(act==="sched-save"){const freq=$("sched-freq").value,day=+$("sched-day").value,sc=freq==="weekly"?{freq,day}:{freq},dd=!!($("sched-dd")&&$("sched-dd").checked);b.disabled=true;
     try{await S.db.doc("settings/main").update({schedule:sc,autoDesignDocs:dd});if(canRun()){await fireTask("schedule","Change how often Claude scans",["MODE: SET SCHEDULE"]);toast("Saved. Claude will scan "+schedText(sc)+".")}else toast("Saved. Send the message below in a Claude chat to apply it.")}
     catch(err){b.disabled=false;setMsg("sched",err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not work. Try again in a minute.",true)}return}
@@ -574,11 +627,12 @@ document.addEventListener("click",async e=>{
     try{await S.db.doc("settings/lists").set(Object.assign({},S.lists,{counsel:lines}));S.edit=null;renderApproval()}catch(err){setMsg("counsel","Could not save.",true)}
     return}
   if(act==="reg-edit"){S.regEdit=b.dataset.id;renderRegister();return}
-  if(act==="reg-cancel"){delete S.regDraft[S.regEdit];S.regEdit=null;renderRegister();return}
+  if(act==="reg-cancel"){S.propEdit=null;delete S.regDraft[S.regEdit];S.regEdit=null;renderRegister();return}
   if(act==="reg-save"){
     const box=$("reg-"+b.dataset.id),o={};box.querySelectorAll("[data-r]").forEach(f=>o[f.dataset.r]=f.value.trim());
-    o.designDocs=o.designDocsText.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|");return{label:(p[0]||"").trim(),url:(p[1]||"").trim()}});delete o.designDocsText;
-    try{await S.db.doc("items/"+b.dataset.id).update(Object.assign(o,{updatedAt:nowIso()}));delete S.regDraft[b.dataset.id];S.regEdit=null;renderRegister()}catch(err){setMsg("reg","Could not save. Try again.",true)}
+    const it0=S.items.find(x=>x._doc===b.dataset.id)||{};o.designDocs=o.designDocsText.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|"),url=(p[1]||"").trim(),old=arr(it0.designDocs).find(d=>d.url===url);return Object.assign({},old||{},{label:(p[0]||"").trim(),url})});delete o.designDocsText;
+    const fromProp=S.propEdit===b.dataset.id&&hasProp(it0);if(fromProp){o.proposed=null;o.updateHistory=arr(it0.updateHistory).concat([{at:nowIso(),changes:arr(it0.proposed.changes),outcome:"edited and approved"}])}
+    try{await S.db.doc("items/"+b.dataset.id).update(Object.assign(o,{updatedAt:nowIso()}));if(fromProp){await addRevision("Updated "+it0.id+" "+(it0.name||"")+": "+arr(it0.proposed.changes).join("; "));S.propEdit=null;toast(it0.id+" updated. Saved.")}delete S.regDraft[b.dataset.id];S.regEdit=null;renderRegister()}catch(err){setMsg("reg","Could not save. Try again.",true)}
     return}
   if(act==="reg-draft"){
     const it=S.items.find(i=>i._doc===b.dataset.id);if(!it||!S.sample)return;

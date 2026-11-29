@@ -3,7 +3,7 @@ name: keep-current
 description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, or ask to add something to my Inventions Tracker (my Prior Inventions page).
 ---
 
-# Inventions Tracker: Keep It Current (version 2.6.0)
+# Inventions Tracker: Keep It Current (version 2.7.0)
 
 My request: "Keep my Inventions Tracker current as I build new things."
 
@@ -12,6 +12,10 @@ My request: "Keep my Inventions Tracker current as I build new things."
 List my artifacts and use the web page whose title ends in "Prior Inventions" or "Inventions Tracker". If there is more than one, ask me once which to use. If there is none, tell me in one sentence that I can create it by starting a new chat and sending "Set up my Inventions Tracker", and stop.
 
 Read and write my page's data with the artifact data tools (named ArtifactData in some sessions, and db_get, db_list and db_write in others; load them via ToolSearch if needed), using my page link. The page keeps each item as a document in the "items" collection, revision history rows in "revisions", and its version and my details (name, time zone, start date) in "settings/main".
+
+## Manual only
+
+Read settings/main on my page first. If its schedule freq is "manual", do not ask me anything or add anything for a build I finished: stop. When I ask you directly to add something to my Inventions Tracker, still do it.
 
 ## When this runs
 
@@ -85,4 +89,4 @@ Keep it short: one line saying what you added, with the link to my page, then an
 
 ---
 
-Inventions Tracker, Keep It Current skill, version 2.6.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
+Inventions Tracker, Keep It Current skill, version 2.7.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
