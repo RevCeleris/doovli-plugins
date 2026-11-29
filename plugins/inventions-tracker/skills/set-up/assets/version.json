@@ -1,4 +1,4 @@
 {
-  "version": "2.4.0",
-  "notes": "Prior Inventions Tracker is now Inventions Tracker, in the Doovli colors. A new Settings tab lets you choose how often Claude looks for new items (every day, once a week or once a month) and turn each source on or off. The Dashboard has a Look for new items now button. When Claude finds a PDF or drawing in Google Drive or Gmail, it now saves a copy on your page and keeps the link to the original. Your list does not change."
+  "version": "2.5.0",
+  "notes": "Your page now has the Doovli look: the Doovli logo and tagline at the top, which open doovli.app in a new tab, and the title in a Doovli blue banner. The Exhibit tab is now called Employment Prior Inventions Exhibit. Your list does not change."
 }
