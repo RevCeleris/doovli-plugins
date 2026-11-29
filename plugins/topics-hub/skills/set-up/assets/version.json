@@ -1,4 +1,4 @@
 {
-  "version": "1.4",
-  "notes": "Topics Hub can now be installed as a Claude plugin, with everything it needs included. Your page and your topics do not change."
+  "version": "1.5",
+  "notes": "Topics Hub now uses the Doovli colors, and its buttons for the Prior Inventions page now say Inventions Tracker, the page's new name. Your page and your topics do not change."
 }

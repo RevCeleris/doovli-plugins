@@ -1,25 +1,25 @@
 ---
 name: keep-current
-description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, or ask to add something to my Prior Inventions page.
+description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, or ask to add something to my Inventions Tracker (my Prior Inventions page).
 ---
 
-# Prior Inventions Tracker: Keep It Current (version 2.3.1)
+# Inventions Tracker: Keep It Current (version 2.4.0)
 
-My request: "Keep my Prior Inventions page current as I build new things."
+My request: "Keep my Inventions Tracker current as I build new things."
 
 ## Find my page
 
-List my artifacts and use the web page whose title ends in "Prior Inventions" or "Prior Inventions Tracker". If there is more than one, ask me once which to use. If there is none, tell me in one sentence that I can create it by starting a new chat and sending "Set up my Prior Inventions Tracker", and stop.
+List my artifacts and use the web page whose title ends in "Prior Inventions" or "Inventions Tracker". If there is more than one, ask me once which to use. If there is none, tell me in one sentence that I can create it by starting a new chat and sending "Set up my Inventions Tracker", and stop.
 
 Read and write my page's data with the artifact data tools (named ArtifactData in some sessions, and db_get, db_list and db_write in others; load them via ToolSearch if needed), using my page link. The page keeps each item as a document in the "items" collection, revision history rows in "revisions", and its version and my details (name, time zone, start date) in "settings/main".
 
 ## When this runs
 
 - When I start building or designing something new: do step 1.
-- When I finish a new build or design, or say "add this to my Prior Inventions": do steps 2 to 5.
+- When I finish a new build or design, or say "add this to my Inventions Tracker" or "add this to my Prior Inventions": do steps 2 to 5.
 - When I file, receive or mention a patent or patent application: find the item it covers and offer to add the patent details to it (step 3).
 - When I make a material change to something already on my list: do step 1 for the change, then offer to update its Register entry.
-- When I say "Update my Prior Inventions Tracker" or "Update my Prior Inventions page": follow "Updating my page" in the plugin's set-up skill.
+- When I say "Update my Inventions Tracker" or "Update my Prior Inventions page": follow "Updating my page" in the plugin's set-up skill.
 
 ## 1. Document control on every new build
 
@@ -32,7 +32,7 @@ Every new build gets a document control block and a dated revision history, at t
 
 ## 2. Ask before adding
 
-When I finish, ask me one question: "Do you want to add [item name] to your Prior Inventions page?" If I say no, stop.
+When I finish, ask me one question: "Do you want to add [item name] to your Inventions Tracker?" If I say no, stop.
 
 ## 3. Draft the entry
 
@@ -66,7 +66,9 @@ PATENTS. If any record shows a patent or a patent application for an item, at an
 
 FOUND IN. Every item keeps found: a list of where it was found, one entry per record: {where ("chat", "artifact", "memory", "drive", "gmail" or "manual"), label (neutral text, such as "Claude chat, 26 Nov 2026" or "Drawing in Google Drive, 3 Mar 2025"; never a chat's, file's or message's own title), url (the link, or "" when there is none), date (the record's date)}. When the same invention turns up in another place, add that place to its found list. Never put found on the Exhibit.
 
-FILES. For a file that supports an item, such as a drawing, a CAD model, a photo or a patent filing in Drive or email, add {kind: "link", name (neutral, such as "Drawing, 3 Mar 2025"), url (the link to the file or message), addedAt (ISO now)} to the item's files list. Never copy the file itself.
+FILES. For a file that supports an item, such as a drawing, a CAD model, a photo or a patent filing in Drive or email, add {kind: "link", name (neutral, such as "Drawing, 3 Mar 2025"), url (the link to the file or message), addedAt (ISO now)} to the item's files list. Never copy the file itself, except as SAVED COPIES below allows.
+
+SAVED COPIES. When a supporting file you found in Google Drive or Gmail is a PDF or an image (PNG, JPEG, GIF or WebP) of 20 MB or less, also save a copy on my page: download it with the Drive or Gmail tool to a file in your workspace, get its SHA-256 fingerprint with Bash (sha256sum), upload it to my page with the Artifact tool's upload asset option, and add {kind: "upload", name (neutral, as above), assetId (the uploaded asset's id), contentType, size (bytes), sha256, sourceUrl (the link to the original file or message), addedAt (ISO now)} to the item's files list in place of the link entry. For any other file, or if the download or upload fails, add the link entry. Never save personal mail or anything that is not a record of the invention.
 
 
 - Never invent a date. When the only record shows that something existed by a date, write "On or before" that date. When there is no dated record, write "Confirm" and ask me. An exact date or a range I am confident of is fine.
@@ -83,4 +85,4 @@ Keep it short: one line saying what you added, with the link to my page, then an
 
 ---
 
-Prior Inventions Tracker, Keep It Current skill, version 2.3.1. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
+Inventions Tracker, Keep It Current skill, version 2.4.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.

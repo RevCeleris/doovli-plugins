@@ -13,10 +13,10 @@
    COLOUR and TYPE: ink sidebar, white canvas, cobalt for actions, green for active work and time saved; Inter Tight over Inter.
    LAYOUT: sidebar with views and topics, then command bar, stats, inbox, hubs and cards. Stacks on phones. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0c0d10);--surf:light-dark(#f4f5f7,#14161b);--card:light-dark(#ffffff,#191c22);
---ink:light-dark(#0f1115,#eef0f3);--muted:light-dark(#5b6270,#9aa1ad);--line:light-dark(#e5e7eb,#272b33);
---side:light-dark(#f1f4ff,#121a33);--sideink:light-dark(#1b2552,#e6ebff);--sidemut:light-dark(#5c6894,#9aa7d6);--sidehov:light-dark(#e3e9ff,#1c2647);--sidecur:light-dark(#d6e0ff,#26346a);--sideline:light-dark(#d9e1ff,#24305c);
---acc:light-dark(#2b59ff,#7a95ff);--accsoft:light-dark(#eef2ff,#1b2240);
+--bg:light-dark(#ffffff,#0d1426);--surf:light-dark(#edeff2,#121b33);--card:light-dark(#ffffff,#16213d);
+--ink:light-dark(#14213d,#e8edf8);--muted:light-dark(#4a5470,#9fb0d0);--line:light-dark(#d6e0f3,#26345a);
+--side:light-dark(#eef3ff,#121b33);--sideink:light-dark(#14213d,#e8edf8);--sidemut:light-dark(#4a5470,#9fb0d0);--sidehov:light-dark(#d6e0f3,#1c2a4f);--sidecur:light-dark(#c9d6f0,#26386a);--sideline:light-dark(#d6e0f3,#26345a);
+--acc:light-dark(#2a4f9e,#8fb0ff);--accsoft:light-dark(#eef3ff,#1c2a4f);--gold:#ffc23d;
 --ok:light-dark(#0f9d58,#3ccf84);--oksoft:light-dark(#e9f7ef,#13261b);--stale:light-dark(#9aa3b2,#5d6573)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -71,7 +71,7 @@ section.grp{margin-top:32px}
 .prop pre{white-space:pre-wrap;background:var(--surf);border-radius:10px;padding:10px 12px;margin:0;font:13px/1.5 ui-monospace,Menlo,monospace;max-height:180px;overflow:auto}
 .prop ol{margin:0;padding-left:20px;font-size:14px}
 .btn{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 13px;min-height:38px;cursor:pointer;font-weight:600;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center}
-.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.sm{min-height:32px;padding:4px 10px;font-size:12.5px}
+.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--gold);border-color:var(--gold);color:#14213d;font-weight:600}.btn.sm{min-height:32px;padding:4px 10px;font-size:12.5px}
 .btn:focus-visible,.nav button:focus-visible,.pill:focus-visible,.card:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
 .hubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .hub{border-radius:16px;padding:18px;background:var(--acc);color:#fff;display:flex;flex-direction:column;gap:6px;min-height:140px;text-decoration:none;transition:transform .15s}
@@ -103,7 +103,7 @@ section.grp{margin-top:32px}
 .db select{border:1.5px solid var(--line);border-radius:10px;padding:8px;min-height:40px;background:var(--bg);width:100%}
 .bulk{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);background:light-dark(#1b2552,#26346a);color:#fff;border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 18px 40px -12px #0008;transition:transform .2s;z-index:25;max-width:calc(100vw - 24px)}
 .bulk.on{transform:translate(-50%,0)}.bulk b{padding:0 6px}
-.bulk .btn{background:transparent;color:#fff;border-color:#ffffff44}.bulk .btn.pri{background:var(--acc);border-color:var(--acc)}
+.bulk .btn{background:transparent;color:#fff;border-color:#ffffff44}.bulk .btn.pri{background:var(--gold);border-color:var(--gold)}
 .bulk select{border-radius:10px;padding:6px;min-height:36px;background:#ffffff14;color:#fff;border:1px solid #ffffff44}.bulk select option{color:#0f1115}
 .status{font-size:12.5px;color:var(--muted)}
 .deskw{display:inline-flex;align-items:center;gap:8px}.deskw[hidden]{display:none}
@@ -137,7 +137,7 @@ section.grp{margin-top:32px}
 footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 .quick{display:flex;gap:6px;padding:0 8px}
 .qbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border-radius:9px;border:1.5px solid var(--sideline);background:var(--bg);color:var(--sideink);font-weight:600;font-size:13px;text-decoration:none}
-.qbtn:hover{border-color:var(--acc);color:var(--acc)}.qbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.qbtn.pri:hover{color:#fff;filter:brightness(1.08)}
+.qbtn:hover{border-color:var(--acc);color:var(--acc)}.qbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.qbtn.pri:hover{color:#14213d;filter:brightness(1.05)}
 .sidehb{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:var(--sidemut);font-size:11.5px;font-weight:600;padding:4px 10px;margin-bottom:4px;cursor:pointer;border-radius:8px}
 .sidehb:hover{background:var(--sidehov)}.sidehb .chev{transition:transform .15s}.sidehb[aria-expanded=false] .chev{transform:rotate(-90deg)}
 .trow{display:flex;align-items:stretch;gap:2px}.nav .trow>button[data-topic]{flex:1 1 auto;width:auto;min-width:0}
@@ -188,7 +188,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 
 <script>
 {
-const APP_VERSION="1.4";
+const APP_VERSION="1.5";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -271,7 +271,7 @@ function render(){
     const recent=live.filter(visible).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
     h+=gridSection("Recent work",recent,'<button class="lnk" type="button" data-view="all">See all</button>');
   }
-  else if(S.view==="inbox"){const g=[["topic","Suggested hubs","Subjects that keep coming up where you are deciding or building something. A hub keeps each one organized and current."],["fix","Timeback Machine™ suggestions","Work you keep repeating, with the time you would get back."],["pi","Prior Inventions candidates","Things you built that may belong on your Prior Inventions list."]];
+  else if(S.view==="inbox"){const g=[["topic","Suggested hubs","Subjects that keep coming up where you are deciding or building something. A hub keeps each one organized and current."],["fix","Timeback Machine™ suggestions","Work you keep repeating, with the time you would get back."],["pi","Inventions Tracker candidates","Things you built that may belong on your Inventions Tracker list."]];
     const all2=props();h+=g.map(([k,n,l])=>{const ps=all2.filter(p=>p.kind===k);return ps.length?'<section class="grp"><div class="gh"><h2>'+n+'</h2><p>'+l+'</p></div><div class="props">'+ps.map(propHtml).join("")+'</div></section>':""}).join("")||'<section class="grp"><div class="empty">Nothing waiting. Timeback Machine™ adds suggestions here after its daily check.</div></section>';
     const ready=props(["ready","requested"]);if(ready.length)h+='<section class="grp"><div class="gh"><h2>Approved</h2><p>Being built, or ready for you to finish.</p></div><div class="props">'+ready.map(propHtml).join("")+'</div></section>';}
   else if(S.view==="scheduled"){h+=schedHtml()}
@@ -287,13 +287,13 @@ function hubsHtml(tl){const hs=Object.entries(S.hubs).map(([id,x])=>Object.assig
 function gridSection(title,cs,extra){cs=cs.slice().sort((a,b)=>b.date.localeCompare(a.date));return '<section class="grp"><div class="gh"><h2>'+esc(title)+' <span class="status">'+cs.length+'</span></h2>'+(extra||"")+'</div>'+(cs.length?'<div class="grid">'+cs.map(card).join("")+'</div>':'<div class="empty">Nothing here.</div>')+'</section>'}
 function propHtml(p){
   const ev=(Array.isArray(p.evidence)?p.evidence:[]).filter(e=>e&&safeUrl(e.url)).slice(0,6);
-  const kind={topic:"Suggested hub",fix:"Timeback Machine™",pi:"Prior Inventions"}[p.kind]||"Suggestion";
+  const kind={topic:"Suggested hub",fix:"Timeback Machine™",pi:"Inventions Tracker"}[p.kind]||"Suggestion";
   let h='<div class="prop '+esc(p.kind)+'"><div class="k"><span>'+kind+'</span>'+(p.kind==="fix"&&p.hoursPerWeek?'<span class="tb">About '+esc(p.hoursPerWeek)+' hrs a week back</span>':'')+(p.form&&FORM[p.form]?'<span>'+FORM[p.form]+'</span>':'')+(p.topic&&p.kind!=="topic"?'<span>'+esc(p.topic)+'</span>':'')+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.why||"")+'</p>';
   const pt=Array.isArray(S.main.piTypes)?S.main.piTypes.filter(x=>x&&x.code):[];
   if(p.kind==="pi"&&p.status==="proposed"&&pt.length)h+='<label class="pit">Add as <select data-pitype="'+esc(p.id)+'">'+(p.piType?'':'<option value="">Choose a type</option>')+pt.map(x=>'<option value="'+esc(x.code)+'"'+(x.code===p.piType?" selected":"")+'>'+esc(x.label||x.code)+'</option>').join("")+'</select></label>';
   else if(p.kind==="pi"&&p.piType){const m=pt.find(x=>x.code===p.piType);h+='<p class="status">Type: '+esc(m?m.label:p.piType)+'</p>'}
   if(ev.length)h+='<div class="ev">'+ev.map(e=>'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.label||"Source")+'</a>').join("")+'</div>';
-  if(p.status==="proposed")h+='<div class="acts"><button class="btn pri sm" type="button" data-yes="'+esc(p.id)+'">'+(p.kind==="topic"?"Create hub":p.kind==="pi"?"Add to Prior Inventions":"Yes, set it up")+'</button><button class="btn sm" type="button" data-later="'+esc(p.id)+'">Not now</button><button class="btn sm" type="button" data-never="'+esc(p.id)+'">Never</button></div>';
+  if(p.status==="proposed")h+='<div class="acts"><button class="btn pri sm" type="button" data-yes="'+esc(p.id)+'">'+(p.kind==="topic"?"Create hub":p.kind==="pi"?"Add to Inventions Tracker":"Yes, set it up")+'</button><button class="btn sm" type="button" data-later="'+esc(p.id)+'">Not now</button><button class="btn sm" type="button" data-never="'+esc(p.id)+'">Never</button></div>';
   else if(p.status==="requested")h+='<p class="status">Approved. Claude is working on it and will notify you.</p>';
   else if(p.status==="ready"&&p.ready){const r=p.ready;
     if(Array.isArray(r.steps)&&r.steps.length)h+='<ol>'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>';
@@ -314,7 +314,7 @@ function renderDrawer(list){
   if(!f){d.classList.remove("on");return}
   const st=status(f),tl=topicsList(list).map(x=>x[0]),relc=list.filter(c=>c.code!==f.code&&!c.archived&&c.topics.some(t=>f.topics.includes(t))).slice(0,8),u=cardUrl(f);
   d.innerHTML='<div class="dh"><div><div class="meta"><span class="stp"><span class="dot d-'+st+'"></span>'+ST[st]+'</span>'+(f.kind?'<span>'+esc(f.kind)+'</span>':'')+'<span>Updated '+esc(rel(f.date))+'</span></div><h2 id="dtitle">'+esc(f.title)+'</h2></div><button class="btn sm" type="button" id="dclose">Close</button></div>'+
-   '<div class="db"><p style="margin:0">'+esc(f.desc)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+(u?'<a class="btn pri" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a>':'')+'<button class="btn" type="button" data-arch="'+esc(f.code)+'">'+(f.archived?"Restore":"Archive")+'</button>'+(u&&f.topics.length&&!f.archived?'<button class="btn" type="button" data-pin="'+esc(f.code)+'">'+(f.pin?"Unpin from top of topic":"Pin to top of topic")+'</button>':'')+(S.main.priorInventionsUrl&&!f.piId?'<button class="btn" type="button" data-pi="'+esc(f.code)+'">Add to Prior Inventions</button>':'')+'</div>'+
+   '<div class="db"><p style="margin:0">'+esc(f.desc)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+(u?'<a class="btn pri" href="'+esc(u)+'" target="_blank" rel="noopener">Open</a>':'')+'<button class="btn" type="button" data-arch="'+esc(f.code)+'">'+(f.archived?"Restore":"Archive")+'</button>'+(u&&f.topics.length&&!f.archived?'<button class="btn" type="button" data-pin="'+esc(f.code)+'">'+(f.pin?"Unpin from top of topic":"Pin to top of topic")+'</button>':'')+(S.main.priorInventionsUrl&&!f.piId?'<button class="btn" type="button" data-pi="'+esc(f.code)+'">Add to Inventions Tracker</button>':'')+'</div>'+
    (f.files.length?'<div><h4>Files in this chat</h4><ul>'+f.files.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'+(u?'<p class="status" style="margin:6px 0 0">Open the chat to download them.</p>':'')+'</div>':'')+
    (f.sug&&!f.keep?'<div><h4>Timeback Machine™ suggests archiving</h4><p style="margin:0;font-size:14px">'+esc(f.sug)+'</p></div>':'')+
    '<div><h4>Topics</h4><div class="tags" style="margin-bottom:8px">'+(f.topics.map(t=>'<button class="tag" type="button" data-untag="'+esc(t)+'" title="Remove from this topic">'+esc(t)+' ×</button>').join("")||'<span class="status">Unsorted</span>')+'</div><select data-addtopic="'+esc(f.code)+'" aria-label="Add to a topic"><option value="">Add to a topic...</option>'+tl.filter(t=>!f.topics.includes(t)).map(t=>'<option>'+esc(t)+'</option>').join("")+'<option value="__new">New topic...</option></select></div>'+
@@ -489,7 +489,7 @@ document.addEventListener("click",async e=>{
   const dn=t.closest("[data-done]");if(dn){decide(dn.dataset.done,"done");return}
   const cp=t.closest("[data-copy]");if(cp){const p=S.props[cp.dataset.copy];try{await navigator.clipboard.writeText(String(p&&p.ready&&p.ready.prompt||""));cp.textContent="Copied"}catch(err){cp.textContent="Select the text above and copy it"}return}
   const pi=t.closest("[data-pi]");if(pi){const c=all().find(x=>x.code===pi.dataset.pi);if(!c)return;const id="pi-"+c.code.toLowerCase().slice(0,30);
-    const p={kind:"pi",title:c.title,why:"Added by you from your Topics Hub.",code:c.code,evidence:cardUrl(c)?[{label:"The work",url:cardUrl(c)}]:[],status:"requested",at:new Date().toISOString()};S.props[id]=p;render();if(await put("proposals/"+id,p)){const ok=await fire("MODE: APPROVED\nPROPOSAL ID: "+id);setStatus(ok?"Claude is drafting the Prior Inventions entry for your approval.":"Saved. Claude drafts the entry on the next daily run.")}return}
+    const p={kind:"pi",title:c.title,why:"Added by you from your Topics Hub.",code:c.code,evidence:cardUrl(c)?[{label:"The work",url:cardUrl(c)}]:[],status:"requested",at:new Date().toISOString()};S.props[id]=p;render();if(await put("proposals/"+id,p)){const ok=await fire("MODE: APPROVED\nPROPOSAL ID: "+id);setStatus(ok?"Claude is drafting the Inventions Tracker entry for your approval.":"Saved. Claude drafts the entry on the next daily run.")}return}
   if(t.id==="dclose"){S.focus=null;render();return}
   if(t.id==="chkon"){const m=checkMsg(),ta=$("chktxt");ta.value=m;ta.hidden=false;ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(err){}if(navigator.clipboard)navigator.clipboard.writeText(m).catch(()=>{});$("chkmsg").textContent=ok||navigator.clipboard?"Copied. In the new Claude chat, paste it (Ctrl+V, or Cmd+V on a Mac) and press Enter. This banner turns green when it is done.":"Copy the message below, paste it into the new Claude chat and press Enter.";return}
   if(t.id==="selall"){all().filter(visible).forEach(c=>S.sel.add(c.code));render();return}

@@ -4,9 +4,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
 <style>
-:root{--bg:#f3f5f6;--surface:#fff;--ink:#18232b;--muted:#5b6a74;--line:#d9e0e4;--accent:#1d5d78;--accent-soft:#e2eef3;--ok:#2e7a4f;--ok-soft:#e3f2e8;--warn:#9a6a10;--warn-soft:#f7eed9;--bad:#a3413a;--bad-soft:#f6e3e1;
+:root{--bg:#edeff2;--surface:#fff;--ink:#14213d;--muted:#4a5470;--line:#d6e0f3;--accent:#2a4f9e;--accent-soft:#eef3ff;--ok:#2e7a4f;--ok-soft:#e3f2e8;--warn:#9a6a10;--warn-soft:#f7eed9;--bad:#a3413a;--bad-soft:#f6e3e1;--gold:#ffc23d;--navy:#14213d;
 --display:"Newsreader",Georgia,serif;--body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#11181d;--surface:#18222a;--ink:#e3eaee;--muted:#93a3ad;--line:#2a3741;--accent:#6fb3d0;--accent-soft:#1d3440;--ok:#7cc79a;--ok-soft:#1c3226;--warn:#e0b45a;--warn-soft:#3a2f17;--bad:#e38b83;--bad-soft:#3d2321;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1426;--surface:#16213d;--ink:#e8edf8;--muted:#9fb0d0;--line:#26345a;--accent:#8fb0ff;--accent-soft:#1c2a4f;--ok:#7cc79a;--ok-soft:#1c3226;--warn:#e0b45a;--warn-soft:#3a2f17;--bad:#e38b83;--bad-soft:#3d2321;--gold:#ffc23d;--navy:#14213d;color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding:24px 16px 48px}
@@ -16,7 +16,7 @@ h3{margin:0;font:600 17px var(--display)}
 .sub{color:var(--muted);margin:4px 0 0;max-width:72ch}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .tab{border:0;background:none;padding:8px 14px;font:600 14px var(--body);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
-.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--gold)}
 .tab .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--warn);color:#fff;font:600 11px/18px var(--body);text-align:center}
 section[role=tabpanel]{display:grid;gap:16px}
 .strip{display:flex;flex-wrap:wrap;gap:10px}
@@ -30,7 +30,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer}button.sta
 .wkf{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px}
 .wkf select{width:auto;padding:5px 8px}.srch input{width:200px;padding:5px 8px}
 .btn{border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:6px;padding:7px 12px;font:500 13px var(--body);cursor:pointer}
-.btn.primary{background:var(--accent);color:var(--surface)}
+.btn.primary{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:600}
 .btn.danger{border-color:var(--bad);color:var(--bad)}
 .btn.sm{padding:4px 9px;font-size:12px}
 .btn:disabled{opacity:.55;cursor:default}
@@ -118,7 +118,7 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
 .icpcard .body{padding:16px;display:grid;gap:10px}
 .swatch{width:42px;height:34px;padding:2px}
 .profhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;border-left:5px solid var(--accent);padding:6px 0 6px 14px}
-.profhead.jobs{border-color:#1d5d78}.profhead.frac{border-color:#b26a1e;margin-top:18px}
+.profhead.jobs{border-color:#2a4f9e}.profhead.frac{border-color:#b26a1e;margin-top:18px}
 .chip{display:inline-block;font:600 11px var(--body);letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent);vertical-align:middle}
 .profhead.frac .chip,#settings-form .chip{background:#f7e6d3;color:#8a4f12}
 .searching{font-size:13px;color:var(--muted)}
@@ -268,11 +268,11 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.4.1";
+const APP_VERSION="4.5.0";
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
 const JMAP=Object.fromEntries(JSTAT.map(s=>[s[0],s])),JDONE=["rejected","not_pursuing","withdrawn","inactive"];
-const RT={rfp:["RFP Only","#1d5d78"],security:["Security/DD Only","#6b3fa0"],both:["Includes Both","#2e7a4f"],none:["Role type not set","#7a8a94"]};
+const RT={rfp:["RFP Only","#2a4f9e"],security:["Security/DD Only","#6b3fa0"],both:["Includes Both","#2e7a4f"],none:["Role type not set","#7a8a94"]};
 const METHODS=["","Online application","Company careers site","Email to recruiter","Email","Referral","LinkedIn","Phone","In person"];
 const FSTAT=[["new","New","p-new"],["researching","Researching","p-mid"],["outreach","Outreach sent","p-mid"],["conversation","In conversation","p-good"],["proposal","Proposal","p-good"],["won","Won","p-good"],["lost","Lost","p-done"],["not_pursuing","Not pursuing","p-done"]];
 const FMAP=Object.fromEntries(FSTAT.map(s=>[s[0],s])),FDONE=["lost","not_pursuing"];
@@ -625,7 +625,7 @@ $("j-week").onchange=e=>{F.j.pre="";F.j.week=e.target.value;renderJobs()};
 $("j-q").oninput=e=>{F.j.q=e.target.value.trim().toLowerCase();renderJobs()};
 
 function jobCard(j){
-  const s=JMAP[j.status||"new"]||JMAP.new,iep=iepFor(j),rt=iep?[iep.name,iep.color||"#1d5d78"]:(RT[j.roleType]||RT.none),id=esc(j.id),dis=canWrite?"":" disabled";
+  const s=JMAP[j.status||"new"]||JMAP.new,iep=iepFor(j),rt=iep?[iep.name,iep.color||"#2a4f9e"]:(RT[j.roleType]||RT.none),id=esc(j.id),dis=canWrite?"":" disabled";
   return `<article class="card${j.postingClosed||JDONE.includes(j.status)?" closed":""}" data-t="j" data-id="${id}" id="job-${id}">
     <div class="topbar" style="background:${esc(rt[1])}"><span>${esc(rt[0])}</span><small>Job${iep&&j.roleType==="both"?" · includes both RFP and Security/DD":""}</small></div>
     ${emailFlag("j",j)}
@@ -1133,8 +1133,8 @@ function applyRT(){const on=useRT();["j-type-wrap","r-stext-wrap","r-sfile-wrap"
 function iepFor(j){if(j.iepId&&iepById(j.iepId))return iepById(j.iepId);const rt=j.roleType==="both"?null:j.roleType;return rt?ieps.find(i=>i.roleKey===rt):(j.roleType==="both"?ieps.find(i=>i.roleKey==="both")||null:null)}
 function iepCard(i){
   const id=esc(i.id);
-  return `<form class="icpcard" data-iep="${id}"><div class="topbar" style="background:${esc(i.color||"#1d5d78")}"><span>IEP: ${esc(i.name||"Untitled")}</span><small>${i.active===false?"Off: not searched":"Searched Monday and Thursday"}</small></div>
-    <div class="body"><div class="grid3"><label>Name<input name="name" value="${esc(i.name||"")}" required></label><label>Color<input name="color" type="color" class="swatch" value="${esc(i.color||"#1d5d78")}"></label><label class="check" style="align-self:end"><input type="checkbox" name="active"${i.active===false?"":" checked"}><span>Search for this IEP</span></label></div>
+  return `<form class="icpcard" data-iep="${id}"><div class="topbar" style="background:${esc(i.color||"#2a4f9e")}"><span>IEP: ${esc(i.name||"Untitled")}</span><small>${i.active===false?"Off: not searched":"Searched Monday and Thursday"}</small></div>
+    <div class="body"><div class="grid3"><label>Name<input name="name" value="${esc(i.name||"")}" required></label><label>Color<input name="color" type="color" class="swatch" value="${esc(i.color||"#2a4f9e")}"></label><label class="check" style="align-self:end"><input type="checkbox" name="active"${i.active===false?"":" checked"}><span>Search for this IEP</span></label></div>
     <div class="row2"><label>Target titles (one per line)<textarea name="titles" style="min-height:120px">${esc((i.titles||[]).join("\n"))}</textarea></label><label>Employers and industries<textarea name="industries" style="min-height:120px">${esc(i.industries||"")}</textarea></label></div>
     <label>What the work must center on<textarea name="focus">${esc(i.focus||"")}</textarea></label>
     <div class="row2"><label>Exclude for this IEP only (one per line)<textarea name="exclusions">${esc((i.exclusions||[]).join("\n"))}</textarea></label>${i.roleKey||useRT()?`<label>Role type it maps to<select name="roleKey">${opt([["rfp","RFP Only"],["security","Security/DD Only"],["both","Includes Both"]],i.roleKey||"","None")}</select></label>`:""}</div>
@@ -1152,7 +1152,7 @@ $("ieps").addEventListener("submit",async e=>{e.preventDefault();const f=e.targe
 $("ieps").addEventListener("click",async e=>{const b=e.target.closest("[data-act='del-iep']");if(!b)return;if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Click again to delete";setTimeout(()=>{b.dataset.armed="";b.textContent="Delete"},4000);return}try{await db.doc("ieps/"+b.closest("form").dataset.iep).delete()}catch(_){}});
 $("add-iep").onclick=async()=>{try{await db.doc("ieps/iep-"+Date.now()).set({name:"New IEP",color:"#3d6b8a",active:false,titles:[],industries:"",focus:"",exclusions:[],roleKey:"",searchNotes:"",order:ieps.length+1,updatedAt:new Date().toISOString()})}catch(_){}};
 /* ---------- proactive IEP review: runs on its own when the resume changes ---------- */
-const COLORS=["#1d5d78","#6b3fa0","#2e7a4f","#8a4f12","#3d6b8a"];
+const COLORS=["#2a4f9e","#6b3fa0","#2e7a4f","#8a4f12","#3d6b8a"];
 const IEP_FIELDS={name:"Name",titles:"Target titles",industries:"Employers and industries",focus:"Work must center on",exclusions:"Exclude for this IEP",roleKey:"Role type"};
 const showVal=v=>Array.isArray(v)?v.join(", "):String(v??"");
 function suggHtml(s){
@@ -1294,8 +1294,8 @@ $("draft-web").onclick=async()=>{
 /* ================= ICPs and fractional settings ================= */
 function icpCard(i){
   const id=esc(i.id),offs=i.offerings||[];
-  return `<form class="icpcard" data-icp="${id}"><div class="topbar" style="background:${esc(i.color||"#1d5d78")}"><span>ICP: ${esc(i.name||"Untitled ICP")}</span><small>${i.active===false?"Off: not searched":"Searched Monday and Thursday"}</small></div>
-    <div class="body"><div class="grid3"><label>Name<input name="name" value="${esc(i.name||"")}" required></label><label>Color<input name="color" type="color" class="swatch" value="${esc(i.color||"#1d5d78")}"></label><label class="check" style="align-self:end"><input type="checkbox" name="active"${i.active===false?"":" checked"}><span>Search against this ICP</span></label></div>
+  return `<form class="icpcard" data-icp="${id}"><div class="topbar" style="background:${esc(i.color||"#2a4f9e")}"><span>ICP: ${esc(i.name||"Untitled ICP")}</span><small>${i.active===false?"Off: not searched":"Searched Monday and Thursday"}</small></div>
+    <div class="body"><div class="grid3"><label>Name<input name="name" value="${esc(i.name||"")}" required></label><label>Color<input name="color" type="color" class="swatch" value="${esc(i.color||"#2a4f9e")}"></label><label class="check" style="align-self:end"><input type="checkbox" name="active"${i.active===false?"":" checked"}><span>Search against this ICP</span></label></div>
     <div class="grid3"><label>Industries<input name="industries" value="${esc(i.industries||"")}"></label><label>Company size<input name="size" value="${esc(i.size||"")}"></label><label>Geography<input name="geography" value="${esc(i.geography||"")}"></label></div>
     <label>Company profile notes<textarea name="profile">${esc(i.profile||"")}</textarea></label>
     <div><span class="note">Offerings this ICP fits</span><div class="rowb">${OFFERS.map(([k,l])=>`<label class="check"><input type="checkbox" name="off-${k}"${offs.includes(k)?" checked":""}><span>${l}</span></label>`).join("")}</div></div>

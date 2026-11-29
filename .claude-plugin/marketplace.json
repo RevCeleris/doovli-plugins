@@ -13,10 +13,10 @@
       "description": "Organizes your Claude work by subject and checks it daily for time it can give back."
     },
     {
-      "name": "prior-inventions-tracker",
-      "displayName": "Prior Inventions Tracker",
-      "source": "./plugins/prior-inventions-tracker",
-      "description": "Finds what you built on your own in Claude, dates each item from a record, and builds the prior inventions list an employment agreement asks for."
+      "name": "inventions-tracker",
+      "displayName": "Inventions Tracker",
+      "source": "./plugins/inventions-tracker",
+      "description": "Tracks what you build, from software and methods to physical products and their patents, dates each item from a record, and builds the prior inventions list an employment agreement asks for."
     },
     {
       "name": "career-opportunity-tracker",

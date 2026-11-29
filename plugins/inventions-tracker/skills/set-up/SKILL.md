@@ -1,13 +1,13 @@
 ---
 name: set-up
-description: "Sets up the Prior Inventions Tracker for the person: asks six short questions, finds what they built on their own in Claude, dates each item from a record, publishes their Prior Inventions page and turns on monthly updates. Use when someone asks to set up, install or build the Prior Inventions Tracker or a prior inventions list, to move or switch an existing Prior Inventions page or doc to the plugin, or to update their Prior Inventions Tracker."
+description: "Sets up the Inventions Tracker for the person: asks six short questions, finds what they built on their own in Claude, dates each item from a record, publishes their Inventions Tracker page and turns on its scheduled looks for new items. Use when someone asks to set up, install or build the Inventions Tracker (formerly the Prior Inventions Tracker) or a prior inventions list, to move or switch an existing Prior Inventions page or doc to the plugin, or to update their Inventions Tracker."
 ---
 
-# Set up the Prior Inventions Tracker
+# Set up the Inventions Tracker
 
-Version 2.3.1. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Provided as is, with no warranty. Not legal advice.
+Version 2.4.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Provided as is, with no warranty. Not legal advice.
 
-You are setting up the Prior Inventions Tracker, version 2.3.1, for me, using the Prior Inventions Tracker plugin I added to Claude. A prior invention is something I created before starting a new job or contract that I believe I own: an app, a tool, a skill, a prompt, a method, a physical product or device, or a design I have not built yet, along with any patent or patent application for it. Employment and contractor agreements often ask for a list of these. Your job is to find my candidates, date each one from a record, and save them to my own Prior Inventions Tracker page, where I approve them, keep them current and download the Exhibit for an employer.
+You are setting up the Inventions Tracker, version 2.4.0, for me, using the Inventions Tracker plugin I added to Claude. A prior invention is something I created before starting a new job or contract that I believe I own: an app, a tool, a skill, a prompt, a method, a physical product or device, or a design I have not built yet, along with any patent or patent application for it. Employment and contractor agreements often ask for a list of these. Your job is to find my candidates, date each one from a record, and save them to my own Inventions Tracker page, where I approve them, keep them current and download the Exhibit for an employer.
 
 Work through the steps in order. Ask me questions only in Step 1, and stop for my answer only where the steps say to. Write to me in plain language, with no em dashes. You are not a lawyer and none of this is legal advice. Say so once, in the message that ends Step 4.
 
@@ -17,7 +17,7 @@ If I already have a Prior Inventions page from the download version and want to 
 
 These files come with this skill, in its assets folder: prior-inventions.html (the page), a lib folder of script files the page loads, update.txt (the monthly update task) and version.json. Read prior-inventions.html and update.txt complete from the skill folder with your code tools. Never retype, summarize or edit them, and never download them from anywhere else.
 
-Check that prior-inventions.html contains const APP_VERSION="2.3.1". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Prior Inventions Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
+Check that prior-inventions.html contains const APP_VERSION="2.4.0". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Inventions Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
 
 ## Rules for everything you write
 
@@ -69,7 +69,9 @@ PATENTS. If any record shows a patent or a patent application for an item, at an
 
 FOUND IN. Every item keeps found: a list of where it was found, one entry per record: {where ("chat", "artifact", "memory", "drive", "gmail" or "manual"), label (neutral text, such as "Claude chat, 26 Nov 2026" or "Drawing in Google Drive, 3 Mar 2025"; never a chat's, file's or message's own title), url (the link, or "" when there is none), date (the record's date)}. When the same invention turns up in another place, add that place to its found list. Never put found on the Exhibit.
 
-FILES. For a file that supports an item, such as a drawing, a CAD model, a photo or a patent filing in Drive or email, add {kind: "link", name (neutral, such as "Drawing, 3 Mar 2025"), url (the link to the file or message), addedAt (ISO now)} to the item's files list. Never copy the file itself.
+FILES. For a file that supports an item, such as a drawing, a CAD model, a photo or a patent filing in Drive or email, add {kind: "link", name (neutral, such as "Drawing, 3 Mar 2025"), url (the link to the file or message), addedAt (ISO now)} to the item's files list. Never copy the file itself, except as SAVED COPIES below allows.
+
+SAVED COPIES. When a supporting file you found in Google Drive or Gmail is a PDF or an image (PNG, JPEG, GIF or WebP) of 20 MB or less, also save a copy on my page: download it with the Drive or Gmail tool to a file in your workspace, get its SHA-256 fingerprint with Bash (sha256sum), upload it to my page with the Artifact tool's upload asset option, and add {kind: "upload", name (neutral, as above), assetId (the uploaded asset's id), contentType, size (bytes), sha256, sourceUrl (the link to the original file or message), addedAt (ISO now)} to the item's files list in place of the link entry. For any other file, or if the download or upload fails, add the link entry. Never save personal mail or anything that is not a record of the invention.
 
 Leave off outputs and reference material: resumes, cover letters, reports, research, slides for a specific audience, client deliverables, and anything copied from someone else. Keep a short list of them for "Found, but not listed as inventions", so I can move one onto the list.
 
@@ -77,7 +79,7 @@ Suggest In, Out or Discuss for each candidate, with a one-line reason in its not
 
 ## Step 3. Publish my page
 
-Publish a new artifact titled "[my name] - Prior Inventions Tracker" from files, using your artifact tool's option to publish from files: prior-inventions.html exactly as it is, served as index.html, and every file in the assets lib folder exactly as it is, served as lib/<file name>. Do not edit, shorten or restyle any of them. The page needs the lib files to make its Word and PDF downloads.
+Publish a new artifact titled "[my name] - Inventions Tracker" from files, using your artifact tool's option to publish from files: prior-inventions.html exactly as it is, served as index.html, and every file in the assets lib folder exactly as it is, served as lib/<file name>. Do not edit, shorten or restyle any of them. The page needs the lib files to make its Word and PDF downloads.
 
 Give the page these capabilities, declaring them if your artifact tool asks for that:
 
@@ -94,7 +96,7 @@ If one capability is not available to me, publish the page anyway and tell me in
 
 Use the artifact data tools (named ArtifactData in some sessions, and db_get, db_list and db_write in others; load them via ToolSearch if needed) with my page link for every write. Write these documents:
 
-- settings/main: name, initials, timezone (as I said it), timezoneIana (the IANA name, such as America/Detroit), company and startDate (blank unless I gave them), docId ("[my initials]-PI-001"), docVersion ("0.1") sources (the sources I allowed, as a list from "chats", "artifacts", "memory", "drive" and "gmail"), and unreachable (the keys of any allowed source you could not reach, as a list, usually empty).
+- settings/main: name, initials, timezone (as I said it), timezoneIana (the IANA name, such as America/Detroit), company and startDate (blank unless I gave them), docId ("[my initials]-PI-001"), docVersion ("0.1") sources (the sources I allowed, as a list from "chats", "artifacts", "memory", "drive" and "gmail"), unreachable (the keys of any allowed source you could not reach, as a list, usually empty), schedule {freq: "monthly"} and scheduleApplied {freq: "monthly"}.
 - items/<id>, one per candidate. The document ID is the item ID in lowercase with hyphens for dots (s-01, s-01-01). Fields: id ("S-01"), type ("M", "S", "D" or "P"), parent (the parent ID for a sub-item, otherwise ""), name, aka (other names it went by, a list, often empty), what (one or two sentences), conceived and built (each {text, url, label}; leave out built for type D), include (your suggestion: "In", "Out" or "Discuss"), notes (the reason for your suggestion), status ("Built" for S, "In use" for M, "Designed, not built" for D, and "Built" or "Not built yet" for P), found (see FOUND IN above), patent and files when the rules above call for them, possibleMatch when you are not sure, and createdAt (ISO now).
 - In a date, text is "13 Mar 2026", "On or before 2 Oct 2026", a range I gave, or "Confirm". url is the record link, or "" when there is none. label is the neutral link text, or where the record is kept when there is no link.
 - settings/lists: found (a list of short lines for "Found, but not listed as inventions"), counsel (a list of {label, question}; each label is a few words, and each question names the companies and item IDs involved and states what to settle; an empty list if there are none), and sources (the sources searched, any that could not be reached, and how far back the chat search went).
@@ -118,7 +120,7 @@ Tell me how many items are on the Exhibit by type, give me the page link, and te
 
 ## Step 7. Keep it current (only if I said yes in Step 1)
 
-Save this note to my Claude memory, word for word, with my page link filled in: "When I finish building or designing something new, such as an app, tool, skill, prompt or method, ask whether to add it to my Prior Inventions page at [LINK]. If I say yes, draft the entry with the next free ID and dates linked to their records, and wait for my approval before changing the page."
+Save this note to my Claude memory, word for word, with my page link filled in: "When I finish building or designing something new, such as an app, tool, skill, prompt or method, ask whether to add it to my Inventions Tracker page at [LINK]. If I say yes, draft the entry with the next free ID and dates linked to their records, and wait for my approval before changing the page."
 
 Tell me in one line that the plugin's Keep It Current skill drafts each new entry for my approval, so there is nothing else to install.
 
@@ -128,13 +130,13 @@ Ask whether I want a design document for any item marked In. If I do, create eac
 
 Ask me first, in one short message: "Create the monthly update check? It runs on the 1st of each month, looks for anything new you built and adds it to Needs your decision for you to approve, tells you when a new version is out, and makes the Update now button on your page work. Reply yes." Wait for my answer. If I do not say yes, skip to the last item of this step.
 
-Create a scheduled task named "Prior Inventions Tracker Updates" that runs on the 1st of each month, mid-morning in my time zone, on a minute that is not on the hour or half hour (10:17, not 10:00), with push notifications on. Use update.txt from Step 0 as its instructions, with every {{PAGE_URL}} replaced by my page link and every {{TIMEZONE}} by my time zone. Give it access to my artifact data, the scheduled-tasks connector and past-chat search, plus the Google Drive and Gmail connectors only if I allowed them in Step 1. Turn off every other connector for this task.
+Create a scheduled task named "Inventions Tracker Updates" that runs on the 1st of each month, mid-morning in my time zone, on a minute that is not on the hour or half hour (10:17, not 10:00), with push notifications on. Use update.txt from Step 0 as its instructions, with every {{PAGE_URL}} replaced by my page link and every {{TIMEZONE}} by my time zone. Give it access to my artifact data, the scheduled-tasks connector and past-chat search, plus the Google Drive and Gmail connectors only if I allowed them in Step 1. Turn off every other connector for this task.
 
-Write the task ID to my page as document "settings/tasks": {update: the task ID}. The page's Update now button uses it. Also write document "settings/update": {installed: "2.3.1"}.
+Write the task ID to my page as document "settings/tasks": {update: the task ID}. The page's Update now button uses it. Also write document "settings/update": {installed: "2.4.0"}.
 
 Tell me in one line that once a month Claude looks for new items and checks for a new version, sends me a notification when there is something to look at, and that I install a new version by opening my page and clicking Update now.
 
-If I said no, or you cannot create scheduled tasks here, tell me that I can still update any time by starting a new chat and sending "Update my Prior Inventions Tracker."
+If I said no, or you cannot create scheduled tasks here, tell me that I can still update any time by starting a new chat and sending "Update my Inventions Tracker."
 
 ## Moving from version 1
 
@@ -144,7 +146,7 @@ Follow this instead of Steps 2, 4, 5 and 6 when I am moving from version 1. Neve
 2. Read every tab of my old doc with your docs tool: the Approval List (document control, revision history, the three item tables, "Found, but not listed as inventions", "For legal counsel before you sign" and "Where the dates come from"), the Register and the Exhibit.
 3. Map them to the documents described in Step 4: each Approval List row becomes an item, with its Include value and notes as they are; each Register entry fills problem, value, how, apart, related and designDocs on its item; each Exhibit description becomes exhibitDesc; the company and start date go to settings/main; the three lists go to settings/lists; each revision history row becomes a revisions document, in order. Keep every date, link and link text exactly as it is. Keep docId and docVersion from the old document control.
 4. Before writing anything, show me how many items you found by type, how many are In, and two sample items as they will look. Ask me to confirm, and wait for my answer.
-5. Write the documents. Then add a revision: the next minor version, today, the current time, "Claude, at [my name]'s direction", "Moved to the Prior Inventions page. Content unchanged.", [my name]. Set docVersion to match.
+5. Write the documents. Then add a revision: the next minor version, today, the current time, "Claude, at [my name]'s direction", "Moved to the Inventions Tracker page. Content unchanged.", [my name]. Set docVersion to match.
 6. Count the items on the page and tell me the old count and the new count. If they do not match, list what is missing and why.
 7. Do Step 7 if I said yes to keeping the list current, using my page link in place of my doc link. Then do Step 8.
 8. Tell me my old doc is unchanged and that I can keep it as a dated record.
@@ -153,20 +155,29 @@ Follow this instead of Steps 2, 4, 5 and 6 when I am moving from version 1. Neve
 
 Follow this when I already have a Prior Inventions page built from the download (version 2.0 or later) and want it to run from this plugin. Ask me nothing unless something below is missing. Never change the page's data.
 
-1. Find my page: list my artifacts and use the web page whose title ends in "Prior Inventions" or "Prior Inventions Tracker". If there is more than one, ask me which. Read its settings/main, settings/tasks and settings/update.
+1. Find my page: list my artifacts and use the web page whose title ends in "Prior Inventions" or "Inventions Tracker". If there is more than one, ask me which. Read its settings/main, settings/tasks and settings/update.
 2. Publish a new version of that page from files, as in Step 3, keeping its title and its current capabilities. If the page does not yet declare the assets capability, read its declaration and declare it again with assets added and everything else unchanged. Do not create a new artifact.
 3. If settings/tasks has an update task ID and that scheduled task still exists, replace its instructions with update.txt from Step 0, with {{PAGE_URL}} replaced by my page link and {{TIMEZONE}} by the timezone in settings/main, using update_trigger. Keep its name and schedule. If there is no task, do Step 8.
-4. Update settings/update: installed "2.3.1", keeping its other fields.
+4. Update settings/update: installed "2.4.0", keeping its other fields.
 5. If I have a saved skill of my own named prior-inventions-keep-current, tell me in one sentence that the plugin now includes the same skill, and that I can remove my own copy so the two do not both answer.
 6. Tell me in one or two sentences that my page now runs from the plugin and that my list did not change, with the page link.
 
 ## Updating my page
 
-When I say "Update my Prior Inventions Tracker" or "Update my Prior Inventions page": get document "settings/tasks" on my page. If it has an "update" task ID, write document "activity/a-<timestamp>" with kind "update", label "Update to the latest version", status "running" and startedAt ISO now, then start that scheduled task with a two-line message: "ACTIVITY ID: a-<timestamp>" on the first line and "MODE: APPLY UPDATE" on the second, and tell me to reload my page when the notification arrives. If there is no task, or you cannot start it, follow APPLY MODE in update.txt yourself, with my page link and time zone, skipping any step about a scheduled task.
+When I say "Update my Inventions Tracker" or "Update my Inventions Tracker page": get document "settings/tasks" on my page. If it has an "update" task ID, write document "activity/a-<timestamp>" with kind "update", label "Update to the latest version", status "running" and startedAt ISO now, then start that scheduled task with a two-line message: "ACTIVITY ID: a-<timestamp>" on the first line and "MODE: APPLY UPDATE" on the second, and tell me to reload my page when the notification arrives. If there is no task, or you cannot start it, follow APPLY MODE in update.txt yourself, with my page link and time zone, skipping any step about a scheduled task.
+
+## Looking now and changing the schedule
+
+My page has a Look for new items now button on its Dashboard and a schedule choice in its Settings tab. Follow this when I ask in a chat instead, for example "Look for new items for my Inventions Tracker" or "Change how often my Inventions Tracker looks for new items to every Monday".
+
+1. Find my page as in "Switching from the download version", step 1, and read settings/main and settings/tasks.
+2. To change the schedule, update settings/main schedule first: {freq: "daily"}, {freq: "weekly", day: 0 to 6 with 0 for Sunday}, or {freq: "monthly"}.
+3. If settings/tasks has an update task ID, write document "activity/a-<timestamp>" with kind "look" (label "Look for new items") or kind "schedule" (label "Change the schedule"), status "running" and startedAt ISO now, then start that scheduled task with the message "ACTIVITY ID: a-<timestamp>" and, on the next line, "MODE: LOOK NOW" or "MODE: SET SCHEDULE". Tell me in one sentence what is happening.
+4. If there is no task, or you cannot start it, follow LOOK NOW MODE or SET SCHEDULE MODE in update.txt yourself.
 
 ## Turning a source on or off
 
-Follow this when I ask to turn a source on or off for my Prior Inventions Tracker, or to look in one now (for example "Turn on Gmail for my Prior Inventions Tracker" or "Look in Google Drive for my Prior Inventions Tracker"). My page also has these as buttons at the top right, so this is for when the buttons cannot start Claude. The sources are chats, artifacts, memory, drive (Google Drive) and gmail.
+Follow this when I ask to turn a source on or off for my Inventions Tracker, or to look in one now (for example "Turn on Gmail for my Inventions Tracker" or "Look in Google Drive for my Inventions Tracker"). My page also has these as buttons in its Settings tab, so this is for when the buttons cannot start Claude. The sources are chats, artifacts, memory, drive (Google Drive) and gmail.
 
 1. Find my page as in "Switching from the download version", step 1, and read settings/main.
 2. To turn a source off: update settings/main sources without it, and remove it from unreachable. Tell me in one sentence that everything already found stays on my list. Stop.

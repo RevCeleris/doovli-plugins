@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prior Inventions Tracker</title>
+<title>Inventions Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600&display=swap">
 <style>
-:root{--bg:#f3f5f6;--surface:#fff;--ink:#18232b;--muted:#5b6a74;--line:#d9e0e4;--accent:#1d5d78;--accent-soft:#e2eef3;--ok:#2e7a4f;--ok-soft:#e3f2e8;--warn:#9a6a10;--warn-soft:#f7eed9;--bad:#a3413a;--bad-soft:#f6e3e1;--sub:#f1f3f4;
+:root{--bg:#edeff2;--surface:#fff;--ink:#14213d;--muted:#4a5470;--line:#d6e0f3;--accent:#2a4f9e;--accent-soft:#eef3ff;--ok:#2e7a4f;--ok-soft:#e3f2e8;--warn:#9a6a10;--warn-soft:#f7eed9;--bad:#a3413a;--bad-soft:#f6e3e1;--sub:#f4f6fb;--gold:#ffc23d;--navy:#14213d;
 --display:"Newsreader",Georgia,serif;--body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#11181d;--surface:#18222a;--ink:#e3eaee;--muted:#93a3ad;--line:#2a3741;--accent:#6fb3d0;--accent-soft:#1d3440;--ok:#7cc79a;--ok-soft:#1c3226;--warn:#e0b45a;--warn-soft:#3a2f17;--bad:#e38b83;--bad-soft:#3d2321;--sub:#1f2a32;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1426;--surface:#16213d;--ink:#e8edf8;--muted:#9fb0d0;--line:#26345a;--accent:#8fb0ff;--accent-soft:#1c2a4f;--ok:#7cc79a;--ok-soft:#1c3226;--warn:#e0b45a;--warn-soft:#3a2f17;--bad:#e38b83;--bad-soft:#3d2321;--sub:#1a2646;--gold:#ffc23d;--navy:#14213d;color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding:24px 16px 48px}
@@ -20,7 +20,7 @@ h3{margin:0;font:600 17px var(--display)}
 a{color:var(--accent)}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .tab{border:0;background:none;padding:8px 14px;font:600 14px var(--body);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
-.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--gold)}
 .tab .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--warn);color:#fff;font:600 11px/18px var(--body);text-align:center}
 section[role=tabpanel]{display:grid;gap:16px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:10px}
@@ -31,7 +31,7 @@ section[role=tabpanel]{display:grid;gap:16px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .rowb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:6px;padding:7px 12px;font:500 13px var(--body);cursor:pointer}
-.btn.primary{background:var(--accent);color:var(--surface)}
+.btn.primary{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:600}
 .btn.danger{border-color:var(--bad);color:var(--bad)}
 .btn.sm{padding:3px 8px;font-size:12px}
 .btn:disabled{opacity:.55;cursor:default}
@@ -108,6 +108,12 @@ header{position:relative}
 .copyline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .copyline input{flex:1 1 320px;width:auto}
 .found{font-size:12px;color:var(--muted)}
+.lookpanel{border-left:4px solid var(--gold)}
+.lookpanel .btn.primary{font-size:15px;padding:10px 18px}
+.srcrow{display:grid;gap:6px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface)}
+.srcrow.flash{animation:flash 2.4s ease-out}
+.srcrow h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center}
+.settings select{width:auto;min-width:200px}
 .reg p,td.wt{white-space:pre-line}
 </style>
 </head>
@@ -116,7 +122,7 @@ header{position:relative}
   <header>
     <span class="ver" id="ver"></span>
     <p class="notice">Free for personal use only. To share it, send people to <a href="https://doovli.app/prior-inventions.html" target="_blank" rel="noopener">doovli.app</a>. Not for sale or use in a paid product. Not legal advice.</p>
-    <h1 id="title">Prior Inventions Tracker</h1>
+    <h1 id="title">Inventions Tracker</h1>
     <p class="sub">What you built before a new job or contract, dated from your own records. Approve each item on the Approval List. The Register keeps the full detail for you, and the Exhibit is the short list you give an employer.</p>
     <p class="sub">Every invention record can also carry patent information at any stage, from a provisional filing to a granted patent: status, patent type, patent office, application and patent numbers, filing and issue dates, inventors and owner of record, with a link to the official record. Items with patent information also appear on their own Patents and patent applications list and on the Exhibit.</p>
   </header>
@@ -128,14 +134,15 @@ header{position:relative}
     <button class="tab" role="tab" data-tab="approval" aria-selected="false" type="button">Approval List<span class="badge" id="ap-badge" hidden></span></button>
     <button class="tab" role="tab" data-tab="register" aria-selected="false" type="button">Register</button>
     <button class="tab" role="tab" data-tab="exhibit" aria-selected="false" type="button">Exhibit</button>
+    <button class="tab" role="tab" data-tab="settings" aria-selected="false" type="button" id="tab-settings" hidden>Settings</button>
     <div class="srcbar" id="srcbar" hidden></div>
   </div>
-  <div id="src-panel" class="panel" hidden></div>
 
   <section role="tabpanel" id="view-dashboard"></section>
   <section role="tabpanel" id="view-approval" hidden></section>
   <section role="tabpanel" id="view-register" hidden></section>
   <section role="tabpanel" id="view-exhibit" hidden></section>
+  <section role="tabpanel" id="view-settings" class="settings" hidden></section>
 
   <footer id="foot"></footer>
 </div>
@@ -143,7 +150,7 @@ header{position:relative}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.3.1";
+const APP_VERSION="2.4.0";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -151,6 +158,8 @@ const PAT_STATUS=["Provisional filed","Application pending","Granted","Abandoned
 const PAT_KIND=["Utility","Design","Plant","Provisional"];
 const MAXUP=20*1024*1024;
 const SOURCES=[["chats","Chats","your Claude chats"],["artifacts","Artifacts","the pages and files you published in Claude"],["memory","Memory","Claude's memory notes"],["drive","Drive","your Google Drive"],["gmail","Gmail","your Gmail (read only, personal mail skipped)"]];
+const FREQ=[["monthly","Once a month, on the 1st"],["weekly","Once a week"],["daily","Every day"]];
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const WHERE={chat:"Claude chat",artifact:"Artifact",memory:"Claude memory",drive:"Google Drive",gmail:"Gmail",github:"GitHub",manual:"Added by you",link:"Link"};
 const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null};
 const $=id=>document.getElementById(id);
@@ -173,17 +182,18 @@ function msgSpan(k){const m=S.msg[k];return '<span data-msg="'+k+'" class="'+(m&
 
 /* ---------- tabs ---------- */
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;showTab(b.dataset.tab);try{history.replaceState(null,"","#"+b.dataset.tab)}catch(_){location.hash=b.dataset.tab}});
-function showTab(t){if(!["dashboard","approval","register","exhibit"].includes(t))t="dashboard";S.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));["dashboard","approval","register","exhibit"].forEach(v=>$("view-"+v).hidden=v!==t);if(t!=="approval")showBack(false)}
+const TABS=["dashboard","approval","register","exhibit","settings"];
+function showTab(t){if(!TABS.includes(t))t="dashboard";S.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));TABS.forEach(v=>$("view-"+v).hidden=v!==t);if(t!=="approval")showBack(false)}
 window.addEventListener("hashchange",()=>showTab(location.hash.replace("#","")));
 
 /* ---------- render ---------- */
 function renderAll(){
   const name=S.main.name||"";
-  $("title").textContent=name?name+" - Prior Inventions Tracker":"Prior Inventions Tracker";
+  $("title").textContent=name?name+" - Inventions Tracker":"Inventions Tracker";
   document.title=$("title").textContent;
-  $("foot").textContent="Prior Inventions Tracker, version "+APP_VERSION+". (c) 2026 Rich Henderson. CC BY-NC 4.0.";
+  $("foot").textContent="Inventions Tracker, version "+APP_VERSION+". (c) 2026 Rich Henderson. CC BY-NC 4.0.";
   $("ver").textContent="Version "+APP_VERSION;
-  renderSources();renderUpdate();renderDashboard();renderApproval();renderRegister();renderExhibit();
+  renderSources();renderUpdate();renderDashboard();renderApproval();renderRegister();renderExhibit();renderSettings();
   const open=S.items.filter(i=>!/^(in|out)$/i.test(i.include||"")).length;
   $("ap-badge").hidden=!open;$("ap-badge").textContent=open;
 }
@@ -193,7 +203,7 @@ function renderUpdate(){
   if(!u.version||vcmp(u.version,APP_VERSION)<=0||u.dismissed===u.version||!S.canWrite){b.hidden=true;return}
   b.hidden=false;b.className="banner";
   const canRun=!!(S.mcp&&S.tasks.update);
-  b.innerHTML='<span><b>Version '+esc(u.version)+' is ready.</b> '+esc(u.notes||"")+(canRun?'':' To install it, start a new chat in Claude and send: Update my Prior Inventions Tracker.')+'</span><span class="rowb">'+(canRun?'<button class="btn primary" id="update-now" type="button">Update now</button>':'')+'<button class="btn" id="update-later" type="button">Not now</button><span id="update-msg" class="note"></span></span>';
+  b.innerHTML='<span><b>Version '+esc(u.version)+' is ready.</b> '+esc(u.notes||"")+(canRun?'':' To install it, start a new chat in Claude and send: Update my Inventions Tracker.')+'</span><span class="rowb">'+(canRun?'<button class="btn primary" id="update-now" type="button">Update now</button>':'')+'<button class="btn" id="update-later" type="button">Not now</button><span id="update-msg" class="note"></span></span>';
   const un=$("update-now");if(un)un.onclick=async()=>{un.disabled=true;$("update-msg").textContent="Starting the update...";
     try{const id="a-"+Date.now();await S.db.doc("activity/"+id).set({kind:"update",label:"Update to version "+u.version,status:"running",startedAt:nowIso()});
       await S.mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.tasks.update,text:"ACTIVITY ID: "+id+"\nMODE: APPLY UPDATE\nVERSION: "+u.version},{cache:false});
@@ -202,30 +212,39 @@ function renderUpdate(){
   $("update-later").onclick=()=>S.db.doc("settings/update").update({dismissed:u.version}).catch(()=>{});
 }
 function renderSources(){
-  const bar=$("srcbar"),pn=$("src-panel");
-  if(!S.loaded||!S.canWrite||!S.db){bar.hidden=true;pn.hidden=true;return}
+  const bar=$("srcbar"),tb=$("tab-settings");
+  const show=S.loaded&&S.canWrite&&!!S.db;tb.hidden=!show;
+  if(!show){bar.hidden=true;return}
   bar.hidden=false;
-  bar.innerHTML='<span class="lbl">Claude looks in:</span>'+SOURCES.map(([k,l])=>{const st=srcState(k);return '<button class="src '+st+'" type="button" data-act="src" data-src="'+k+'" aria-expanded="'+(S.srcOpen===k)+'" title="'+esc(srcLong(k)+": "+(st==="on"?"on":st==="warn"?"on, but Claude could not reach it last time":"off. Click to turn it on."))+'">'+esc(l)+'</button>'}).join("");
-  const k=S.srcOpen,src=SOURCES.find(x=>x[0]===k);if(!src){pn.hidden=true;return}
-  const st=srcState(k),nm=srcLong(k),desc=src[2],canRun=!!(S.mcp&&S.tasks.update),conn=k==="drive"||k==="gmail",run=srcRunning(k);
+  bar.innerHTML='<span class="lbl">Claude looks in:</span>'+SOURCES.map(([k,l])=>{const st=srcState(k);return '<button class="src '+st+'" type="button" data-act="src" data-src="'+k+'" title="'+esc(srcLong(k)+": "+(st==="on"?"on":st==="warn"?"on, but Claude could not reach it last time":"off")+". Change it in Settings.")+'">'+esc(l)+'</button>'}).join("");
+}
+function srcRow(k){
+  const src=SOURCES.find(x=>x[0]===k),st=srcState(k),nm=srcLong(k),desc=src[2],cr=canRun(),conn=k==="drive"||k==="gmail",run=srcRunning(k);
   const connNote=conn?'<p class="note">'+esc(nm)+' also has to be connected in Claude, under Settings, then Connectors. Only you can connect it.</p>':'';
-  const line=(verb)=>'<div class="copyline"><input readonly value="'+esc(verb+" "+nm+" for my Prior Inventions Tracker.")+'" aria-label="Message to send to Claude"><button class="btn sm" data-act="src-copy" type="button">Copy</button></div>';
-  let h='<div class="bar"><h3>'+esc(nm)+': '+(st==="on"?"On":st==="warn"?"On, but not reached":"Off")+'</h3><button class="btn sm" data-act="src-close" type="button">Close</button></div>';
+  let h='<div class="srcrow" id="srcrow-'+k+'"><h4><span class="src '+st+'">'+esc(src[1])+'</span>'+(st==="on"?"On":st==="warn"?"On, but not reached":"Off")+'</h4>';
   if(run)h+='<p style="margin:0">Claude is looking in '+esc(desc)+' now. This can take several minutes. You get a notification when it is done, and anything it finds waits in Needs your decision.</p>';
-  else if(st==="off"){h+='<p style="margin:0">Claude does not look in '+esc(desc)+' now. Turn it on and Claude looks there right away, then again every month. Anything it finds waits in Needs your decision.</p>'+connNote+
-    '<div class="rowb"><button class="btn primary sm" data-act="src-on" data-src="'+k+'" type="button">Turn on</button>'+msgSpan("src")+'</div>'+(canRun?'':'<p class="note">To have Claude look there now instead of at the next monthly look, start a chat in Claude and send:</p>'+line("Look in"))}
+  else if(st==="off"){h+='<p style="margin:0">Claude does not look in '+esc(desc)+'. Turn it on and Claude looks there right away, then on every scheduled look.</p>'+connNote+
+    '<div class="rowb"><button class="btn primary sm" data-act="src-on" data-src="'+k+'" type="button">Turn on</button>'+msgSpan("src-"+k)+'</div>'+(cr?'':'<p class="note">To have Claude look there now instead of at the next scheduled look, start a chat in Claude and send:</p>'+copyLine("Look in "+nm+" for my Inventions Tracker."))}
   else if(st==="warn"){h+='<p style="margin:0">Claude could not reach '+esc(nm)+' on its last look'+(S.main.unreachableNote&&S.main.unreachableNote[k]?': '+esc(S.main.unreachableNote[k]):'')+'.</p>'+connNote+
-    '<div class="rowb">'+(canRun?'<button class="btn primary sm" data-act="src-look" data-src="'+k+'" type="button">Try again</button>':'')+'<button class="btn sm" data-act="src-off" data-src="'+k+'" type="button">Turn off</button>'+msgSpan("src")+'</div>'+(canRun?'':line("Look in"))}
-  else h+='<p style="margin:0">Claude looks in '+esc(desc)+' every month'+(S.main.lastLook?'. Last look: '+esc(dmy(new Date(S.main.lastLook))):'')+'. Each item shows where it was found.</p>'+
-    '<div class="rowb">'+(canRun?'<button class="btn sm" data-act="src-look" data-src="'+k+'" type="button">Look now</button>':'')+'<button class="btn sm" data-act="src-off" data-src="'+k+'" type="button">Turn off</button>'+msgSpan("src")+'</div><p class="note">Turning a source off keeps everything already found on your list.</p>'+(canRun?'':'<p class="note">To have Claude look there now, start a chat in Claude and send:</p>'+line("Look in"));
-  pn.innerHTML=h;pn.hidden=false;
+    '<div class="rowb">'+(cr?'<button class="btn primary sm" data-act="src-look" data-src="'+k+'" type="button">Try again</button>':'')+'<button class="btn sm" data-act="src-off" data-src="'+k+'" type="button">Turn off</button>'+msgSpan("src-"+k)+'</div>'+(cr?'':copyLine("Look in "+nm+" for my Inventions Tracker."))}
+  else h+='<p style="margin:0">Claude looks in '+esc(desc)+' on every scheduled look. Each item shows where it was found.</p>'+
+    '<div class="rowb">'+(cr?'<button class="btn sm" data-act="src-look" data-src="'+k+'" type="button">Look here now</button>':'')+'<button class="btn sm" data-act="src-off" data-src="'+k+'" type="button">Turn off</button>'+msgSpan("src-"+k)+'</div>';
+  return h+'</div>';
 }
-async function lookAt(k){
-  const id="a-"+Date.now();
-  await S.db.doc("activity/"+id).set({kind:"source",source:k,label:"Look in "+srcLong(k),status:"running",startedAt:nowIso()});
-  try{await S.mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.tasks.update,text:"ACTIVITY ID: "+id+"\nMODE: LOOK AT SOURCE\nSOURCE: "+k},{cache:false})}
-  catch(e){await S.db.doc("activity/"+id).update({status:"failed",finishedAt:nowIso(),result:"Did not start"}).catch(()=>{});throw e}
+function renderSettings(){
+  const v=$("view-settings");if(!S.loaded||!S.canWrite||!S.db){v.innerHTML="";return}
+  const m=S.main,cur=m.schedule||{freq:"monthly"},ap=m.scheduleApplied||{freq:"monthly"},cr=canRun(),run=running("schedule");
+  const pend=(cur.freq!==ap.freq||(cur.freq==="weekly"&&+cur.day!==+ap.day));
+  let h='<div class="panel"><h3>How often Claude looks for new items</h3><p style="margin:0">Claude now looks '+esc(schedText(ap))+'.'+(pend?' <b>Changing to '+esc(schedText(cur))+'.</b>'+(run?' This takes a minute or two.':''):'')+'</p>'+
+    '<div class="rowb"><label class="f">How often<select id="sched-freq">'+FREQ.map(([k,l])=>'<option value="'+k+'"'+(cur.freq===k?" selected":"")+'>'+esc(l)+'</option>').join("")+'</select></label>'+
+    '<label class="f" id="sched-day-wrap"'+(cur.freq==="weekly"?"":" hidden")+'>Day<select id="sched-day">'+DAYS.map((d,i)=>'<option value="'+i+'"'+((+cur.day||1)===i?" selected":"")+'>'+d+'</option>').join("")+'</select></label>'+
+    '<button class="btn primary sm" data-act="sched-save" type="button" style="align-self:end">Save</button>'+msgSpan("sched")+'</div>'+
+    '<p class="note">Each look uses some of your Claude plan\'s usage, so looking every day uses more. You can also start a look any time from the Dashboard.</p>'+
+    (cr?'':'<p class="note">To change it now, start a chat in Claude and send:</p>'+copyLine("Change how often my Inventions Tracker looks for new items to "+schedText(cur)+"."))+'</div>';
+  h+='<div class="panel" id="sources"><h3>Where Claude looks</h3><p class="note">Turn a source on and Claude looks there right away. Turning one off keeps everything already found on your list.</p>'+SOURCES.map(x=>srcRow(x[0])).join("")+'</div>';
+  v.innerHTML=h;
 }
+async function lookAt(k){await fireTask("source","Look in "+srcLong(k),["MODE: LOOK AT SOURCE","SOURCE: "+k],{source:k})}
 function counts(){const c={In:0,Out:0,Discuss:0,none:0,confirm:0};S.items.forEach(i=>{const k=/^in$/i.test(i.include)?"In":/^out$/i.test(i.include)?"Out":/^discuss$/i.test(i.include)?"Discuss":"none";c[k]++;if(k!=="Out"&&!i.exhibitDate&&(isConfirm(i.conceived)||(i.type!=="D"&&isConfirm(i.built))))c.confirm++});return c}
 function isOpen(i){return !/^(in|out)$/i.test(i.include||"")}
 function needsDate(i){return !/^out$/i.test(i.include||"")&&!i.exhibitDate&&(isConfirm(i.conceived)||(i.type!=="D"&&isConfirm(i.built)))}
@@ -238,6 +257,16 @@ function hasMatch(i){return !!(i.possibleMatch&&i.possibleMatch.id)}
 function srcOn(){return Array.isArray(S.main.sources)?S.main.sources:["chats","artifacts","memory"]}
 function srcState(k){if(!srcOn().includes(k))return "off";return arr(S.main.unreachable).includes(k)?"warn":"on"}
 function srcLong(k){return k==="drive"?"Google Drive":(SOURCES.find(x=>x[0]===k)||[k,k])[1]}
+function schedText(s){s=s||{};return s.freq==="daily"?"every day":s.freq==="weekly"?"every "+DAYS[+s.day||0]:"once a month, on the 1st"}
+function canRun(){return !!(S.mcp&&S.tasks.update)}
+function running(kind,src){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>a.kind===kind&&(!src||a.source===src)&&a.status==="running"&&Date.parse(a.startedAt||0)>lim)}
+async function fireTask(kind,label,lines,extra){
+  const id="a-"+Date.now();
+  await S.db.doc("activity/"+id).set(Object.assign({kind,label,status:"running",startedAt:nowIso()},extra||{}));
+  try{await S.mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.tasks.update,text:["ACTIVITY ID: "+id].concat(lines).join("\n")},{cache:false})}
+  catch(e){await S.db.doc("activity/"+id).update({status:"failed",finishedAt:nowIso(),result:"Did not start"}).catch(()=>{});throw e}
+}
+function copyLine(text){return '<div class="copyline"><input readonly value="'+esc(text)+'" aria-label="Message to send to Claude"><button class="btn sm" data-act="src-copy" type="button">Copy</button></div>'}
 function srcRunning(k){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>a.kind==="source"&&a.source===k&&a.status==="running"&&Date.parse(a.startedAt||0)>lim)}
 function dmy(d){try{return new Intl.DateTimeFormat("en-GB",{timeZone:tzIana(),day:"numeric",month:"short",year:"numeric"}).format(d||new Date())}catch(e){return new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"}).format(d||new Date())}}
 function whereOf(u){u=String(u||"");if(/claude\.ai\/(chat|code)\//.test(u))return "chat";if(/claude\.ai\/artifact\//.test(u))return "artifact";if(/(drive|docs)\.google\.com/.test(u))return "drive";if(/mail\.google\.com/.test(u))return "gmail";if(/github\.com/.test(u))return "github";return "link"}
@@ -250,9 +279,9 @@ function foundFull(i){const L=foundList(i);return '<p><span class="lbl">Found in
 function parseFound(txt){return String(txt||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|"),label=(p[0]||"").trim(),url=(p[1]||"").trim();return url?{where:whereOf(url),label,url}:{where:"manual",label}})}
 function fmtSize(n){n=+n||0;return n>=1048576?(n/1048576).toFixed(1)+" MB":n>=1024?Math.round(n/1024)+" KB":n+" bytes"}
 function fileHref(f){if(f.assetId)return "/_blob/"+encodeURIComponent(f.assetId);return /^https:\/\//.test(f.url||"")?f.url:""}
-function filesView(list){list=arr(list);if(!list.length)return "";return '<div class="files">'+list.map(f=>{const h=fileHref(f);return '<div class="file">'+(h?'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(f.name||"File")+'</a>':'<b>'+esc(f.name||"File")+'</b>')+(f.kind==="link"&&!h?' <span class="match">No link yet</span>':'')+(f.size?'<span class="note">'+esc(fmtSize(f.size))+'</span>':'')+(f.addedAt?'<span class="note">added '+esc(String(f.addedAt).slice(0,10))+'</span>':'')+(f.sha256?'<span class="fp">Fingerprint: '+esc(f.sha256)+'</span>':'')+'</div>'}).join("")+'</div>'}
+function filesView(list){list=arr(list);if(!list.length)return "";return '<div class="files">'+list.map(f=>{const h=fileHref(f);return '<div class="file">'+(h?'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(f.name||"File")+'</a>':'<b>'+esc(f.name||"File")+'</b>')+(f.kind==="link"&&!h?' <span class="match">No link yet</span>':'')+(f.size?'<span class="note">'+esc(fmtSize(f.size))+'</span>':'')+(f.addedAt?'<span class="note">added '+esc(String(f.addedAt).slice(0,10))+'</span>':'')+(f.kind==="upload"&&/^https:\/\//.test(f.sourceUrl||"")?'<span class="note">Saved copy. <a href="'+esc(f.sourceUrl)+'" target="_blank" rel="noopener">Original</a></span>':'')+(f.sha256?'<span class="fp">Fingerprint: '+esc(f.sha256)+'</span>':'')+'</div>'}).join("")+'</div>'}
 function filesEdit(){const list=S.editFiles;if(!list.length)return '<p class="note">No files yet.</p>';return list.map((f,k)=>{const h=fileHref(f);let x='<div class="file">';
-  if(f.kind==="upload")x+=(h?'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>':esc(f.name))+'<span class="note">Stored here, '+esc(fmtSize(f.size))+'</span>';
+  if(f.kind==="upload")x+=(h?'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>':esc(f.name))+'<span class="note">Stored here, '+esc(fmtSize(f.size))+'</span>'+(/^https:\/\//.test(f.sourceUrl||"")?'<a href="'+esc(f.sourceUrl)+'" target="_blank" rel="noopener">Original</a>':'');
   else x+=(f.sha256?'<b>'+esc(f.name)+'</b><span class="note">'+esc(fmtSize(f.size))+'</span>':'<input data-fi="'+k+'" data-ff="name" value="'+esc(f.name||"")+'" placeholder="What the link is, for example Final CAD model">')+'<input data-fi="'+k+'" data-ff="url" value="'+esc(f.url||"")+'" placeholder="Paste the link to where this file is kept (https://...)">';
   if(f.sha256)x+='<span class="fp">Fingerprint: '+esc(f.sha256)+'</span>';
   if(f.note)x+='<span class="match">'+esc(f.note)+'</span>';
@@ -280,10 +309,13 @@ function renderDashboard(){
   if(!S.items.length)next="Your list is empty. Run the Setup Prompt in a new Claude chat to find your candidates.";
   else if(c.none||c.Discuss){const op=S.items.filter(isOpen).sort(sortItems),names=op.slice(0,3).map(itemLabel).join(", ")+(op.length>3?" and "+(op.length-3)+" more":"");next="Decide In or Out on "+names+". Open the Approval List: the item"+(op.length===1?" is":"s are")+" in the Needs your decision box at the top. Then go back to your setup chat and send: My approvals are done."}
   else next="Every item is decided. Review the Exhibit, then download it as Word or PDF and take it to your lawyer before you sign anything.";
-  let h='<div class="strip">'+[["In",c.In],["Out",c.Out],["Discuss",c.Discuss,1],["Not set",c.none,1],["Dates to confirm",c.confirm,1]].concat(S.items.some(patOn)?[["Patents and applications",S.items.filter(patOn).length,2]]:[]).map(x=>x[2]&&x[1]?'<button class="stat" data-act="'+(x[2]===2?"goto-patents":"goto-needs")+'" type="button" title="Show these items"><b>'+x[1]+'</b><span>'+x[0]+'</span></button>':'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("")+'</div>';
+  const runL=running("look"),cr=canRun();
+  let h='';
+  if(S.canWrite)h+='<div class="panel lookpanel"><div class="bar"><div><h3>Look for new items</h3><p class="note" style="margin-top:4px">Claude looks '+esc(schedText(m.scheduleApplied))+(m.lastLook?'. Last look: '+esc(dmy(new Date(m.lastLook))):'')+'. <a href="#settings" data-act="goto-settings">Change in Settings</a></p></div>'+(cr?'<button class="btn primary" data-act="look-now" type="button"'+(runL?' disabled':'')+'>'+(runL?'Looking now...':'Look for new items now')+'</button>':'')+'</div>'+(runL?'<p class="note">Claude is looking for new items now. This can take several minutes. You get a notification when it is done, and anything it finds waits in Needs your decision.</p>':'')+(cr?'':'<p class="note">To look now, start a chat in Claude and send:</p>'+copyLine("Look for new items for my Inventions Tracker."))+msgSpan("look")+'</div>';
+  h+='<div class="strip">'+[["In",c.In],["Out",c.Out],["Discuss",c.Discuss,1],["Not set",c.none,1],["Dates to confirm",c.confirm,1]].concat(S.items.some(patOn)?[["Patents and applications",S.items.filter(patOn).length,2]]:[]).map(x=>x[2]&&x[1]?'<button class="stat" data-act="'+(x[2]===2?"goto-patents":"goto-needs")+'" type="button" title="Show these items"><b>'+x[1]+'</b><span>'+x[0]+'</span></button>':'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("")+'</div>';
   h+='<div class="panel"><h3>Next step</h3><p style="margin:0">'+esc(next)+'</p></div>';
   h+='<div class="panel"><h3>Document control</h3><div class="tw"><table class="t"><tbody>'+
-    [["Document ID",m.docId||"Not set"],["Owner",(m.name||"")+(m.name?". Every item on this list is owned by "+m.name+" personally.":"")],["Classification","Confidential (Approval List and Register). The Exhibit is written for disclosure."],["Current version",m.docVersion||"0.1 (Draft, becomes 1.0 on approval)"],["Prior Inventions Tracker version",APP_VERSION],["Review cycle","On every new invention, and before signing any employment or contractor agreement"],["Time zone","All times "+(m.timezone||"local")]].map(r=>'<tr><th style="width:200px">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div>';
+    [["Document ID",m.docId||"Not set"],["Owner",(m.name||"")+(m.name?". Every item on this list is owned by "+m.name+" personally.":"")],["Classification","Confidential (Approval List and Register). The Exhibit is written for disclosure."],["Current version",m.docVersion||"0.1 (Draft, becomes 1.0 on approval)"],["Inventions Tracker version",APP_VERSION],["Review cycle","On every new invention, and before signing any employment or contractor agreement"],["Time zone","All times "+(m.timezone||"local")]].map(r=>'<tr><th style="width:200px">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div>';
   h+='<h3 style="font-size:15px">Revision history (oldest first)</h3><div class="tw"><table class="t"><thead><tr><th>Version</th><th>Date</th><th>Time</th><th>Author</th><th>Description of change</th><th>Approved by</th></tr></thead><tbody>'+
     (S.revs.length?S.revs.map(r=>'<tr><td>'+esc(r.version)+'</td><td>'+esc(r.date)+'</td><td>'+esc(r.time)+'</td><td>'+esc(r.author)+'</td><td>'+esc(r.description)+'</td><td>'+esc(r.approvedBy)+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">No revisions yet.</td></tr>')+'</tbody></table></div></div>';
   const acts=S.acts.slice().sort((a,b)=>String(b.startedAt).localeCompare(String(a.startedAt))).slice(0,5);
@@ -344,7 +376,7 @@ function renderApproval(){
   const v=$("view-approval");
   if(!S.loaded){v.innerHTML="";return}
   const L=S.lists||{};
-  let h=(S.canWrite?'<div class="panel"><div class="addbar"><label class="f">Add a new item<select id="add-type" aria-label="Type of new item">'+TYPES.map(([t,head])=>'<option value="'+t+'">'+esc(head)+'</option>').join("")+'</select></label><button class="btn primary sm" data-act="add-typed" type="button">Add new</button></div></div>':'')+needsPanel()+patentsPanel()+'<div class="panel"><h3>How to use this list</h3><p style="margin:0">Set the Include column on each row to In, Out or Discuss, and correct any date you know better. Rows marked In move to the Register with full detail, then to the Exhibit in general terms.</p><ul class="plain"><li>Conceived is the earliest dated record of the idea. Built is the earliest dated record of a working version. "On or before" means the record proves the date was no later than that.</li><li>"Confirm" means no dated record was found. Fill in the date, or a date range you are confident of. A row that shows an Exhibit date is already settled for the Exhibit and does not count as open.</li><li>Each ID stays with its item for good: M for methodologies, S for software built, D for designed but not built, P for physical products.</li><li>Tick Patent filed or granted? on any item that has a patent or a patent application, at any stage. Its patent details then show in Patents and patent applications, and on the Exhibit.</li><li>Found in shows where Claude found each item, with links. It stays on this page and never goes on the Exhibit. Claude looks in the sources shown at the top right; click one to turn it on or off.</li></ul></div>';
+  let h=(S.canWrite?'<div class="panel"><div class="addbar"><label class="f">Add a new item<select id="add-type" aria-label="Type of new item">'+TYPES.map(([t,head])=>'<option value="'+t+'">'+esc(head)+'</option>').join("")+'</select></label><button class="btn primary sm" data-act="add-typed" type="button">Add new</button></div></div>':'')+needsPanel()+patentsPanel()+'<div class="panel"><h3>How to use this list</h3><p style="margin:0">Set the Include column on each row to In, Out or Discuss, and correct any date you know better. Rows marked In move to the Register with full detail, then to the Exhibit in general terms.</p><ul class="plain"><li>Conceived is the earliest dated record of the idea. Built is the earliest dated record of a working version. "On or before" means the record proves the date was no later than that.</li><li>"Confirm" means no dated record was found. Fill in the date, or a date range you are confident of. A row that shows an Exhibit date is already settled for the Exhibit and does not count as open.</li><li>Each ID stays with its item for good: M for methodologies, S for software built, D for designed but not built, P for physical products.</li><li>Tick Patent filed or granted? on any item that has a patent or a patent application, at any stage. Its patent details then show in Patents and patent applications, and on the Exhibit.</li><li>Found in shows where Claude found each item, with links. It stays on this page and never goes on the Exhibit. Claude looks in the sources shown at the top right. Turn them on or off, and choose how often Claude looks, in Settings.</li></ul></div>';
   TYPES.forEach(([t,head,line])=>{
     const its=S.items.filter(i=>i.type===t).sort(sortItems);const isD=t==="D";
     h+='<div class="panel"><div class="bar"><div><h3>'+head+'</h3><p class="note">'+line+'</p></div>'+(S.canWrite?'<button class="btn sm" data-act="add-row" data-type="'+t+'" type="button">Add an item</button>':'')+'</div><div class="tw"><table class="t"><thead><tr><th>ID</th><th>Item</th><th>What it is</th><th>Conceived</th>'+(isD?'':'<th>Built</th>')+'<th>Include</th><th>Notes</th><th></th></tr></thead><tbody>';
@@ -427,6 +459,7 @@ async function addRevision(desc){
 }
 document.addEventListener("input",e=>{const f=e.target.closest("[data-fi][data-ff]");if(!f)return;const x=S.editFiles[+f.dataset.fi];if(x)x[f.dataset.ff]=f.value.trim()});
 document.addEventListener("change",async e=>{
+  if(e.target.id==="sched-freq"){const w=$("sched-day-wrap");if(w)w.hidden=e.target.value!=="weekly";return}
   const up=e.target.closest('[data-act="add-files"]');if(up){const list=Array.from(up.files||[]);up.value="";if(list.length)await addFiles(list);return}
   const s=e.target.closest('[data-act="incl"]');if(!s||!S.db)return;
   const id=s.dataset.id,val=s.value,it=S.items.find(x=>x._doc===id);
@@ -439,18 +472,21 @@ function alert2(t){setMsg("row",t,true)}
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
   const act=b.dataset.act;
-  if(act==="src"){S.srcOpen=S.srcOpen===b.dataset.src?null:b.dataset.src;S.msg.src=null;renderSources();return}
-  if(act==="src-close"){S.srcOpen=null;renderSources();return}
+  if(act==="src"){const k=b.dataset.src;showTab("settings");requestAnimationFrame(()=>{const el=$("srcrow-"+k);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}});return}
+  if(act==="goto-settings"){e.preventDefault();showTab("settings");return}
+  if(act==="look-now"){b.disabled=true;try{await fireTask("look","Look for new items",["MODE: LOOK NOW"]);toast("Claude is looking for new items now.")}catch(err){b.disabled=false;setMsg("look",err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.",true)}return}
+  if(act==="sched-save"){const freq=$("sched-freq").value,day=+$("sched-day").value,sc=freq==="weekly"?{freq,day}:{freq};b.disabled=true;
+    try{await S.db.doc("settings/main").update({schedule:sc});if(canRun()){await fireTask("schedule","Change the schedule to "+schedText(sc),["MODE: SET SCHEDULE"]);toast("Saved. Claude will look "+schedText(sc)+".")}else toast("Saved. Send the message below in a Claude chat to apply it.")}
+    catch(err){b.disabled=false;setMsg("sched",err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not work. Try again in a minute.",true)}return}
   if(act==="src-copy"){const inp=b.parentNode.querySelector("input");try{await navigator.clipboard.writeText(inp.value);b.textContent="Copied"}catch(err){inp.focus();inp.select();b.textContent="Press Ctrl+C or Cmd+C"}return}
   if(act==="src-on"||act==="src-off"||act==="src-look"){
-    const k=b.dataset.src,nm=srcLong(k),canRun=!!(S.mcp&&S.tasks.update);b.disabled=true;
+    const k=b.dataset.src,nm=srcLong(k),cr=canRun();b.disabled=true;
     try{
       if(act!=="src-look"){const on=srcOn().filter(x=>x!==k);if(act==="src-on")on.push(k);await S.db.doc("settings/main").update({sources:on,unreachable:arr(S.main.unreachable).filter(x=>x!==k)})}
-      if(act==="src-off"){toast(nm+" turned off. Everything already found stays on your list.");S.srcOpen=null;renderSources();return}
-      if(canRun){await lookAt(k);toast(act==="src-on"?nm+" turned on. Claude is looking there now.":"Claude is looking in "+nm+" now.")}
+      if(act==="src-off"){toast(nm+" turned off. Everything already found stays on your list.");return}
+      if(cr){await lookAt(k);toast(act==="src-on"?nm+" turned on. Claude is looking there now.":"Claude is looking in "+nm+" now.")}
       else toast(nm+" turned on. Claude looks there on its next monthly look.");
-      renderSources();
-    }catch(err){b.disabled=false;setMsg("src",err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not work. Try again in a minute.",true)}
+    }catch(err){b.disabled=false;setMsg("src-"+k,err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not work. Try again in a minute.",true)}
     return}
   if(act==="add-row"){startEdit({isNew:true,type:b.dataset.type});renderApproval();return}
   if(act==="add-typed"){const t=$("add-type").value;startEdit({isNew:true,type:t});renderApproval();requestAnimationFrame(()=>{const f=document.querySelector('#view-approval tr.edrow input[data-f="name"]');if(f){f.closest("tr").scrollIntoView({behavior:"smooth",block:"center"});f.focus({preventScroll:true})}});return}
@@ -608,7 +644,7 @@ async function dlPdf(){
 function docs(s){return s.docs.map(d=>Object.assign({},d.data(),{_doc:d.id}))}
 const editing=()=>{const a=document.activeElement;return a&&(a.matches("input,textarea")||(a.tagName==="SELECT"&&!a.dataset.act))};
 let pending=false;
-function safeRender(){if(editing()||S.edit||S.regEdit||S.exhEdit){pending=true;renderUpdate();renderDashboard();return}renderAll()}
+function safeRender(){if(editing()||S.edit||S.regEdit||S.exhEdit){pending=true;renderUpdate();renderDashboard();renderSources();return}renderAll()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!editing()&&!S.edit&&!S.regEdit&&!S.exhEdit){pending=false;renderAll()}},120));
 showTab(location.hash.replace("#",""));
 renderAll();
