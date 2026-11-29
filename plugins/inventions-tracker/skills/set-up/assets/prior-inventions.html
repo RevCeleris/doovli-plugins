@@ -171,7 +171,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.7.0";
+const APP_VERSION="2.8.0";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -182,7 +182,7 @@ const SOURCES=[["chats","Chats","your Claude chats"],["artifacts","Artifacts","t
 const FREQ=[["monthly","Once a month, on the 1st"],["weekly","Once a week"],["daily","Every day"],["manual","Manual only"]];
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const WHERE={chat:"Claude chat",artifact:"Artifact",memory:"Claude memory",drive:"Google Drive",gmail:"Gmail",github:"GitHub",manual:"Added by you",link:"Link"};
-const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null,regSel:new Set(),regQ:"",regType:"",regQuick:"",rejecting:null,propEdit:null};
+const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null,regSel:new Set(),regQ:"",regType:"",regQuick:"",rejecting:null,propEdit:null,confirmAppr:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=x=>Array.isArray(x)?x:[];
@@ -293,7 +293,9 @@ async function fireTask(kind,label,lines,extra){
 function copyLine(text){return '<div class="copyline"><input readonly value="'+esc(text)+'" aria-label="Message to send to Claude"><button class="btn sm" data-act="src-copy" type="button">Copy</button></div>'}
 function ddState(i){const d=arr(i.designDocs);if(!d.length)return "none";return d.every(x=>x.approved)?"approved":"draft"}
 function hasProp(i){return !!(i.proposed&&arr(i.proposed.changes).length)}
-function itemBusy(i){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>(a.kind==="design"||a.kind==="approve")&&a.status==="running"&&Date.parse(a.startedAt||0)>lim&&(arr(a.items).includes(i.id)||a.source===i.id))}
+const DRAFT_KEYS=["problem","value","how","apart","exhibitDesc"];
+function needsDraft(i){return /^in$/i.test(i.include)&&!hasProp(i)&&DRAFT_KEYS.some(k=>!String(i[k]||"").trim())}
+function itemBusy(i){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>(a.kind==="design"||a.kind==="approve"||a.kind==="draft")&&a.status==="running"&&Date.parse(a.startedAt||0)>lim&&(arr(a.items).includes(i.id)||a.source===i.id))}
 function listReady(){return S.items.length&&!S.items.some(i=>isOpen(i)||hasMatch(i))}
 function srcRunning(k){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>a.kind==="source"&&a.source===k&&a.status==="running"&&Date.parse(a.startedAt||0)>lim)}
 function dmy(d){try{return new Intl.DateTimeFormat("en-GB",{timeZone:tzIana(),day:"numeric",month:"short",year:"numeric"}).format(d||new Date())}catch(e){return new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"}).format(d||new Date())}}
@@ -384,7 +386,7 @@ function needsPanel(){
   const short=s=>{s=String(s||"");return s.length>140?s.slice(0,137).replace(/\s+\S*$/,"")+"...":s};
   let h='<div class="panel needs" id="needs"><h3>Needs your decision</h3><p class="note">Choose In, Out or Discuss right here, or use Go to row to see the item in the full list. Each item leaves this box once it is decided.</p>';
   if(pu.length){
-    h+='<h3 style="font-size:15px">Suggested updates</h3><p class="note">Claude found new work that changes these items. Approve to apply the changes, Edit New Version to adjust them first, or Reject with a reason so Claude does not suggest them again.</p>';
+    h+='<div class="bar"><h3 style="font-size:15px">Suggested updates</h3>'+(S.canWrite?'<button class="btn primary sm" data-act="prop-approve-all" type="button">Approve all ('+pu.length+')</button>':'')+'</div><p class="note">Claude found new work that changes these items. Approve to apply the changes, Edit New Version to adjust them first, or Reject with a reason so Claude does not suggest them again.</p>';
     pu.forEach(i=>{const pr=i.proposed;h+='<div class="srcrow" id="prop-'+esc(i._doc)+'"><h4>'+esc(i.id)+' '+esc(i.name)+'</h4><ul class="chg">'+arr(pr.changes).map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul>'+(arr(pr.sources).length?'<p class="note" style="margin:0">Based on: '+arr(pr.sources).map(s=>/^https?:\/\//.test(s.url||"")?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.label||"source")+'</a>':esc(s.label||"")).join(", ")+'</p>':'')+
       (S.canWrite?(S.rejecting===i._doc?'<div class="rejbox"><input id="rej-reason" placeholder="Reason, so Claude does not suggest this again" aria-label="Reason for rejecting"><button class="btn danger sm" data-act="prop-reject-go" data-id="'+esc(i._doc)+'" type="button">Reject</button><button class="btn sm" data-act="prop-reject-cancel" type="button">Cancel</button></div>':'<div class="rowb"><button class="btn primary sm" data-act="prop-approve" data-id="'+esc(i._doc)+'" type="button">Approve</button><button class="btn sm" data-act="prop-edit" data-id="'+esc(i._doc)+'" type="button">Edit New Version</button><button class="btn danger sm" data-act="prop-reject" data-id="'+esc(i._doc)+'" type="button">Reject</button></div>'):'')+'</div>'});
   }
@@ -438,11 +440,11 @@ function renderRegister(){
   const ins=S.items.filter(i=>/^in$/i.test(i.include)).sort(sortItems);
   let h='<div class="panel"><h3>Register</h3><p style="margin:0">One entry for every item marked In on the Approval List. Each entry covers the problem the item solves, the value it was designed to bring, how it works and what sets it apart, so any item can be explained without going back to the original work. Items marked Out are not carried here.</p></div>';
   if(!ins.length)h+='<div class="panel"><p class="empty" style="margin:0">No items are marked In yet.</p></div>';
-  else h+='<div class="panel regbar"><div class="rowb"><input type="search" id="reg-q" placeholder="Search ID, name or any text" aria-label="Search the Register" value="'+esc(S.regQ)+'"><select id="reg-type" aria-label="Type"><option value="">All types</option>'+TYPES.map(([k,l])=>'<option value="'+k+'"'+(S.regType===k?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select><select id="reg-quick" aria-label="Show"><option value="">All entries</option>'+[["none","No design document"],["draft","Design document not approved"],["pat","Has a patent"],["prop","Has a suggested update"]].map(([k,l])=>'<option value="'+k+'"'+(S.regQuick===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+(S.canWrite?'<div class="rowb"><label class="regsel"><input type="checkbox" id="reg-all"> Select all shown</label><span class="note" id="reg-count"></span><button class="btn sm" data-act="bulk-dd" type="button">Create design documents</button><button class="btn sm" data-act="bulk-approve" type="button">Approve design documents</button></div>':'<span class="note" id="reg-count"></span>')+'</div>';
+  else h+='<div class="panel regbar"><div class="rowb"><input type="search" id="reg-q" placeholder="Search ID, name or any text" aria-label="Search the Register" value="'+esc(S.regQ)+'"><select id="reg-type" aria-label="Type"><option value="">All types</option>'+TYPES.map(([k,l])=>'<option value="'+k+'"'+(S.regType===k?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select><select id="reg-quick" aria-label="Show"><option value="">All entries</option>'+[["none","No design document"],["draft","Design document not approved"],["pat","Has a patent"],["prop","Has a suggested update"]].map(([k,l])=>'<option value="'+k+'"'+(S.regQuick===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+(S.canWrite?regBulkHtml(ins):'<span class="note" id="reg-count"></span>')+'</div>';
   ins.forEach(i=>{
     const ed=S.regEdit===i._doc,dd=ddState(i),busy=itemBusy(i);
     const hay=[i.id,i.name,i.what,i.problem,i.value,i.how,i.apart,i.related,arr(i.aka).join(' '),i.exhibitDesc].join(' ').toLowerCase();
-    h+='<div class="panel regentry" id="reg-'+esc(i._doc)+'" data-hay="'+esc(hay)+'" data-type="'+esc(i.type)+'" data-dd="'+dd+'" data-pat="'+(patOn(i)?1:0)+'" data-prop="'+(hasProp(i)?1:0)+'"><div class="bar"><h3>'+(S.canWrite?'<input type="checkbox" class="regchk" data-sel="'+esc(i._doc)+'"'+(S.regSel.has(i._doc)?' checked':'')+' aria-label="Select '+esc(i.id)+'" style="width:auto;margin-right:8px">':'')+esc(i.id)+' '+esc(i.name)+(dd==="draft"?' <span class="pill draft">Design document draft</span>':dd==="approved"?' <span class="pill ok">Design document approved</span>':'')+(hasProp(i)?' <span class="pill discuss">Suggested update</span>':'')+'</h3>'+(S.canWrite&&!ed?'<span class="rowb">'+(S.sample&&!(i.problem||i.how)?'<button class="btn sm" data-act="reg-draft" data-id="'+esc(i._doc)+'" type="button">Draft with Claude</button>':'')+(busy?'<button class="btn sm" type="button" disabled>'+(busy.kind==="approve"?'Approving...':'Creating design document...')+'</button>':dd==="none"?'<button class="btn sm" data-act="make-dd" data-id="'+esc(i._doc)+'" type="button">Create design document</button>':dd==="draft"?'<button class="btn sm" data-act="approve-dd" data-id="'+esc(i._doc)+'" type="button">Approve design document</button>':'')+'<button class="btn sm" data-act="reg-edit" data-id="'+esc(i._doc)+'" type="button">Edit</button></span>':'')+'</div>';
+    h+='<div class="panel regentry" id="reg-'+esc(i._doc)+'" data-hay="'+esc(hay)+'" data-type="'+esc(i.type)+'" data-dd="'+dd+'" data-pat="'+(patOn(i)?1:0)+'" data-prop="'+(hasProp(i)?1:0)+'"><div class="bar"><h3>'+(S.canWrite?'<input type="checkbox" class="regchk" data-sel="'+esc(i._doc)+'"'+(S.regSel.has(i._doc)?' checked':'')+' aria-label="Select '+esc(i.id)+'" style="width:auto;margin-right:8px">':'')+esc(i.id)+' '+esc(i.name)+(dd==="draft"?' <span class="pill draft">Design document draft</span>':dd==="approved"?' <span class="pill ok">Design document approved</span>':'')+(hasProp(i)?' <span class="pill discuss">Suggested update</span>':'')+'</h3>'+(S.canWrite&&!ed?'<span class="rowb">'+(S.sample&&needsDraft(i)&&!busy?'<button class="btn sm" data-act="reg-draft" data-id="'+esc(i._doc)+'" type="button">Draft with Claude</button>':'')+(busy?'<button class="btn sm" type="button" disabled>'+(busy.kind==="approve"?'Approving...':busy.kind==="draft"?'Drafting...':'Creating design document...')+'</button>':dd==="none"?'<button class="btn sm" data-act="make-dd" data-id="'+esc(i._doc)+'" type="button">Create design document</button>':dd==="draft"?'<button class="btn sm" data-act="approve-dd" data-id="'+esc(i._doc)+'" type="button">Approve design document</button>':'')+'<button class="btn sm" data-act="reg-edit" data-id="'+esc(i._doc)+'" type="button">Edit</button></span>':'')+'</div>';
     h+='<div class="tw"><table class="t"><thead><tr><th>Type</th><th>Status</th><th>Conceived</th><th>Built</th></tr></thead><tbody><tr><td>'+esc(TYPE_NAME[i.type]||i.type)+'</td><td>'+esc(i.status||(i.type==="D"?"Designed, not built":"Built"))+'</td><td>'+dateHtml(i.conceived)+'</td><td>'+(i.type==="D"?"Not built":dateHtml(i.built))+'</td></tr></tbody></table></div>';
     if(ed){
       h+='<div class="reg">'+regField(i,"what","What it is")+regField(i,"problem","Problem it solves")+regField(i,"value","Value it was designed to bring")+regField(i,"how","How it works")+regField(i,"apart","What sets it apart")+regField(i,"related","Related (IDs and item names only)")+
@@ -457,6 +459,14 @@ function renderRegister(){
   });
   v.innerHTML=h;applyRegFilter();
 }
+function regBulkHtml(ins){
+  const free=ins.filter(i=>!itemBusy(i)),nD=free.filter(needsDraft).length,nC=free.filter(i=>ddState(i)==="none").length,nA=free.filter(i=>ddState(i)==="draft").length;
+  const B=(act,lbl,n)=>'<button class="btn sm" data-act="'+act+'" type="button"'+(n?'':' disabled')+'>'+lbl+' ('+n+')</button>';
+  let h='<div class="rowb"><span class="lbl" style="min-width:150px">For all that need it:</span>'+B("all-draft","Draft Register text",nD)+B("all-dd","Create design documents",nC)+B("all-approve","Approve design documents",nA)+'</div>';
+  h+='<div class="rowb"><label class="regsel" style="min-width:150px"><input type="checkbox" id="reg-all"> Select all shown</label><button class="btn sm" data-act="bulk-draft" type="button">Draft text for checked</button><button class="btn sm" data-act="bulk-dd" type="button">Create design documents for checked</button><button class="btn sm" data-act="bulk-approve" type="button">Approve checked design documents</button><span class="note" id="reg-count"></span></div>';
+  if(S.confirmAppr){const list=S.items.filter(i=>S.confirmAppr.includes(i.id)).sort(sortItems);
+    h+='<div class="srcrow" id="appr-confirm"><h4>Approve '+list.length+' design document'+(list.length===1?'':'s')+'?</h4><p class="note" style="margin:0">Each one becomes version 1.0, Approved, with you as the approver. Open any of them first if you want to check it.</p><ul class="chg">'+list.map(i=>'<li>'+esc(i.id)+' '+esc(i.name)+': '+arr(i.designDocs).filter(d=>!d.approved).map(d=>/^https?:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.label||"Design document")+'</a>':esc(d.label||"Design document")).join(", ")+'</li>').join("")+'</ul><div class="rowb"><button class="btn primary sm" data-act="appr-confirm-go" type="button">Confirm</button><button class="btn sm" data-act="appr-confirm-cancel" type="button">Cancel</button></div></div>'}
+  return h}
 function applyRegFilter(){const q=S.regQ.toLowerCase().trim();let n=0,tot=0;document.querySelectorAll('#view-register .regentry').forEach(el=>{tot++;const ok=(!q||el.dataset.hay.includes(q))&&(!S.regType||el.dataset.type===S.regType)&&(!S.regQuick||(S.regQuick==="pat"?el.dataset.pat==="1":S.regQuick==="prop"?el.dataset.prop==="1":el.dataset.dd===S.regQuick));el.hidden=!ok;if(ok)n++});
   const c=$("reg-count");if(c)c.textContent=n+" of "+tot+" shown"+(S.regSel.size?", "+S.regSel.size+" selected":"");const all=$("reg-all");if(all){const vis=[...document.querySelectorAll('#view-register .regentry:not([hidden]) .regchk')];all.checked=vis.length>0&&vis.every(x=>x.checked)}}
 function exhibitItems(){return S.items.filter(i=>/^in$/i.test(i.include)).sort(sortItems)}
@@ -486,6 +496,9 @@ function exhibitPara(){const n=S.main.name||"[Your name]";return "Each item belo
 
 /* ---------- writes ---------- */
 function collectRow(tr){const o={};tr.querySelectorAll("[data-f]").forEach(f=>{const k=f.dataset.f,val=f.type==="checkbox"?f.checked:f.value.trim();if(k.includes(".")){const[a,b]=k.split(".");o[a]=o[a]||{};o[a][b]=val}else o[k]=val});return o}
+async function applyProposal(it){const pr=it.proposed,f=pr.fields||{},u={updatedAt:nowIso(),proposed:null,updateHistory:arr(it.updateHistory).concat([{at:nowIso(),changes:arr(pr.changes),outcome:"approved"}])};
+  ["what","problem","value","how","apart","related","exhibitDesc","status"].forEach(k=>{if(typeof f[k]==="string"&&f[k].trim())u[k]=f[k]});
+  await S.db.doc("items/"+it._doc).update(u)}
 async function addRevision(desc){
   const m=S.main;let ver=m.docVersion||"0.1";const parts=String(ver).match(/^(\d+)\.(\d+)/);
   if(parts)ver=parts[1]+"."+(+parts[2]+1);
@@ -518,24 +531,33 @@ document.addEventListener("click",async e=>{
       const d=new Date();await S.db.doc("revisions/r-"+d.getTime()).set({version:"1.0",date:today({year:"numeric",month:"2-digit",day:"2-digit"}).replace(/(\d+)\/(\d+)\/(\d+)/,"$3-$1-$2"),time:today({hour:"2-digit",minute:"2-digit",hour12:false}),author:nm,description:"Approved as version 1.0.",approvedBy:nm,order:d.getTime()});
       await S.db.doc("settings/main").update({docVersion:"1.0"});toast("Your list is approved as version 1.0.")}
     catch(err){b.disabled=false;setMsg("appr","Could not save. Try again.",true)}return}
-  if(act==="prop-approve"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it||!hasProp(it))return;b.disabled=true;const pr=it.proposed,f=pr.fields||{},u={updatedAt:nowIso(),proposed:null,updateHistory:arr(it.updateHistory).concat([{at:nowIso(),changes:arr(pr.changes),outcome:"approved"}])};
-    ["what","problem","value","how","apart","related","exhibitDesc","status"].forEach(k=>{if(typeof f[k]==="string"&&f[k].trim())u[k]=f[k]});
-    try{await S.db.doc("items/"+it._doc).update(u);await addRevision("Updated "+it.id+" "+(it.name||"")+": "+arr(pr.changes).join("; "));toast(it.id+" updated. Saved.")}catch(err){b.disabled=false;toast("Could not save. Try again.")}return}
+  if(act==="prop-approve"||act==="prop-approve-all"){const list=act==="prop-approve"?[S.items.find(x=>x._doc===b.dataset.id)].filter(x=>x&&hasProp(x)):S.items.filter(hasProp).sort(sortItems);if(!list.length)return;b.disabled=true;
+    try{const done=[];for(const it of list){await applyProposal(it);done.push(it.id+" "+(it.name||"")+": "+arr(it.proposed.changes).join("; "))}
+      await addRevision("Updated "+done.join(". Updated "));toast(list.length===1?list[0].id+" updated. Saved.":list.length+" items updated. Saved.")}catch(err){b.disabled=false;toast("Could not save all of them. Try again.")}return}
   if(act==="prop-edit"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it||!hasProp(it))return;const f=it.proposed.fields||{},dr={};["what","problem","value","how","apart","related","exhibitDesc"].forEach(k=>{if(typeof f[k]==="string")dr[k]=f[k]});
     S.regDraft[it._doc]=dr;S.regEdit=it._doc;S.propEdit=it._doc;renderRegister();showTab("register");requestAnimationFrame(()=>{const el=$("reg-"+it._doc);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});setMsg("reg","Claude's suggested text is filled in. Change it as you like, then Save.");return}
   if(act==="prop-reject"){S.rejecting=b.dataset.id;renderApproval();requestAnimationFrame(()=>{const f=$("rej-reason");if(f)f.focus()});return}
   if(act==="prop-reject-cancel"){S.rejecting=null;renderApproval();return}
   if(act==="prop-reject-go"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it||!hasProp(it))return;const why=($("rej-reason")||{}).value||"";if(!why.trim()){toast("Add a short reason first.");return}
     try{await S.db.doc("items/"+it._doc).update({updatedAt:nowIso(),proposed:null,rejectedUpdates:arr(it.rejectedUpdates).concat([{at:nowIso(),changes:arr(it.proposed.changes),reason:why.trim()}])});S.rejecting=null;toast("Rejected. Claude will not suggest those changes again.")}catch(err){toast("Could not save. Try again.")}return}
-  if(act==="approve-dd"||act==="bulk-dd"||act==="bulk-approve"){
-    const appr=act!=="bulk-dd";let list;
+  if(act==="appr-confirm-cancel"){S.confirmAppr=null;renderRegister();return}
+  if(["approve-dd","bulk-dd","bulk-approve","bulk-draft","all-dd","all-approve","all-draft","appr-confirm-go"].includes(act)){
+    const kind=/draft/.test(act)?"draft":/dd$/.test(act)&&act!=="approve-dd"?"design":"approve";
+    let list;
     if(act==="approve-dd"){const it=S.items.find(x=>x._doc===b.dataset.id);list=it?[it]:[]}
-    else list=S.items.filter(i=>S.regSel.has(i._doc)&&!(document.getElementById("reg-"+i._doc)||{}).hidden).filter(i=>appr?ddState(i)==="draft":ddState(i)==="none").filter(i=>!itemBusy(i));
-    if(!list.length){toast(act==="bulk-dd"?"Check at least one entry without a design document.":"Check at least one entry with a draft design document.");return}
-    const ids=list.map(i=>i.id),msg=appr?"Approve the design documents for "+ids.join(", ")+" on my Inventions Tracker.":"Create design documents for "+ids.join(", ")+" on my Inventions Tracker.";
+    else if(act==="appr-confirm-go")list=S.items.filter(i=>(S.confirmAppr||[]).includes(i.id));
+    else if(/^all-/.test(act))list=S.items.filter(i=>/^in$/i.test(i.include));
+    else list=S.items.filter(i=>S.regSel.has(i._doc)&&!(document.getElementById("reg-"+i._doc)||{}).hidden);
+    list=list.filter(i=>!itemBusy(i)).filter(i=>kind==="draft"?needsDraft(i):kind==="design"?ddState(i)==="none":ddState(i)==="draft").sort(sortItems);
+    if(!list.length){toast(kind==="draft"?"None of those entries need Register text drafted.":kind==="design"?"None of those entries need a design document.":"None of those entries have a draft design document.");return}
+    const ids=list.map(i=>i.id);
+    if(kind==="approve"&&act!=="appr-confirm-go"&&ids.length>1){S.confirmAppr=ids;renderRegister();requestAnimationFrame(()=>{const el=$("appr-confirm");if(el)el.scrollIntoView({behavior:"smooth",block:"center"})});return}
+    const what=kind==="draft"?"Draft Register text for ":kind==="design"?"Create design documents for ":"Approve the design documents for ";
+    const msg=what+ids.join(", ")+" on my Inventions Tracker.";
     if(!canRun()){toast("To do this, start a chat in Claude and send: "+msg);return}
     b.disabled=true;
-    try{await fireTask(appr?"approve":"design",(appr?"Approve design documents for ":"Create design documents for ")+ids.join(", "),[appr?"MODE: APPROVE DESIGN DOC":"MODE: DESIGN DOC","ITEMS: "+ids.join(", ")],{items:ids});S.regSel.clear();toast("Claude is working on "+ids.length+" design document"+(ids.length===1?"":"s")+". You get a notification when it is done.")}
+    try{await fireTask(kind,what+ids.join(", "),[kind==="draft"?"MODE: DRAFT REGISTER":kind==="design"?"MODE: DESIGN DOC":"MODE: APPROVE DESIGN DOC","ITEMS: "+ids.join(", ")],{items:ids});S.regSel.clear();S.confirmAppr=null;renderRegister();
+      toast(kind==="draft"?"Claude is drafting text for "+ids.length+" entr"+(ids.length===1?"y":"ies")+". The drafts appear under Suggested updates on the Approval List.":"Claude is working on "+ids.length+" design document"+(ids.length===1?"":"s")+". You get a notification when it is done.")}
     catch(err){b.disabled=false;toast(err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.")}return}
   if(act==="make-dd"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it)return;
     if(!canRun()){toast("To create it, start a chat in Claude and send: Create a design document for "+it.id+" on my Inventions Tracker.");return}
@@ -638,10 +660,10 @@ document.addEventListener("click",async e=>{
     const it=S.items.find(i=>i._doc===b.dataset.id);if(!it||!S.sample)return;
     b.disabled=true;b.textContent="Drafting...";
     try{
-      const prompt="Draft a prior inventions Register entry for one item. Use only the facts given here; where something is unknown, say what is unknown. Plain, connected sentences, no em dashes, no buzzwords. Name no people and no companies or clients.\n\nItem (JSON):\n"+JSON.stringify({id:it.id,type:TYPE_NAME[it.type],name:it.name,what:it.what,notes:it.notes,conceived:it.conceived&&it.conceived.text,built:it.built&&it.built.text})+
+      const prompt="Draft an inventions Register entry for one item. Use only the facts given here; where something is unknown, say what is unknown. Plain, connected sentences, no em dashes, no buzzwords. Name no people and no companies or clients.\n\nItem (JSON):\n"+JSON.stringify({id:it.id,type:TYPE_NAME[it.type],name:it.name,what:it.what,notes:it.notes,existing:Object.fromEntries(DRAFT_KEYS.filter(k=>it[k]).map(k=>[k,it[k]])),conceived:it.conceived&&it.conceived.text,built:it.built&&it.built.text})+
         '\n\nReply with only one JSON object: {"problem": string, "value": string, "how": string, "apart": string, "exhibitDesc": string (one or two general sentences, nothing confidential)}';
       const r=await S.sample.json(prompt,{cache:false});
-      S.regDraft[it._doc]={problem:String(r.problem||""),value:String(r.value||""),how:String(r.how||""),apart:String(r.apart||""),exhibitDesc:String(r.exhibitDesc||it.exhibitDesc||"")};
+      S.regDraft[it._doc]={};DRAFT_KEYS.forEach(k=>S.regDraft[it._doc][k]=String(it[k]||"").trim()?String(it[k]):String(r[k]||""));
       Object.keys(S.regDraft[it._doc]).forEach(k=>S.regDraft[it._doc][k]=S.regDraft[it._doc][k].replace(/\s*—\s*/g,", "));
       S.regEdit=it._doc;renderRegister();setMsg("reg","Draft ready. Review it, then Save.");
     }catch(err){b.disabled=false;b.textContent="Draft with Claude";}
