@@ -92,11 +92,28 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 .addbar select{width:auto;min-width:200px}
 .match{color:var(--warn);font-weight:600}
 .empty{color:var(--muted);font-style:italic}
+header{position:relative}
+.ver{position:absolute;top:0;right:0;font:500 12px var(--mono);color:var(--muted)}
+.notice{padding-right:110px}
+.srcbar{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0 6px}
+.srcbar .lbl{font-size:12px;color:var(--muted)}
+.src{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;padding:2px 9px;font:500 12px var(--body);cursor:pointer}
+.src::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
+.src.on{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.src.on::before{background:var(--ok)}
+.src.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.src.warn::before{background:var(--warn)}
+.src[aria-expanded="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.src:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.copyline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.copyline input{flex:1 1 320px;width:auto}
+.found{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <span class="ver" id="ver"></span>
     <p class="notice">Free for personal use only. To share it, send people to <a href="https://doovli.app/prior-inventions.html" target="_blank" rel="noopener">doovli.app</a>. Not for sale or use in a paid product. Not legal advice.</p>
     <h1 id="title">Prior Inventions Tracker</h1>
     <p class="sub">What you built before a new job or contract, dated from your own records. Approve each item on the Approval List. The Register keeps the full detail for you, and the Exhibit is the short list you give an employer.</p>
@@ -109,7 +126,9 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
     <button class="tab" role="tab" data-tab="approval" aria-selected="false" type="button">Approval List<span class="badge" id="ap-badge" hidden></span></button>
     <button class="tab" role="tab" data-tab="register" aria-selected="false" type="button">Register</button>
     <button class="tab" role="tab" data-tab="exhibit" aria-selected="false" type="button">Exhibit</button>
+    <div class="srcbar" id="srcbar" hidden></div>
   </div>
+  <div id="src-panel" class="panel" hidden></div>
 
   <section role="tabpanel" id="view-dashboard"></section>
   <section role="tabpanel" id="view-approval" hidden></section>
@@ -122,14 +141,16 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.2.0";
+const APP_VERSION="2.3.0";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
 const PAT_STATUS=["Provisional filed","Application pending","Granted","Abandoned or expired"];
 const PAT_KIND=["Utility","Design","Plant","Provisional"];
 const MAXUP=20*1024*1024;
-const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[]};
+const SOURCES=[["chats","Chats","your Claude chats"],["artifacts","Artifacts","the pages and files you published in Claude"],["memory","Memory","Claude's memory notes"],["drive","Drive","your Google Drive"],["gmail","Gmail","your Gmail (read only, personal mail skipped)"]];
+const WHERE={chat:"Claude chat",artifact:"Artifact",memory:"Claude memory",drive:"Google Drive",gmail:"Gmail",github:"GitHub",manual:"Added by you",link:"Link"};
+const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=x=>Array.isArray(x)?x:[];
@@ -159,7 +180,8 @@ function renderAll(){
   $("title").textContent=name?name+" - Prior Inventions Tracker":"Prior Inventions Tracker";
   document.title=$("title").textContent;
   $("foot").textContent="Prior Inventions Tracker, version "+APP_VERSION+". (c) 2026 Rich Henderson. CC BY-NC 4.0.";
-  renderUpdate();renderDashboard();renderApproval();renderRegister();renderExhibit();
+  $("ver").textContent="Version "+APP_VERSION;
+  renderSources();renderUpdate();renderDashboard();renderApproval();renderRegister();renderExhibit();
   const open=S.items.filter(i=>!/^(in|out)$/i.test(i.include||"")).length;
   $("ap-badge").hidden=!open;$("ap-badge").textContent=open;
 }
@@ -177,6 +199,31 @@ function renderUpdate(){
     catch(e){un.disabled=false;$("update-msg").textContent=e&&e.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"The update did not start. Try again in a minute."}};
   $("update-later").onclick=()=>S.db.doc("settings/update").update({dismissed:u.version}).catch(()=>{});
 }
+function renderSources(){
+  const bar=$("srcbar"),pn=$("src-panel");
+  if(!S.loaded||!S.canWrite||!S.db){bar.hidden=true;pn.hidden=true;return}
+  bar.hidden=false;
+  bar.innerHTML='<span class="lbl">Claude looks in:</span>'+SOURCES.map(([k,l])=>{const st=srcState(k);return '<button class="src '+st+'" type="button" data-act="src" data-src="'+k+'" aria-expanded="'+(S.srcOpen===k)+'" title="'+esc(srcLong(k)+": "+(st==="on"?"on":st==="warn"?"on, but Claude could not reach it last time":"off. Click to turn it on."))+'">'+esc(l)+'</button>'}).join("");
+  const k=S.srcOpen,src=SOURCES.find(x=>x[0]===k);if(!src){pn.hidden=true;return}
+  const st=srcState(k),nm=srcLong(k),desc=src[2],canRun=!!(S.mcp&&S.tasks.update),conn=k==="drive"||k==="gmail",run=srcRunning(k);
+  const connNote=conn?'<p class="note">'+esc(nm)+' also has to be connected in Claude, under Settings, then Connectors. Only you can connect it.</p>':'';
+  const line=(verb)=>'<div class="copyline"><input readonly value="'+esc(verb+" "+nm+" for my Prior Inventions Tracker.")+'" aria-label="Message to send to Claude"><button class="btn sm" data-act="src-copy" type="button">Copy</button></div>';
+  let h='<div class="bar"><h3>'+esc(nm)+': '+(st==="on"?"On":st==="warn"?"On, but not reached":"Off")+'</h3><button class="btn sm" data-act="src-close" type="button">Close</button></div>';
+  if(run)h+='<p style="margin:0">Claude is looking in '+esc(desc)+' now. This can take several minutes. You get a notification when it is done, and anything it finds waits in Needs your decision.</p>';
+  else if(st==="off"){h+='<p style="margin:0">Claude does not look in '+esc(desc)+' now. Turn it on and Claude looks there right away, then again every month. Anything it finds waits in Needs your decision.</p>'+connNote+
+    '<div class="rowb"><button class="btn primary sm" data-act="src-on" data-src="'+k+'" type="button">Turn on</button>'+msgSpan("src")+'</div>'+(canRun?'':'<p class="note">To have Claude look there now instead of at the next monthly look, start a chat in Claude and send:</p>'+line("Look in"))}
+  else if(st==="warn"){h+='<p style="margin:0">Claude could not reach '+esc(nm)+' on its last look'+(S.main.unreachableNote&&S.main.unreachableNote[k]?': '+esc(S.main.unreachableNote[k]):'')+'.</p>'+connNote+
+    '<div class="rowb">'+(canRun?'<button class="btn primary sm" data-act="src-look" data-src="'+k+'" type="button">Try again</button>':'')+'<button class="btn sm" data-act="src-off" data-src="'+k+'" type="button">Turn off</button>'+msgSpan("src")+'</div>'+(canRun?'':line("Look in"))}
+  else h+='<p style="margin:0">Claude looks in '+esc(desc)+' every month'+(S.main.lastLook?'. Last look: '+esc(dmy(new Date(S.main.lastLook))):'')+'. Each item shows where it was found.</p>'+
+    '<div class="rowb">'+(canRun?'<button class="btn sm" data-act="src-look" data-src="'+k+'" type="button">Look now</button>':'')+'<button class="btn sm" data-act="src-off" data-src="'+k+'" type="button">Turn off</button>'+msgSpan("src")+'</div><p class="note">Turning a source off keeps everything already found on your list.</p>'+(canRun?'':'<p class="note">To have Claude look there now, start a chat in Claude and send:</p>'+line("Look in"));
+  pn.innerHTML=h;pn.hidden=false;
+}
+async function lookAt(k){
+  const id="a-"+Date.now();
+  await S.db.doc("activity/"+id).set({kind:"source",source:k,label:"Look in "+srcLong(k),status:"running",startedAt:nowIso()});
+  try{await S.mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.tasks.update,text:"ACTIVITY ID: "+id+"\nMODE: LOOK AT SOURCE\nSOURCE: "+k},{cache:false})}
+  catch(e){await S.db.doc("activity/"+id).update({status:"failed",finishedAt:nowIso(),result:"Did not start"}).catch(()=>{});throw e}
+}
 function counts(){const c={In:0,Out:0,Discuss:0,none:0,confirm:0};S.items.forEach(i=>{const k=/^in$/i.test(i.include)?"In":/^out$/i.test(i.include)?"Out":/^discuss$/i.test(i.include)?"Discuss":"none";c[k]++;if(k!=="Out"&&!i.exhibitDate&&(isConfirm(i.conceived)||(i.type!=="D"&&isConfirm(i.built))))c.confirm++});return c}
 function isOpen(i){return !/^(in|out)$/i.test(i.include||"")}
 function needsDate(i){return !/^out$/i.test(i.include||"")&&!i.exhibitDate&&(isConfirm(i.conceived)||(i.type!=="D"&&isConfirm(i.built)))}
@@ -186,6 +233,19 @@ function patLabel(i){const p=i.patent||{};return p.status==="Granted"?"Patented"
 function patNumber(p){p=p||{};return p.patentNumber||p.appNumber||""}
 function patMissing(p){const need=[["status","Status"],["kind","Patent type"],["office","Country or patent office"],["appNumber","Application number"],["filed","Filing date"]];if(p.status==="Granted")need.push(["patentNumber","Patent number"],["issued","Issue date"]);return need.filter(([k])=>!String(p[k]||"").trim()).map(x=>x[1])}
 function hasMatch(i){return !!(i.possibleMatch&&i.possibleMatch.id)}
+function srcOn(){return Array.isArray(S.main.sources)?S.main.sources:["chats","artifacts","memory"]}
+function srcState(k){if(!srcOn().includes(k))return "off";return arr(S.main.unreachable).includes(k)?"warn":"on"}
+function srcLong(k){return k==="drive"?"Google Drive":(SOURCES.find(x=>x[0]===k)||[k,k])[1]}
+function srcRunning(k){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>a.kind==="source"&&a.source===k&&a.status==="running"&&Date.parse(a.startedAt||0)>lim)}
+function dmy(d){try{return new Intl.DateTimeFormat("en-GB",{timeZone:tzIana(),day:"numeric",month:"short",year:"numeric"}).format(d||new Date())}catch(e){return new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"}).format(d||new Date())}}
+function whereOf(u){u=String(u||"");if(/claude\.ai\/(chat|code)\//.test(u))return "chat";if(/claude\.ai\/artifact\//.test(u))return "artifact";if(/(drive|docs)\.google\.com/.test(u))return "drive";if(/mail\.google\.com/.test(u))return "gmail";if(/github\.com/.test(u))return "github";return "link"}
+function foundList(i){const out=[];const add=f=>{if(!f)return;const u=/^https?:\/\//.test(f.url||"")?f.url:"";if(u&&out.some(x=>x.url===u))return;if(!u&&out.some(x=>!x.url&&x.where===f.where&&(x.label||"")===(f.label||"")))return;out.push(Object.assign({},f,{url:u}))};
+  arr(i.found).forEach(add);[i.conceived,i.built].forEach(d=>{if(d&&/^https?:\/\//.test(d.url||""))add({where:whereOf(d.url),url:d.url,label:d.label||"",date:d.text||""})});return out}
+function foundText(f){return f.label||((WHERE[f.where]||"Link")+(f.date?", "+f.date:""))}
+function foundLink(f,t){return f.url?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(t)+'</a>':esc(t)}
+function foundShort(i){const L=foundList(i);return L.length?'<br><span class="found">Found in: '+L.map(f=>foundLink(f,WHERE[f.where]||"Link")).join(", ")+'</span>':""}
+function foundFull(i){const L=foundList(i);return '<p><span class="lbl">Found in.</span> '+(L.length?L.map(f=>foundLink(f,foundText(f))).join("; "):'<span class="empty">Not recorded yet. Claude adds it on its next monthly look.</span>')+'</p>'}
+function parseFound(txt){return String(txt||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|"),label=(p[0]||"").trim(),url=(p[1]||"").trim();return url?{where:whereOf(url),label,url}:{where:"manual",label}})}
 function fmtSize(n){n=+n||0;return n>=1048576?(n/1048576).toFixed(1)+" MB":n>=1024?Math.round(n/1024)+" KB":n+" bytes"}
 function fileHref(f){if(f.assetId)return "/_blob/"+encodeURIComponent(f.assetId);return /^https:\/\//.test(f.url||"")?f.url:""}
 function filesView(list){list=arr(list);if(!list.length)return "";return '<div class="files">'+list.map(f=>{const h=fileHref(f);return '<div class="file">'+(h?'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(f.name||"File")+'</a>':'<b>'+esc(f.name||"File")+'</b>')+(f.kind==="link"&&!h?' <span class="match">No link yet</span>':'')+(f.size?'<span class="note">'+esc(fmtSize(f.size))+'</span>':'')+(f.addedAt?'<span class="note">added '+esc(String(f.addedAt).slice(0,10))+'</span>':'')+(f.sha256?'<span class="fp">Fingerprint: '+esc(f.sha256)+'</span>':'')+'</div>'}).join("")+'</div>'}
@@ -241,6 +301,7 @@ function editRow(it,isNew,type){
     '<div class="grid2">'+di("conceived","Conceived")+(t!=="D"?di("built","Built"):"")+'</div>'+
     patentEdit(it)+
     '<div class="filesec"><h4>Files and links</h4><p class="note">Add drawings, photos, PDFs and any other files. Images, PDFs, video and text files up to 20 MB are stored here. For zip, CAD and other files, the page records the file\'s fingerprint, a code that changes if the file ever changes, and you paste a link to where the file is kept, such as Google Drive.</p><div class="files" data-files>'+filesEdit()+'</div><div class="rowb"><label class="btn sm">Add files<input type="file" multiple data-act="add-files" hidden></label><button class="btn sm" data-act="add-link" type="button">Add a link</button>'+msgSpan("files")+'</div></div>'+
+    '<label class="f">Where it was found (one per line: what it is | link). Links in the Conceived and Built dates are shown too.<textarea data-f="foundText" placeholder="Drawing in Google Drive | https://drive.google.com/...">'+esc(arr(it.found).map(f=>(f.label||WHERE[f.where]||"")+(f.url?" | "+f.url:"")).join("\n"))+'</textarea></label>'+
     '<label class="f">Notes<textarea data-f="notes">'+esc(it.notes||"")+'</textarea></label>'+
     '<div class="rowb"><button class="btn primary sm" data-act="save-row" data-type="'+t+'" data-new="'+(isNew?1:0)+'" data-id="'+esc(it._doc||"")+'" type="button">Save</button><button class="btn sm" data-act="cancel-row" type="button">Cancel</button>'+(!isNew?'<button class="btn danger sm" data-act="del-row" data-id="'+esc(it._doc)+'" type="button">Remove item</button>':'')+msgSpan("row")+'</div></td></tr>';
 }
@@ -267,7 +328,7 @@ function needsPanel(){
   }
   if(op.length){
     h+='<div class="tw"><table class="t"><thead><tr><th>ID</th><th>Item</th><th>What it is</th><th>Include</th><th></th></tr></thead><tbody>'+
-      op.map(i=>'<tr><td class="idc">'+esc(i.id)+'</td><td>'+esc(i.name)+'</td><td>'+esc(short(i.what))+'</td><td>'+(S.canWrite?'<select data-act="incl" data-id="'+esc(i._doc)+'" aria-label="Include '+esc(i.id)+'">'+["","In","Out","Discuss"].map(o=>'<option value="'+o+'"'+((i.include||"")===o?" selected":"")+'>'+(o||"Choose")+'</option>').join("")+'</select>':inclPill(i.include))+'</td><td>'+go(i)+'</td></tr>').join("")+'</tbody></table></div>';
+      op.map(i=>'<tr><td class="idc">'+esc(i.id)+'</td><td>'+esc(i.name)+'</td><td>'+esc(short(i.what))+foundShort(i)+'</td><td>'+(S.canWrite?'<select data-act="incl" data-id="'+esc(i._doc)+'" aria-label="Include '+esc(i.id)+'">'+["","In","Out","Discuss"].map(o=>'<option value="'+o+'"'+((i.include||"")===o?" selected":"")+'>'+(o||"Choose")+'</option>').join("")+'</select>':inclPill(i.include))+'</td><td>'+go(i)+'</td></tr>').join("")+'</tbody></table></div>';
   }
   const dts=S.items.filter(needsDate).sort(sortItems);
   if(dts.length){
@@ -281,7 +342,7 @@ function renderApproval(){
   const v=$("view-approval");
   if(!S.loaded){v.innerHTML="";return}
   const L=S.lists||{};
-  let h=(S.canWrite?'<div class="panel"><div class="addbar"><label class="f">Add a new item<select id="add-type" aria-label="Type of new item">'+TYPES.map(([t,head])=>'<option value="'+t+'">'+esc(head)+'</option>').join("")+'</select></label><button class="btn primary sm" data-act="add-typed" type="button">Add new</button></div></div>':'')+needsPanel()+patentsPanel()+'<div class="panel"><h3>How to use this list</h3><p style="margin:0">Set the Include column on each row to In, Out or Discuss, and correct any date you know better. Rows marked In move to the Register with full detail, then to the Exhibit in general terms.</p><ul class="plain"><li>Conceived is the earliest dated record of the idea. Built is the earliest dated record of a working version. "On or before" means the record proves the date was no later than that.</li><li>"Confirm" means no dated record was found. Fill in the date, or a date range you are confident of. A row that shows an Exhibit date is already settled for the Exhibit and does not count as open.</li><li>Each ID stays with its item for good: M for methodologies, S for software built, D for designed but not built, P for physical products.</li><li>Tick Patent filed or granted? on any item that has a patent or a patent application, at any stage. Its patent details then show in Patents and patent applications, and on the Exhibit.</li></ul></div>';
+  let h=(S.canWrite?'<div class="panel"><div class="addbar"><label class="f">Add a new item<select id="add-type" aria-label="Type of new item">'+TYPES.map(([t,head])=>'<option value="'+t+'">'+esc(head)+'</option>').join("")+'</select></label><button class="btn primary sm" data-act="add-typed" type="button">Add new</button></div></div>':'')+needsPanel()+patentsPanel()+'<div class="panel"><h3>How to use this list</h3><p style="margin:0">Set the Include column on each row to In, Out or Discuss, and correct any date you know better. Rows marked In move to the Register with full detail, then to the Exhibit in general terms.</p><ul class="plain"><li>Conceived is the earliest dated record of the idea. Built is the earliest dated record of a working version. "On or before" means the record proves the date was no later than that.</li><li>"Confirm" means no dated record was found. Fill in the date, or a date range you are confident of. A row that shows an Exhibit date is already settled for the Exhibit and does not count as open.</li><li>Each ID stays with its item for good: M for methodologies, S for software built, D for designed but not built, P for physical products.</li><li>Tick Patent filed or granted? on any item that has a patent or a patent application, at any stage. Its patent details then show in Patents and patent applications, and on the Exhibit.</li><li>Found in shows where Claude found each item, with links. It stays on this page and never goes on the Exhibit. Claude looks in the sources shown at the top right; click one to turn it on or off.</li></ul></div>';
   TYPES.forEach(([t,head,line])=>{
     const its=S.items.filter(i=>i.type===t).sort(sortItems);const isD=t==="D";
     h+='<div class="panel"><div class="bar"><div><h3>'+head+'</h3><p class="note">'+line+'</p></div>'+(S.canWrite?'<button class="btn sm" data-act="add-row" data-type="'+t+'" type="button">Add an item</button>':'')+'</div><div class="tw"><table class="t"><thead><tr><th>ID</th><th>Item</th><th>What it is</th><th>Conceived</th>'+(isD?'':'<th>Built</th>')+'<th>Include</th><th>Notes</th><th></th></tr></thead><tbody>';
@@ -291,7 +352,7 @@ function renderApproval(){
       if(S.edit&&!S.edit.isNew&&S.edit.doc===i._doc){h+=editRow(i,false);return}
       const sub=!!i.parent;
       const cls=[sub?"subrow":"",isOpen(i)||needsDate(i)?"open":""].filter(Boolean).join(" ");
-      h+='<tr id="row-'+esc(i._doc)+'"'+(cls?' class="'+cls+'"':'')+'><td class="idc">'+(sub?'↳ ':'')+esc(i.id)+'</td><td>'+esc(i.name)+(patOn(i)?' <span class="pill pat">'+esc(patLabel(i))+'</span>':'')+(arr(i.aka).length?'<br><span class="note">Also known as '+esc(arr(i.aka).join(", "))+'</span>':'')+(hasMatch(i)?'<br><span class="match">Possible match with '+esc(i.possibleMatch.id)+'</span>':'')+'</td><td>'+esc(i.what)+(arr(i.files).length?'<br><span class="note">'+arr(i.files).length+' file'+(arr(i.files).length===1?'':'s')+'</span>':'')+'</td><td>'+dateHtml(i.conceived)+(i.exhibitDate?'<br><span class="note">Exhibit date: '+esc(i.exhibitDate)+'</span>':'')+'</td>'+(isD?'':'<td>'+dateHtml(i.built)+'</td>')+
+      h+='<tr id="row-'+esc(i._doc)+'"'+(cls?' class="'+cls+'"':'')+'><td class="idc">'+(sub?'↳ ':'')+esc(i.id)+'</td><td>'+esc(i.name)+(patOn(i)?' <span class="pill pat">'+esc(patLabel(i))+'</span>':'')+(arr(i.aka).length?'<br><span class="note">Also known as '+esc(arr(i.aka).join(", "))+'</span>':'')+(hasMatch(i)?'<br><span class="match">Possible match with '+esc(i.possibleMatch.id)+'</span>':'')+'</td><td>'+esc(i.what)+(arr(i.files).length?'<br><span class="note">'+arr(i.files).length+' file'+(arr(i.files).length===1?'':'s')+'</span>':'')+foundShort(i)+'</td><td>'+dateHtml(i.conceived)+(i.exhibitDate?'<br><span class="note">Exhibit date: '+esc(i.exhibitDate)+'</span>':'')+'</td>'+(isD?'':'<td>'+dateHtml(i.built)+'</td>')+
         '<td>'+(S.canWrite?'<select data-act="incl" data-id="'+esc(i._doc)+'" aria-label="Include '+esc(i.id)+'">'+["","In","Out","Discuss"].map(o=>'<option value="'+o+'"'+((i.include||"")===o?" selected":"")+'>'+(o||"Choose")+'</option>').join("")+'</select>':inclPill(i.include))+'</td><td>'+esc(i.notes)+'</td><td>'+(S.canWrite?'<button class="btn sm" data-act="edit-row" data-id="'+esc(i._doc)+'" type="button">Edit</button>':'')+'</td></tr>';
     });
     h+='</tbody></table></div></div>';
@@ -322,7 +383,7 @@ function renderRegister(){
         '<div class="rowb"><button class="btn primary sm" data-act="reg-save" data-id="'+esc(i._doc)+'" type="button">Save</button><button class="btn sm" data-act="reg-cancel" type="button">Cancel</button>'+msgSpan("reg")+'</div></div>';
     } else {
       const P=(k,l)=>'<p><span class="lbl">'+l+'.</span> '+(i[k]?esc(i[k]):'<span class="empty">Not written yet.</span>')+'</p>';
-      h+='<div class="reg">'+P("problem","Problem it solves")+P("value","Value it was designed to bring")+P("how","How it works")+P("apart","What sets it apart")+'<p><span class="lbl">Related.</span> '+(i.related?esc(i.related):'None.')+'</p>'+(arr(i.aka).length?'<p><span class="lbl">Also known as.</span> '+esc(arr(i.aka).join(", "))+'</p>':'')+(patOn(i)?patentView(i):'')+(arr(i.files).length?'<p><span class="lbl">Files and links.</span></p>'+filesView(i.files):'')+(arr(i.designDocs).length?'<p><span class="lbl">Design documents.</span> '+arr(i.designDocs).map(d=>/^https?:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.label||"Design document")+'</a>':esc(d.label)).join(", ")+'</p>':'')+'</div>';
+      h+='<div class="reg">'+P("problem","Problem it solves")+P("value","Value it was designed to bring")+P("how","How it works")+P("apart","What sets it apart")+'<p><span class="lbl">Related.</span> '+(i.related?esc(i.related):'None.')+'</p>'+foundFull(i)+(arr(i.aka).length?'<p><span class="lbl">Also known as.</span> '+esc(arr(i.aka).join(", "))+'</p>':'')+(patOn(i)?patentView(i):'')+(arr(i.files).length?'<p><span class="lbl">Files and links.</span></p>'+filesView(i.files):'')+(arr(i.designDocs).length?'<p><span class="lbl">Design documents.</span> '+arr(i.designDocs).map(d=>/^https?:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.label||"Design document")+'</a>':esc(d.label)).join(", ")+'</p>':'')+'</div>';
     }
     h+='</div>';
   });
@@ -376,6 +437,19 @@ function alert2(t){setMsg("row",t,true)}
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
   const act=b.dataset.act;
+  if(act==="src"){S.srcOpen=S.srcOpen===b.dataset.src?null:b.dataset.src;S.msg.src=null;renderSources();return}
+  if(act==="src-close"){S.srcOpen=null;renderSources();return}
+  if(act==="src-copy"){const inp=b.parentNode.querySelector("input");try{await navigator.clipboard.writeText(inp.value);b.textContent="Copied"}catch(err){inp.focus();inp.select();b.textContent="Press Ctrl+C or Cmd+C"}return}
+  if(act==="src-on"||act==="src-off"||act==="src-look"){
+    const k=b.dataset.src,nm=srcLong(k),canRun=!!(S.mcp&&S.tasks.update);b.disabled=true;
+    try{
+      if(act!=="src-look"){const on=srcOn().filter(x=>x!==k);if(act==="src-on")on.push(k);await S.db.doc("settings/main").update({sources:on,unreachable:arr(S.main.unreachable).filter(x=>x!==k)})}
+      if(act==="src-off"){toast(nm+" turned off. Everything already found stays on your list.");S.srcOpen=null;renderSources();return}
+      if(canRun){await lookAt(k);toast(act==="src-on"?nm+" turned on. Claude is looking there now.":"Claude is looking in "+nm+" now.")}
+      else toast(nm+" turned on. Claude looks there on its next monthly look.");
+      renderSources();
+    }catch(err){b.disabled=false;setMsg("src",err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not work. Try again in a minute.",true)}
+    return}
   if(act==="add-row"){startEdit({isNew:true,type:b.dataset.type});renderApproval();return}
   if(act==="add-typed"){const t=$("add-type").value;startEdit({isNew:true,type:t});renderApproval();requestAnimationFrame(()=>{const f=document.querySelector('#view-approval tr.edrow input[data-f="name"]');if(f){f.closest("tr").scrollIntoView({behavior:"smooth",block:"center"});f.focus({preventScroll:true})}});return}
   if(act==="edit-row"){startEdit({doc:b.dataset.id});renderApproval();return}
@@ -393,7 +467,8 @@ document.addEventListener("click",async e=>{
       const aka=[];arr(tg.aka).concat(arr(it.aka),lc(it.name)!==lc(tg.name)?[it.name]:[]).forEach(a=>{if(a&&!aka.some(x=>lc(x)===lc(a))&&lc(a)!==lc(tg.name))aka.push(a)});
       const files=arr(tg.files).slice();arr(it.files).forEach(f=>{if(!files.some(g=>(f.sha256&&g.sha256===f.sha256)||(f.assetId&&g.assetId===f.assetId)||(f.url&&g.url===f.url)))files.push(f)});
       const docsL=arr(tg.designDocs).slice();arr(it.designDocs).forEach(d=>{if(!docsL.some(x=>x.url===d.url))docsL.push(d)});
-      const u={aka,files,designDocs:docsL,updatedAt:nowIso(),notes:((tg.notes?tg.notes+"\n":"")+"Merged from "+it.id+" "+(it.name||"")+(it.what?": "+it.what:"")).trim()};
+      const found=foundList(tg);foundList(it).forEach(f=>{if(!found.some(g=>(f.url&&g.url===f.url)||(!f.url&&!g.url&&g.where===f.where&&(g.label||"")===(f.label||""))))found.push(f)});
+      const u={aka,files,designDocs:docsL,found,updatedAt:nowIso(),notes:((tg.notes?tg.notes+"\n":"")+"Merged from "+it.id+" "+(it.name||"")+(it.what?": "+it.what:"")).trim()};
       if(!patOn(tg)&&patOn(it))u.patent=it.patent;
       const dv=d=>{if(isConfirm(d))return NaN;const s=String(d.text).replace(/on or before/i,"").replace(/\(.*?\)/g,"").trim();const x=Date.parse(s);return isNaN(x)?Date.parse("1 "+s):x};
       const earlier=(a,c)=>isConfirm(a)&&!isConfirm(c)?true:(!isNaN(dv(c))&&!isNaN(dv(a))&&dv(c)<dv(a));
@@ -415,6 +490,8 @@ document.addEventListener("click",async e=>{
     if(!o.name){setMsg("row","Give the item a name.",true);return}
     o.aka=String(o.aka||"").split(",").map(x=>x.trim()).filter(Boolean);
     if(o.patent&&o.patent.on){const miss=patMissing(o.patent);if(miss.length){setMsg("row","The patent section still needs: "+miss.join(", ")+".",true);return}}
+    o.found=parseFound(o.foundText);delete o.foundText;
+    if(isNew&&!o.found.length)o.found=[{where:"manual",label:"Added by you, "+dmy()}];
     o.files=S.editFiles.filter(f=>f.kind==="upload"||f.url||f.sha256||f.name).map(f=>{const c=Object.assign({},f);delete c.note;return c});
     b.disabled=true;
     try{

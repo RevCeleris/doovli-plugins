@@ -9,15 +9,15 @@ The Prior Inventions Tracker runs entirely inside your own Claude account. It ha
 ## What it reads
 
 - Your Claude chats, artifacts, skills and Claude memory, to find what you built and when.
-- Your Google Drive, only if you allow it during setup and the Google Drive connector is turned on.
-- Your Gmail, only if you allow it during setup and the Gmail connector is turned on. It only reads, looking for patent filings, drawings and other records of what you built. It never sends, drafts, labels, moves or deletes email, and it skips personal mail.
+- Your Google Drive, only if you allow it, during setup or later from your page, and the Google Drive connector is turned on.
+- Your Gmail, only if you allow it, during setup or later from your page, and the Gmail connector is turned on. It only reads, looking for patent filings, drawings and other records of what you built. It never sends, drafts, labels, moves or deletes email, and it skips personal mail.
 
 ## What it stores, and where
 
 Everything is stored in your own Claude account, on the database of your Prior Inventions Tracker page:
 
-- Your settings: your name, initials, time zone, and the company and start date if you enter them.
-- Your items: names, other names they went by, short descriptions, dates with links to their records, patent details you or Claude enter, links to supporting files, your In, Out or Discuss decisions, and the Register and Exhibit text.
+- Your settings: your name, initials, time zone, the sources you allow, and the company and start date if you enter them.
+- Your items: names, other names they went by, short descriptions, dates with links to their records, patent details you or Claude enter, links to supporting files, where each item was found (with links to the chat, file or message), your In, Out or Discuss decisions, and the Register and Exhibit text.
 - Files you attach to an item yourself, such as drawings and PDFs, stored in your own Claude account with your page. For other files, the page records only the file's name, size, a fingerprint calculated from its contents, and the link you paste. The file itself stays where you keep it.
 - Lists of items found but not listed, questions for legal counsel, and the sources searched.
 - A revision history of changes to your list.

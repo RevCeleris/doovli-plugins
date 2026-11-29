@@ -3,7 +3,7 @@ name: keep-current
 description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, or ask to add something to my Prior Inventions page.
 ---
 
-# Prior Inventions Tracker: Keep It Current (version 2.2.0)
+# Prior Inventions Tracker: Keep It Current (version 2.3.0)
 
 My request: "Keep my Prior Inventions page current as I build new things."
 
@@ -45,7 +45,7 @@ When I finish, ask me one question: "Do you want to add [item name] to your Prio
 
 ## 4. After I approve
 
-1. Write the item with op "set" to "items/<id in lowercase, with hyphens for dots>" (for example s-01-21): id, type ("M", "S", "D" or "P"), parent (the parent ID or ""), name, aka (other names it went by, a list), what, conceived and built (each {text, url, label}; text is a date such as "13 Mar 2026", "On or before 2 Oct 2026" or "Confirm"; label is neutral link text), include, notes, createdAt, and patent and files when the rules below call for them. When you are updating an existing item instead, use op "update" with if_version and change only the fields that are new.
+1. Write the item with op "set" to "items/<id in lowercase, with hyphens for dots>" (for example s-01-21): id, type ("M", "S", "D" or "P"), parent (the parent ID or ""), name, aka (other names it went by, a list), what, conceived and built (each {text, url, label}; text is a date such as "13 Mar 2026", "On or before 2 Oct 2026" or "Confirm"; label is neutral link text), include, notes, createdAt, found (where it was found, as in FOUND IN below; for something I just built in this chat, add {where: "chat", label: "Claude chat, [date]", url: this chat's link if you have it, date}), and patent and files when the rules below call for them. When you are updating an existing item instead, use op "update" with if_version and change only the fields that are new.
 2. If it is In, also write problem, value, how, apart, related (IDs and item names only) and exhibitDesc (one or two general sentences with nothing confidential).
 3. Add a revision row with op "set" to "revisions/r-<timestamp>": version (the next minor version after docVersion in settings/main, such as 1.3 after 1.2), date (YYYY-MM-DD), time (HH:MM in my time zone), author "Claude, at [my name]'s direction", description "Added [ID] [item name]", approvedBy [my name], order (the timestamp). Then update settings/main docVersion to match.
 4. Check what you added against the rules below.
@@ -64,6 +64,8 @@ When it is the same invention, never add a second item. Add what is new to the e
 
 PATENTS. If any record shows a patent or a patent application for an item, at any stage (provisional, pending, granted, abandoned or expired), write patent {on: true, status ("Provisional filed", "Application pending", "Granted" or "Abandoned or expired"), kind ("Utility", "Design", "Plant" or "Provisional"), office (the country or patent office, such as "United States (USPTO)"), appNumber, filed (the filing date), pubNumber, patentNumber and issued (required when status is Granted), title (as filed), inventors, owner (owner on record), url (a link to the official record)}. Copy numbers and dates exactly from the record. Where a required field is not in the record, write "Confirm" in it and tell me.
 
+FOUND IN. Every item keeps found: a list of where it was found, one entry per record: {where ("chat", "artifact", "memory", "drive", "gmail" or "manual"), label (neutral text, such as "Claude chat, 26 Nov 2026" or "Drawing in Google Drive, 3 Mar 2025"; never a chat's, file's or message's own title), url (the link, or "" when there is none), date (the record's date)}. When the same invention turns up in another place, add that place to its found list. Never put found on the Exhibit.
+
 FILES. For a file that supports an item, such as a drawing, a CAD model, a photo or a patent filing in Drive or email, add {kind: "link", name (neutral, such as "Drawing, 3 Mar 2025"), url (the link to the file or message), addedAt (ISO now)} to the item's files list. Never copy the file itself.
 
 
@@ -81,4 +83,4 @@ Keep it short: one line saying what you added, with the link to my page, then an
 
 ---
 
-Prior Inventions Tracker, Keep It Current skill, version 2.2.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
+Prior Inventions Tracker, Keep It Current skill, version 2.3.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.

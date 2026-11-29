@@ -1,4 +1,4 @@
 {
-  "version": "2.2.0",
-  "notes": "New Physical products type, and an Add new button at the top of the Approval List with a type to choose. Any item can now carry patent details: tick Patent filed or granted? and fill in the patent section. Patents and applications get their own list and appear on the Exhibit. Every item can hold files and links, with a fingerprint that proves a file has not changed. Claude also checks for possible duplicates before adding anything. Your list does not change."
+  "version": "2.3.0",
+  "notes": "The top of every tab now shows where Claude looks: Chats, Artifacts, Memory, Drive and Gmail. Click one to turn it on or off, and when you turn one on, Claude looks there right away. Every item shows where it was found, with links, on the Approval List and the Register. Found in never goes on the Exhibit. Your list does not change."
 }
