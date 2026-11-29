@@ -4,7 +4,7 @@ Employment and contractor agreements often ask you to list what you built on you
 
 ## How to use it
 
-After you add the plugin, start a new chat and type "Set up my Inventions Tracker." Claude asks six short questions, looks through your work, publishes your Inventions Tracker page and sends you the link. You need a paid Claude plan for the scheduled looks for new items.
+After you add the plugin, start a new chat and type "Set up my Inventions Tracker." Claude asks seven short questions, looks through your work, publishes your Inventions Tracker page and sends you the link. You need a paid Claude plan for the scheduled looks for new items.
 
 The plugin also includes Keep It Current: when you finish building something new, Claude asks whether to add it to your list and drafts the entry for your approval.
 

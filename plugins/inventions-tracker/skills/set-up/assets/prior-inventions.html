@@ -161,7 +161,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.5.2";
+const APP_VERSION="2.6.0";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -169,7 +169,7 @@ const PAT_STATUS=["Provisional filed","Application pending","Granted","Abandoned
 const PAT_KIND=["Utility","Design","Plant","Provisional"];
 const MAXUP=20*1024*1024;
 const SOURCES=[["chats","Chats","your Claude chats"],["artifacts","Artifacts","the pages and files you published in Claude"],["memory","Memory","Claude's memory notes"],["drive","Drive","your Google Drive"],["gmail","Gmail","your Gmail (read only, personal mail skipped)"]];
-const FREQ=[["monthly","Once a month, on the 1st"],["weekly","Once a week"],["daily","Every day"]];
+const FREQ=[["monthly","Once a month, on the 1st"],["weekly","Once a week"],["daily","Every day"],["manual","Manual only"]];
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const WHERE={chat:"Claude chat",artifact:"Artifact",memory:"Claude memory",drive:"Google Drive",gmail:"Gmail",github:"GitHub",manual:"Added by you",link:"Link"};
 const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null};
@@ -247,11 +247,12 @@ function renderSettings(){
   const v=$("view-settings");if(!S.loaded||!S.canWrite||!S.db){v.innerHTML="";return}
   const m=S.main,cur=m.schedule||{freq:"monthly"},ap=m.scheduleApplied||{freq:"monthly"},cr=canRun(),run=running("schedule");
   const pend=(cur.freq!==ap.freq||(cur.freq==="weekly"&&+cur.day!==+ap.day));
-  let h='<div class="panel"><h3>How often Claude looks for new items</h3><p style="margin:0">Claude now looks '+esc(schedText(ap))+'.'+(pend?' <b>Changing to '+esc(schedText(cur))+'.</b>'+(run?' This takes a minute or two.':''):'')+'</p>'+
+  let h='<div class="panel"><h3>How often Claude scans for new items</h3><p style="margin:0">Claude now scans '+esc(schedText(ap))+'.'+(pend?' <b>Changing to scan '+esc(schedText(cur))+'.</b>'+(run?' This takes a minute or two.':''):'')+'</p>'+
     '<div class="rowb"><label class="f">How often<select id="sched-freq">'+FREQ.map(([k,l])=>'<option value="'+k+'"'+(cur.freq===k?" selected":"")+'>'+esc(l)+'</option>').join("")+'</select></label>'+
     '<label class="f" id="sched-day-wrap"'+(cur.freq==="weekly"?"":" hidden")+'>Day<select id="sched-day">'+DAYS.map((d,i)=>'<option value="'+i+'"'+((+cur.day||1)===i?" selected":"")+'>'+d+'</option>').join("")+'</select></label>'+
     '<button class="btn primary sm" data-act="sched-save" type="button" style="align-self:end">Save</button>'+msgSpan("sched")+'</div>'+
-    '<p class="note">Each look uses some of your Claude plan\'s usage, so looking every day uses more. You can also start a look any time with the Scan for new items now button next to the tabs.</p>'+
+    '<label class="chk"><input type="checkbox" id="sched-dd"'+(m.autoDesignDocs?" checked":"")+'> Create design documents when Claude scans</label><p class="note" style="margin-top:-4px">Claude writes a design document for each item marked In that does not have one yet, up to 10 each scan. You can also create one for any item with the Create design document button on its Register entry.</p>'+
+    '<p class="note">Each scan uses some of your Claude plan\'s usage, so scanning every day uses more. You can also start a scan any time with the Scan for new items now button next to the tabs.</p>'+
     (cr?'':'<p class="note">To change it now, start a chat in Claude and send:</p>'+copyLine("Change how often my Inventions Tracker looks for new items to "+schedText(cur)+"."))+'</div>';
   h+='<div class="panel" id="sources"><h3>Where Claude looks</h3><p class="note">Turn a source on and Claude looks there right away. Turning one off keeps everything already found on your list.</p>'+SOURCES.map(x=>srcRow(x[0])).join("")+'</div>';
   v.innerHTML=h;
@@ -269,7 +270,7 @@ function hasMatch(i){return !!(i.possibleMatch&&i.possibleMatch.id)}
 function srcOn(){return Array.isArray(S.main.sources)?S.main.sources:["chats","artifacts","memory"]}
 function srcState(k){if(!srcOn().includes(k))return "off";return arr(S.main.unreachable).includes(k)?"warn":"on"}
 function srcLong(k){return k==="drive"?"Google Drive":(SOURCES.find(x=>x[0]===k)||[k,k])[1]}
-function schedText(s){s=s||{};return s.freq==="daily"?"every day":s.freq==="weekly"?"every "+DAYS[+s.day||0]:"once a month, on the 1st"}
+function schedText(s){s=s||{};return s.freq==="manual"?"only when you press Scan for new items now":s.freq==="daily"?"every day":s.freq==="weekly"?"every "+DAYS[+s.day||0]:"once a month, on the 1st"}
 function canRun(){return !!(S.mcp&&S.tasks.update)}
 function running(kind,src){const lim=Date.now()-3*3600*1000;return S.acts.find(a=>a.kind===kind&&(!src||a.source===src)&&a.status==="running"&&Date.parse(a.startedAt||0)>lim)}
 async function fireTask(kind,label,lines,extra){
@@ -418,7 +419,7 @@ function renderRegister(){
   if(!ins.length)h+='<div class="panel"><p class="empty" style="margin:0">No items are marked In yet.</p></div>';
   ins.forEach(i=>{
     const ed=S.regEdit===i._doc;
-    h+='<div class="panel" id="reg-'+esc(i._doc)+'"><div class="bar"><h3>'+esc(i.id)+' '+esc(i.name)+'</h3>'+(S.canWrite&&!ed?'<span class="rowb">'+(S.sample&&!(i.problem||i.how)?'<button class="btn sm" data-act="reg-draft" data-id="'+esc(i._doc)+'" type="button">Draft with Claude</button>':'')+'<button class="btn sm" data-act="reg-edit" data-id="'+esc(i._doc)+'" type="button">Edit</button></span>':'')+'</div>';
+    h+='<div class="panel" id="reg-'+esc(i._doc)+'"><div class="bar"><h3>'+esc(i.id)+' '+esc(i.name)+'</h3>'+(S.canWrite&&!ed?'<span class="rowb">'+(S.sample&&!(i.problem||i.how)?'<button class="btn sm" data-act="reg-draft" data-id="'+esc(i._doc)+'" type="button">Draft with Claude</button>':'')+(!arr(i.designDocs).length?(running("design",i.id)?'<button class="btn sm" type="button" disabled>Creating design document...</button>':'<button class="btn sm" data-act="make-dd" data-id="'+esc(i._doc)+'" type="button">Create design document</button>'):'')+'<button class="btn sm" data-act="reg-edit" data-id="'+esc(i._doc)+'" type="button">Edit</button></span>':'')+'</div>';
     h+='<div class="tw"><table class="t"><thead><tr><th>Type</th><th>Status</th><th>Conceived</th><th>Built</th></tr></thead><tbody><tr><td>'+esc(TYPE_NAME[i.type]||i.type)+'</td><td>'+esc(i.status||(i.type==="D"?"Designed, not built":"Built"))+'</td><td>'+dateHtml(i.conceived)+'</td><td>'+(i.type==="D"?"Not built":dateHtml(i.built))+'</td></tr></tbody></table></div>';
     if(ed){
       h+='<div class="reg">'+regField(i,"problem","Problem it solves")+regField(i,"value","Value it was designed to bring")+regField(i,"how","How it works")+regField(i,"apart","What sets it apart")+regField(i,"related","Related (IDs and item names only)")+
@@ -483,11 +484,16 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
   const act=b.dataset.act;
   if(act==="src"){const k=b.dataset.src;showTab("settings");requestAnimationFrame(()=>{const el=$("srcrow-"+k);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}});return}
+  if(act==="make-dd"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it)return;
+    if(!canRun()){toast("To create it, start a chat in Claude and send: Create a design document for "+it.id+" on my Inventions Tracker.");return}
+    b.disabled=true;b.textContent="Creating design document...";
+    try{await fireTask("design","Create a design document for "+it.id,["MODE: DESIGN DOC","ITEM: "+it.id],{source:it.id});toast("Claude is writing the design document for "+it.id+". You get a notification when it is done.")}
+    catch(err){b.disabled=false;b.textContent="Create design document";toast(err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.")}return}
   if(act==="goto-exhibit"){showTab("exhibit");try{history.replaceState(null,"","#exhibit")}catch(_){location.hash="exhibit"}return}
   if(act==="goto-settings"){e.preventDefault();showTab("settings");return}
   if(act==="look-now"){if(!canRun()){toast("To look now, start a chat in Claude and send: Scan for new items for my Inventions Tracker.");return}b.disabled=true;try{await fireTask("look","Scan for new items",["MODE: LOOK NOW"]);toast("Claude is looking for new items now. You get a notification when it is done.")}catch(err){b.disabled=false;toast(err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.")}return}
-  if(act==="sched-save"){const freq=$("sched-freq").value,day=+$("sched-day").value,sc=freq==="weekly"?{freq,day}:{freq};b.disabled=true;
-    try{await S.db.doc("settings/main").update({schedule:sc});if(canRun()){await fireTask("schedule","Change the schedule to "+schedText(sc),["MODE: SET SCHEDULE"]);toast("Saved. Claude will look "+schedText(sc)+".")}else toast("Saved. Send the message below in a Claude chat to apply it.")}
+  if(act==="sched-save"){const freq=$("sched-freq").value,day=+$("sched-day").value,sc=freq==="weekly"?{freq,day}:{freq},dd=!!($("sched-dd")&&$("sched-dd").checked);b.disabled=true;
+    try{await S.db.doc("settings/main").update({schedule:sc,autoDesignDocs:dd});if(canRun()){await fireTask("schedule","Change how often Claude scans",["MODE: SET SCHEDULE"]);toast("Saved. Claude will scan "+schedText(sc)+".")}else toast("Saved. Send the message below in a Claude chat to apply it.")}
     catch(err){b.disabled=false;setMsg("sched",err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not work. Try again in a minute.",true)}return}
   if(act==="src-copy"){const inp=b.parentNode.querySelector("input");try{await navigator.clipboard.writeText(inp.value);b.textContent="Copied"}catch(err){inp.focus();inp.select();b.textContent="Press Ctrl+C or Cmd+C"}return}
   if(act==="src-on"||act==="src-off"||act==="src-look"){

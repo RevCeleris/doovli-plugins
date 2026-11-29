@@ -3,7 +3,7 @@ name: keep-current
 description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, or ask to add something to my Inventions Tracker (my Prior Inventions page).
 ---
 
-# Inventions Tracker: Keep It Current (version 2.5.2)
+# Inventions Tracker: Keep It Current (version 2.6.0)
 
 My request: "Keep my Inventions Tracker current as I build new things."
 
@@ -50,9 +50,9 @@ When I finish, ask me one question: "Do you want to add [item name] to your Inve
 3. Add a revision row with op "set" to "revisions/r-<timestamp>": version (the next minor version after docVersion in settings/main, such as 1.3 after 1.2), date (YYYY-MM-DD), time (HH:MM in my time zone), author "Claude, at [my name]'s direction", description "Added [ID] [item name]", approvedBy [my name], order (the timestamp). Then update settings/main docVersion to match.
 4. Check what you added against the rules below.
 
-## 5. Design document (optional)
+## 5. Design document
 
-Ask whether I want a design document for the item. If I do, create it as a Claude doc titled "[my name] - [ID] [item name] - Design". Include document control, a revision history, dated milestones (Date, Milestone and Record that proves it), Purpose, Value, How it works, related items (ID and Item only), To confirm and Sources. Add its link to the item's designDocs list as {label: "Design document", url}.
+Read settings/main on my page. If autoDesignDocs is true, create a design document for the item now: a Claude doc titled "[my name] - [ID] [item name] - Design", laid out as "Design document layout" in the plugin's set-up skill says, and add {label: "Design document", url} to the item's designDocs list. If it is false, tell me in one line that I can create one any time with the Create design document button on the item's Register entry.
 
 ## Rules
 
@@ -85,4 +85,4 @@ Keep it short: one line saying what you added, with the link to my page, then an
 
 ---
 
-Inventions Tracker, Keep It Current skill, version 2.5.2. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
+Inventions Tracker, Keep It Current skill, version 2.6.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.

@@ -1,4 +1,4 @@
 {
-  "version": "2.5.2",
-  "notes": "Scan for new items now is now a single button at the right end of the tabs, so you can start a look from any tab. The Employment Prior Inventions Exhibit opens from its own button below the tabs. Your list does not change."
+  "version": "2.6.0",
+  "notes": "Settings now has a Manual only choice, so Claude scans only when you press Scan for new items now, and a Create design documents when Claude scans option. Each Register entry without a design document has a Create design document button. Keep It Current is always on: Claude asks to add each new build and gives it a version history. Your list does not change."
 }
