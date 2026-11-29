@@ -1,4 +1,4 @@
 {
-  "version": "2.1.2",
-  "notes": "A short message now confirms each choice you make, such as \"S-11 marked In. Saved.\", and tells you when everything is decided. Items that need your decision sit in a box at the top of the Approval List. Your list does not change."
+  "version": "2.2.0",
+  "notes": "New Physical products type, and an Add new button at the top of the Approval List with a type to choose. Any item can now carry patent details: tick Patent filed or granted? and fill in the patent section. Patents and applications get their own list and appear on the Exhibit. Every item can hold files and links, with a fingerprint that proves a file has not changed. Claude also checks for possible duplicates before adding anything. Your list does not change."
 }

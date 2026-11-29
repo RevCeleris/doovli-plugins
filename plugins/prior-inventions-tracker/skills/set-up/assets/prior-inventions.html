@@ -76,6 +76,21 @@ button.stat span::after{content:" \2192"}
 ul.plain{margin:0;padding-left:20px}
 footer{text-align:center;font-size:12px;color:var(--muted)}
 .edrow td{background:var(--accent-soft)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin:6px 0}
+.chk input{width:auto;margin:0}
+.patbox{border:2px solid var(--accent);border-radius:8px;padding:12px;background:var(--surface);display:grid;gap:8px;margin:4px 0 8px}
+.patbox[hidden]{display:none}
+.patbox h4,.filesec h4{margin:0;font-size:14px}
+label.f.req>span.l::after{content:" *";color:var(--bad)}
+.filesec{display:grid;gap:6px;margin:8px 0}
+.files{display:grid;gap:6px}
+.file{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px;background:var(--surface)}
+.file input{width:auto;flex:1 1 260px}
+.fp{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted);word-break:break-all}
+.pill.pat{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.addbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.addbar select{width:auto;min-width:200px}
+.match{color:var(--warn);font-weight:600}
 .empty{color:var(--muted);font-style:italic}
 </style>
 </head>
@@ -107,11 +122,14 @@ footer{text-align:center;font-size:12px;color:var(--muted)}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.1.2";
-const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."]];
-const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts"};
-const TYPE_NAME={M:"Methodology",S:"Software",D:"Design"};
-const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{}};
+const APP_VERSION="2.2.0";
+const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
+const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
+const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
+const PAT_STATUS=["Provisional filed","Application pending","Granted","Abandoned or expired"];
+const PAT_KIND=["Utility","Design","Plant","Provisional"];
+const MAXUP=20*1024*1024;
+const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=x=>Array.isArray(x)?x:[];
@@ -163,6 +181,32 @@ function counts(){const c={In:0,Out:0,Discuss:0,none:0,confirm:0};S.items.forEac
 function isOpen(i){return !/^(in|out)$/i.test(i.include||"")}
 function needsDate(i){return !/^out$/i.test(i.include||"")&&!i.exhibitDate&&(isConfirm(i.conceived)||(i.type!=="D"&&isConfirm(i.built)))}
 function itemLabel(i){return i.id+" "+(i.name||"")}
+function patOn(i){return !!(i.patent&&i.patent.on)}
+function patLabel(i){const p=i.patent||{};return p.status==="Granted"?"Patented":(p.status||"Patent")}
+function patNumber(p){p=p||{};return p.patentNumber||p.appNumber||""}
+function patMissing(p){const need=[["status","Status"],["kind","Patent type"],["office","Country or patent office"],["appNumber","Application number"],["filed","Filing date"]];if(p.status==="Granted")need.push(["patentNumber","Patent number"],["issued","Issue date"]);return need.filter(([k])=>!String(p[k]||"").trim()).map(x=>x[1])}
+function hasMatch(i){return !!(i.possibleMatch&&i.possibleMatch.id)}
+function fmtSize(n){n=+n||0;return n>=1048576?(n/1048576).toFixed(1)+" MB":n>=1024?Math.round(n/1024)+" KB":n+" bytes"}
+function fileHref(f){if(f.assetId)return "/_blob/"+encodeURIComponent(f.assetId);return /^https:\/\//.test(f.url||"")?f.url:""}
+function filesView(list){list=arr(list);if(!list.length)return "";return '<div class="files">'+list.map(f=>{const h=fileHref(f);return '<div class="file">'+(h?'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(f.name||"File")+'</a>':'<b>'+esc(f.name||"File")+'</b>')+(f.kind==="link"&&!h?' <span class="match">No link yet</span>':'')+(f.size?'<span class="note">'+esc(fmtSize(f.size))+'</span>':'')+(f.addedAt?'<span class="note">added '+esc(String(f.addedAt).slice(0,10))+'</span>':'')+(f.sha256?'<span class="fp">Fingerprint: '+esc(f.sha256)+'</span>':'')+'</div>'}).join("")+'</div>'}
+function filesEdit(){const list=S.editFiles;if(!list.length)return '<p class="note">No files yet.</p>';return list.map((f,k)=>{const h=fileHref(f);let x='<div class="file">';
+  if(f.kind==="upload")x+=(h?'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>':esc(f.name))+'<span class="note">Stored here, '+esc(fmtSize(f.size))+'</span>';
+  else x+=(f.sha256?'<b>'+esc(f.name)+'</b><span class="note">'+esc(fmtSize(f.size))+'</span>':'<input data-fi="'+k+'" data-ff="name" value="'+esc(f.name||"")+'" placeholder="What the link is, for example Final CAD model">')+'<input data-fi="'+k+'" data-ff="url" value="'+esc(f.url||"")+'" placeholder="Paste the link to where this file is kept (https://...)">';
+  if(f.sha256)x+='<span class="fp">Fingerprint: '+esc(f.sha256)+'</span>';
+  if(f.note)x+='<span class="match">'+esc(f.note)+'</span>';
+  return x+'<button class="btn danger sm" data-act="rm-file" data-fi="'+k+'" type="button">Remove</button></div>'}).join("")}
+function refreshFiles(){const el=document.querySelector("[data-files]");if(el)el.innerHTML=filesEdit()}
+async function sha256(f){if(!(window.crypto&&crypto.subtle)||f.size>1073741824)return "";const b=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+function storable(f){if(!S.assets||f.size>MAXUP)return false;const ty=f.type||"";if(ty==="image/svg+xml")return f.size<=2*1024*1024;return /^image\/|^video\/|^text\//.test(ty)||ty==="application/pdf"||ty==="application/json"}
+async function addFiles(list){setMsg("files","Adding "+list.length+" file"+(list.length===1?"":"s")+"...");
+  for(const f of list){let fp="";try{fp=await sha256(f)}catch(e){}
+    let entry={kind:"link",name:f.name,size:f.size,url:"",sha256:fp,addedAt:nowIso()};
+    if(storable(f)){try{const r=await S.assets.upload(f);entry={kind:"upload",name:f.name,assetId:r.id,contentType:r.contentType||f.type,size:r.sizeBytes||f.size,sha256:fp,addedAt:nowIso()};S.editUploaded.push(r.id)}catch(e){entry.note="Could not store this file here. Paste a link to where it is kept."}}
+    else entry.note=f.size>MAXUP&&S.assets?"Too large to store here. Paste a link to where it is kept.":"This kind of file cannot be stored here. Paste a link to where it is kept.";
+    S.editFiles.push(entry);refreshFiles()}
+  setMsg("files","")}
+function startEdit(o){S.edit=o;const it=o.doc&&S.items.find(i=>i._doc===o.doc);S.editFiles=JSON.parse(JSON.stringify(arr(it&&it.files)));S.editUploaded=[]}
+async function dropUploads(keep){if(!S.assets)return;const k=new Set(arr(keep).map(f=>f.assetId).filter(Boolean));for(const id of S.editUploaded)if(!k.has(id)){try{await S.assets.delete(id)}catch(e){}}S.editUploaded=[]}
 function goTo(id){showTab("approval");requestAnimationFrame(()=>{const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});if(el.tagName==="TR"){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}showBack(el.tagName==="TR"&&!!document.getElementById("needs"))})}
 function toast(text){let el=document.getElementById("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=text;clearTimeout(toast.t);toast.t=setTimeout(()=>el.remove(),5000)}
 function showBack(on){let b=document.getElementById("back-needs");if(!on){if(b)b.remove();return}if(!b){b=document.createElement("button");b.id="back-needs";b.className="btn primary";b.type="button";b.dataset.act="goto-needs";b.textContent="Back to Needs your decision";document.body.appendChild(b)}}
@@ -174,7 +218,7 @@ function renderDashboard(){
   if(!S.items.length)next="Your list is empty. Run the Setup Prompt in a new Claude chat to find your candidates.";
   else if(c.none||c.Discuss){const op=S.items.filter(isOpen).sort(sortItems),names=op.slice(0,3).map(itemLabel).join(", ")+(op.length>3?" and "+(op.length-3)+" more":"");next="Decide In or Out on "+names+". Open the Approval List: the item"+(op.length===1?" is":"s are")+" in the Needs your decision box at the top. Then go back to your setup chat and send: My approvals are done."}
   else next="Every item is decided. Review the Exhibit, then download it as Word or PDF and take it to your lawyer before you sign anything.";
-  let h='<div class="strip">'+[["In",c.In],["Out",c.Out],["Discuss",c.Discuss,1],["Not set",c.none,1],["Dates to confirm",c.confirm,1]].map(x=>x[2]&&x[1]?'<button class="stat" data-act="goto-needs" type="button" title="Show these items"><b>'+x[1]+'</b><span>'+x[0]+'</span></button>':'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("")+'</div>';
+  let h='<div class="strip">'+[["In",c.In],["Out",c.Out],["Discuss",c.Discuss,1],["Not set",c.none,1],["Dates to confirm",c.confirm,1]].concat(S.items.some(patOn)?[["Patents and applications",S.items.filter(patOn).length,2]]:[]).map(x=>x[2]&&x[1]?'<button class="stat" data-act="'+(x[2]===2?"goto-patents":"goto-needs")+'" type="button" title="Show these items"><b>'+x[1]+'</b><span>'+x[0]+'</span></button>':'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("")+'</div>';
   h+='<div class="panel"><h3>Next step</h3><p style="margin:0">'+esc(next)+'</p></div>';
   h+='<div class="panel"><h3>Document control</h3><div class="tw"><table class="t"><tbody>'+
     [["Document ID",m.docId||"Not set"],["Owner",(m.name||"")+(m.name?". Every item on this list is owned by "+m.name+" personally.":"")],["Classification","Confidential (Approval List and Register). The Exhibit is written for disclosure."],["Current version",m.docVersion||"0.1 (Draft, becomes 1.0 on approval)"],["Prior Inventions Tracker version",APP_VERSION],["Review cycle","On every new invention, and before signing any employment or contractor agreement"],["Time zone","All times "+(m.timezone||"local")]].map(r=>'<tr><th style="width:200px">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div>';
@@ -192,17 +236,35 @@ function editRow(it,isNew,type){
     (isNew?'<label class="f">ID<input data-f="id" value="'+esc(it.id)+'"></label>':'')+
     '<label class="f">Item<input data-f="name" value="'+esc(it.name||"")+'"></label>'+
     '<label class="f">Parent ID (for a sub-item)<input data-f="parent" value="'+esc(it.parent||"")+'" placeholder="S-01"></label></div>'+
+    '<label class="f">Also known as (other names this item went by, separated by commas)<input data-f="aka" value="'+esc(arr(it.aka).join(", "))+'" placeholder="Working name, title on the patent filing"></label>'+
     '<label class="f">What it is<textarea data-f="what">'+esc(it.what||"")+'</textarea></label>'+
     '<div class="grid2">'+di("conceived","Conceived")+(t!=="D"?di("built","Built"):"")+'</div>'+
+    patentEdit(it)+
+    '<div class="filesec"><h4>Files and links</h4><p class="note">Add drawings, photos, PDFs and any other files. Images, PDFs, video and text files up to 20 MB are stored here. For zip, CAD and other files, the page records the file\'s fingerprint, a code that changes if the file ever changes, and you paste a link to where the file is kept, such as Google Drive.</p><div class="files" data-files>'+filesEdit()+'</div><div class="rowb"><label class="btn sm">Add files<input type="file" multiple data-act="add-files" hidden></label><button class="btn sm" data-act="add-link" type="button">Add a link</button>'+msgSpan("files")+'</div></div>'+
     '<label class="f">Notes<textarea data-f="notes">'+esc(it.notes||"")+'</textarea></label>'+
     '<div class="rowb"><button class="btn primary sm" data-act="save-row" data-type="'+t+'" data-new="'+(isNew?1:0)+'" data-id="'+esc(it._doc||"")+'" type="button">Save</button><button class="btn sm" data-act="cancel-row" type="button">Cancel</button>'+(!isNew?'<button class="btn danger sm" data-act="del-row" data-id="'+esc(it._doc)+'" type="button">Remove item</button>':'')+msgSpan("row")+'</div></td></tr>';
 }
+function patentEdit(it){const p=it.patent||{},on=!!p.on;
+  const sel=(k,lbl,opts)=>'<label class="f req"><span class="l">'+lbl+'</span><select data-f="patent.'+k+'"><option value="">Choose</option>'+opts.map(o=>'<option'+(p[k]===o?" selected":"")+'>'+esc(o)+'</option>').join("")+'</select></label>';
+  const inp=(k,lbl,ph,req)=>'<label class="f'+(req?" req":"")+'"><span class="l">'+lbl+'</span><input data-f="patent.'+k+'" value="'+esc(p[k]||"")+'" placeholder="'+esc(ph)+'"></label>';
+  return '<label class="chk"><input type="checkbox" data-f="patent.on" data-act="pat-toggle"'+(on?" checked":"")+'> Patent filed or granted?</label>'+
+  '<div class="patbox" data-patbox'+(on?"":" hidden")+'><h4>Patent</h4><p class="note">Fields marked with * are required. Patent number and issue date become required when the status is Granted.</p><div class="grid2">'+
+  sel("status","Status",PAT_STATUS)+sel("kind","Patent type",PAT_KIND)+inp("office","Country or patent office","United States (USPTO)",1)+inp("appNumber","Application number","17/123,456",1)+inp("filed","Filing date","12 Mar 2026",1)+
+  inp("pubNumber","Publication number","US 2026/0123456 A1")+inp("patentNumber","Patent number (required once granted)","US 11,234,567 B2")+inp("issued","Issue date (required once granted)","4 Nov 2026")+
+  inp("title","Title as filed","")+inp("inventors","Inventors","")+inp("owner","Owner on record","Who the patent is assigned to")+inp("url","Link to the official record","https://...")+'</div></div>'}
+function patentsPanel(){const list=S.items.filter(patOn).sort(sortItems);if(!list.length)return "";
+  return '<div class="panel" id="patents"><h3>Patents and patent applications</h3><p class="note">Every item with Patent filed or granted? ticked, at any stage.</p><div class="tw"><table class="t"><thead><tr><th>ID</th><th>Item</th><th>Status</th><th>Patent or application number</th><th>Filed</th><th>Issued</th><th></th></tr></thead><tbody>'+
+  list.map(i=>{const p=i.patent||{},num=patNumber(p),link=/^https:\/\//.test(p.url||"");return '<tr><td class="idc">'+esc(i.id)+'</td><td>'+esc(i.name)+'</td><td>'+esc(p.status||"")+(p.kind?'<br><span class="note">'+esc(p.kind)+'</span>':'')+'</td><td>'+(link?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(num)+'</a>':esc(num))+(p.office?'<br><span class="note">'+esc(p.office)+'</span>':'')+'</td><td>'+esc(p.filed||"")+'</td><td>'+esc(p.issued||"")+'</td><td><button class="btn sm" data-act="goto-row" data-id="'+esc(i._doc)+'" type="button">Go to row</button></td></tr>'}).join("")+'</tbody></table></div></div>'}
 function needsPanel(){
-  const op=S.items.filter(isOpen).sort(sortItems),dt=S.items.filter(i=>!isOpen(i)&&needsDate(i)).sort(sortItems);
-  if(!op.length&&!dt.length)return "";
+  const mt=S.items.filter(hasMatch).sort(sortItems),op=S.items.filter(i=>isOpen(i)&&!hasMatch(i)).sort(sortItems),dt=S.items.filter(i=>!isOpen(i)&&needsDate(i)).sort(sortItems);
+  if(!op.length&&!dt.length&&!mt.length)return "";
   const go=i=>'<button class="btn sm" data-act="goto-row" data-id="'+esc(i._doc)+'" type="button">Go to row</button>';
   const short=s=>{s=String(s||"");return s.length>140?s.slice(0,137).replace(/\s+\S*$/,"")+"...":s};
   let h='<div class="panel needs" id="needs"><h3>Needs your decision</h3><p class="note">Choose In, Out or Discuss right here, or use Go to row to see the item in the full list. Each item leaves this box once it is decided.</p>';
+  if(mt.length){
+    h+='<h3 style="font-size:15px">Possible matches</h3><p class="note">Claude found these and thinks each may be the same invention as an item you already have. Same item merges them into one record and keeps the earliest dates. Different items keeps both.</p><div class="tw"><table class="t"><thead><tr><th>New item</th><th>May be the same as</th><th>Why</th><th></th></tr></thead><tbody>'+
+      mt.map(i=>{const pm=i.possibleMatch,tg=S.items.find(x=>x.id===pm.id);return '<tr><td><b>'+esc(i.id)+'</b> '+esc(i.name)+'</td><td><b>'+esc(pm.id)+'</b> '+esc(tg?tg.name:"")+'</td><td>'+esc(pm.reason||"")+'</td><td class="rowb">'+(S.canWrite?'<button class="btn primary sm" data-act="merge" data-id="'+esc(i._doc)+'" type="button">Same item</button><button class="btn sm" data-act="not-same" data-id="'+esc(i._doc)+'" type="button">Different items</button>':'')+'<button class="btn sm" data-act="goto-row" data-id="'+esc(i._doc)+'" type="button">Go to row</button></td></tr>'}).join("")+'</tbody></table></div>';
+  }
   if(op.length){
     h+='<div class="tw"><table class="t"><thead><tr><th>ID</th><th>Item</th><th>What it is</th><th>Include</th><th></th></tr></thead><tbody>'+
       op.map(i=>'<tr><td class="idc">'+esc(i.id)+'</td><td>'+esc(i.name)+'</td><td>'+esc(short(i.what))+'</td><td>'+(S.canWrite?'<select data-act="incl" data-id="'+esc(i._doc)+'" aria-label="Include '+esc(i.id)+'">'+["","In","Out","Discuss"].map(o=>'<option value="'+o+'"'+((i.include||"")===o?" selected":"")+'>'+(o||"Choose")+'</option>').join("")+'</select>':inclPill(i.include))+'</td><td>'+go(i)+'</td></tr>').join("")+'</tbody></table></div>';
@@ -219,7 +281,7 @@ function renderApproval(){
   const v=$("view-approval");
   if(!S.loaded){v.innerHTML="";return}
   const L=S.lists||{};
-  let h=needsPanel()+'<div class="panel"><h3>How to use this list</h3><p style="margin:0">Set the Include column on each row to In, Out or Discuss, and correct any date you know better. Rows marked In move to the Register with full detail, then to the Exhibit in general terms.</p><ul class="plain"><li>Conceived is the earliest dated record of the idea. Built is the earliest dated record of a working version. "On or before" means the record proves the date was no later than that.</li><li>"Confirm" means no dated record was found. Fill in the date, or a date range you are confident of. A row that shows an Exhibit date is already settled for the Exhibit and does not count as open.</li><li>Each ID stays with its item for good: M for methodologies, S for software built, D for designed but not built.</li></ul></div>';
+  let h=(S.canWrite?'<div class="panel"><div class="addbar"><label class="f">Add a new item<select id="add-type" aria-label="Type of new item">'+TYPES.map(([t,head])=>'<option value="'+t+'">'+esc(head)+'</option>').join("")+'</select></label><button class="btn primary sm" data-act="add-typed" type="button">Add new</button></div></div>':'')+needsPanel()+patentsPanel()+'<div class="panel"><h3>How to use this list</h3><p style="margin:0">Set the Include column on each row to In, Out or Discuss, and correct any date you know better. Rows marked In move to the Register with full detail, then to the Exhibit in general terms.</p><ul class="plain"><li>Conceived is the earliest dated record of the idea. Built is the earliest dated record of a working version. "On or before" means the record proves the date was no later than that.</li><li>"Confirm" means no dated record was found. Fill in the date, or a date range you are confident of. A row that shows an Exhibit date is already settled for the Exhibit and does not count as open.</li><li>Each ID stays with its item for good: M for methodologies, S for software built, D for designed but not built, P for physical products.</li><li>Tick Patent filed or granted? on any item that has a patent or a patent application, at any stage. Its patent details then show in Patents and patent applications, and on the Exhibit.</li></ul></div>';
   TYPES.forEach(([t,head,line])=>{
     const its=S.items.filter(i=>i.type===t).sort(sortItems);const isD=t==="D";
     h+='<div class="panel"><div class="bar"><div><h3>'+head+'</h3><p class="note">'+line+'</p></div>'+(S.canWrite?'<button class="btn sm" data-act="add-row" data-type="'+t+'" type="button">Add an item</button>':'')+'</div><div class="tw"><table class="t"><thead><tr><th>ID</th><th>Item</th><th>What it is</th><th>Conceived</th>'+(isD?'':'<th>Built</th>')+'<th>Include</th><th>Notes</th><th></th></tr></thead><tbody>';
@@ -229,7 +291,7 @@ function renderApproval(){
       if(S.edit&&!S.edit.isNew&&S.edit.doc===i._doc){h+=editRow(i,false);return}
       const sub=!!i.parent;
       const cls=[sub?"subrow":"",isOpen(i)||needsDate(i)?"open":""].filter(Boolean).join(" ");
-      h+='<tr id="row-'+esc(i._doc)+'"'+(cls?' class="'+cls+'"':'')+'><td class="idc">'+(sub?'↳ ':'')+esc(i.id)+'</td><td>'+esc(i.name)+'</td><td>'+esc(i.what)+'</td><td>'+dateHtml(i.conceived)+(i.exhibitDate?'<br><span class="note">Exhibit date: '+esc(i.exhibitDate)+'</span>':'')+'</td>'+(isD?'':'<td>'+dateHtml(i.built)+'</td>')+
+      h+='<tr id="row-'+esc(i._doc)+'"'+(cls?' class="'+cls+'"':'')+'><td class="idc">'+(sub?'↳ ':'')+esc(i.id)+'</td><td>'+esc(i.name)+(patOn(i)?' <span class="pill pat">'+esc(patLabel(i))+'</span>':'')+(arr(i.aka).length?'<br><span class="note">Also known as '+esc(arr(i.aka).join(", "))+'</span>':'')+(hasMatch(i)?'<br><span class="match">Possible match with '+esc(i.possibleMatch.id)+'</span>':'')+'</td><td>'+esc(i.what)+(arr(i.files).length?'<br><span class="note">'+arr(i.files).length+' file'+(arr(i.files).length===1?'':'s')+'</span>':'')+'</td><td>'+dateHtml(i.conceived)+(i.exhibitDate?'<br><span class="note">Exhibit date: '+esc(i.exhibitDate)+'</span>':'')+'</td>'+(isD?'':'<td>'+dateHtml(i.built)+'</td>')+
         '<td>'+(S.canWrite?'<select data-act="incl" data-id="'+esc(i._doc)+'" aria-label="Include '+esc(i.id)+'">'+["","In","Out","Discuss"].map(o=>'<option value="'+o+'"'+((i.include||"")===o?" selected":"")+'>'+(o||"Choose")+'</option>').join("")+'</select>':inclPill(i.include))+'</td><td>'+esc(i.notes)+'</td><td>'+(S.canWrite?'<button class="btn sm" data-act="edit-row" data-id="'+esc(i._doc)+'" type="button">Edit</button>':'')+'</td></tr>';
     });
     h+='</tbody></table></div></div>';
@@ -242,6 +304,8 @@ function renderApproval(){
   v.innerHTML=h;
 }
 function regField(i,k,lbl){return '<label class="f">'+lbl+'<textarea data-r="'+k+'">'+esc((S.regDraft[i._doc]||{})[k]!=null?S.regDraft[i._doc][k]:(i[k]||""))+'</textarea></label>'}
+function patentView(i){const p=i.patent||{},rows=[["Status",p.status],["Patent type",p.kind],["Country or patent office",p.office],["Application number",p.appNumber],["Filing date",p.filed],["Publication number",p.pubNumber],["Patent number",p.patentNumber],["Issue date",p.issued],["Title as filed",p.title],["Inventors",p.inventors],["Owner on record",p.owner]].filter(r=>r[1]);
+  return '<div class="patbox"><h4>Patent</h4><div class="tw"><table class="t"><tbody>'+rows.map(r=>'<tr><th style="width:220px">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("")+(/^https:\/\//.test(p.url||"")?'<tr><th>Official record</th><td><a href="'+esc(p.url)+'" target="_blank" rel="noopener">Open</a></td></tr>':'')+'</tbody></table></div></div>'}
 function renderRegister(){
   const v=$("view-register");if(!S.loaded){v.innerHTML="";return}
   const ins=S.items.filter(i=>/^in$/i.test(i.include)).sort(sortItems);
@@ -258,7 +322,7 @@ function renderRegister(){
         '<div class="rowb"><button class="btn primary sm" data-act="reg-save" data-id="'+esc(i._doc)+'" type="button">Save</button><button class="btn sm" data-act="reg-cancel" type="button">Cancel</button>'+msgSpan("reg")+'</div></div>';
     } else {
       const P=(k,l)=>'<p><span class="lbl">'+l+'.</span> '+(i[k]?esc(i[k]):'<span class="empty">Not written yet.</span>')+'</p>';
-      h+='<div class="reg">'+P("problem","Problem it solves")+P("value","Value it was designed to bring")+P("how","How it works")+P("apart","What sets it apart")+'<p><span class="lbl">Related.</span> '+(i.related?esc(i.related):'None.')+'</p>'+(arr(i.designDocs).length?'<p><span class="lbl">Design documents.</span> '+arr(i.designDocs).map(d=>/^https?:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.label||"Design document")+'</a>':esc(d.label)).join(", ")+'</p>':'')+'</div>';
+      h+='<div class="reg">'+P("problem","Problem it solves")+P("value","Value it was designed to bring")+P("how","How it works")+P("apart","What sets it apart")+'<p><span class="lbl">Related.</span> '+(i.related?esc(i.related):'None.')+'</p>'+(arr(i.aka).length?'<p><span class="lbl">Also known as.</span> '+esc(arr(i.aka).join(", "))+'</p>':'')+(patOn(i)?patentView(i):'')+(arr(i.files).length?'<p><span class="lbl">Files and links.</span></p>'+filesView(i.files):'')+(arr(i.designDocs).length?'<p><span class="lbl">Design documents.</span> '+arr(i.designDocs).map(d=>/^https?:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.label||"Design document")+'</a>':esc(d.label)).join(", ")+'</p>':'')+'</div>';
     }
     h+='</div>';
   });
@@ -276,9 +340,11 @@ function renderExhibit(){
     '<tr><th>Date of this list</th><td>'+esc(todayLong())+'</td></tr></tbody></table></div>';
   h+='<p style="margin:0">'+esc(exhibitPara())+'</p>';
   const its=exhibitItems();
-  ["M","S","D"].forEach(t=>{const list=its.filter(i=>i.type===t);if(!list.length)return;
+  ["M","S","D","P"].forEach(t=>{const list=its.filter(i=>i.type===t);if(!list.length)return;
     h+='<h3>'+EXH_HEAD[t]+'</h3><div class="tw"><table class="t"><thead><tr><th style="width:110px">ID</th><th style="width:200px">Title</th><th style="width:130px">Date</th><th>Description</th></tr></thead><tbody>'+
       list.map(i=>'<tr'+(i.parent?' class="subrow"':'')+'><td class="idc">'+(i.parent?'↳ ':'')+esc(i.id)+'</td><td><b>'+esc(i.name)+'</b></td><td>'+esc(monthYear(i.conceived,i.exhibitDate))+'</td><td>'+(S.exhEdit?'<textarea data-exd="'+esc(i._doc)+'">'+esc(i.exhibitDesc||"")+'</textarea>':(i.exhibitDesc?esc(i.exhibitDesc):'<span class="empty">No description yet. Edit to add one.</span>'))+'</td></tr>').join("")+'</tbody></table></div>'});
+  const pats=its.filter(patOn);
+  if(pats.length)h+='<h3>Patents and patent applications</h3><div class="tw"><table class="t"><thead><tr><th style="width:110px">ID</th><th style="width:200px">Title</th><th>Status</th><th>Patent or application number</th><th>Filed</th><th>Issued</th></tr></thead><tbody>'+pats.map(i=>{const p=i.patent||{};return '<tr><td class="idc">'+esc(i.id)+'</td><td><b>'+esc(i.name)+'</b></td><td>'+esc(p.status||"")+'</td><td>'+esc(patNumber(p))+(p.office?'<br><span class="note">'+esc(p.office)+'</span>':'')+'</td><td>'+esc(p.filed||"")+'</td><td>'+esc(p.issued||"")+'</td></tr>'}).join("")+'</tbody></table></div>';
   if(!its.length)h+='<p class="empty">No items are marked In yet.</p>';
   h+='<div class="sig"><div>Typed name</div><div>Signature</div><div>Date</div></div></div>';
   if(S.exhEdit)h+='<div class="rowb"><button class="btn primary" data-act="exh-save" type="button">Save</button>'+msgSpan("exh2")+'</div>';
@@ -288,7 +354,7 @@ function renderExhibit(){
 function exhibitPara(){const n=S.main.name||"[Your name]";return "Each item below was conceived, developed or reduced to practice by "+n+" before the employment start date shown above, and is owned by "+n+". Descriptions are general and do not disclose confidential details. Dated records supporting each item are kept separately and are available on request. Item numbers match the owner's internal register. Gaps in the numbering are items that were merged into other items or are not claimed as inventions."}
 
 /* ---------- writes ---------- */
-function collectRow(tr){const o={};tr.querySelectorAll("[data-f]").forEach(f=>{const k=f.dataset.f,val=f.value.trim();if(k.includes(".")){const[a,b]=k.split(".");o[a]=o[a]||{};o[a][b]=val}else o[k]=val});return o}
+function collectRow(tr){const o={};tr.querySelectorAll("[data-f]").forEach(f=>{const k=f.dataset.f,val=f.type==="checkbox"?f.checked:f.value.trim();if(k.includes(".")){const[a,b]=k.split(".");o[a]=o[a]||{};o[a][b]=val}else o[k]=val});return o}
 async function addRevision(desc){
   const m=S.main;let ver=m.docVersion||"0.1";const parts=String(ver).match(/^(\d+)\.(\d+)/);
   if(parts)ver=parts[1]+"."+(+parts[2]+1);
@@ -296,7 +362,9 @@ async function addRevision(desc){
   await S.db.doc("revisions/"+id).set({version:ver,date:today({year:"numeric",month:"2-digit",day:"2-digit"}).replace(/(\d+)\/(\d+)\/(\d+)/,"$3-$1-$2"),time:today({hour:"2-digit",minute:"2-digit",hour12:false}),author:m.name||"Owner",description:desc,approvedBy:m.name||"Owner",order:d.getTime()});
   if(parts)await S.db.doc("settings/main").update({docVersion:ver});
 }
+document.addEventListener("input",e=>{const f=e.target.closest("[data-fi][data-ff]");if(!f)return;const x=S.editFiles[+f.dataset.fi];if(x)x[f.dataset.ff]=f.value.trim()});
 document.addEventListener("change",async e=>{
+  const up=e.target.closest('[data-act="add-files"]');if(up){const list=Array.from(up.files||[]);up.value="";if(list.length)await addFiles(list);return}
   const s=e.target.closest('[data-act="incl"]');if(!s||!S.db)return;
   const id=s.dataset.id,val=s.value,it=S.items.find(x=>x._doc===id);
   try{await S.db.doc("items/"+id).update({include:val,updatedAt:nowIso()});
@@ -308,15 +376,46 @@ function alert2(t){setMsg("row",t,true)}
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
   const act=b.dataset.act;
-  if(act==="add-row"){S.edit={isNew:true,type:b.dataset.type};renderApproval();return}
-  if(act==="edit-row"){S.edit={doc:b.dataset.id};renderApproval();return}
+  if(act==="add-row"){startEdit({isNew:true,type:b.dataset.type});renderApproval();return}
+  if(act==="add-typed"){const t=$("add-type").value;startEdit({isNew:true,type:t});renderApproval();requestAnimationFrame(()=>{const f=document.querySelector('#view-approval tr.edrow input[data-f="name"]');if(f){f.closest("tr").scrollIntoView({behavior:"smooth",block:"center"});f.focus({preventScroll:true})}});return}
+  if(act==="edit-row"){startEdit({doc:b.dataset.id});renderApproval();return}
+  if(act==="pat-toggle"){const box=b.closest("td").querySelector("[data-patbox]");if(box)box.hidden=!b.checked;return}
+  if(act==="add-link"){S.editFiles.push({kind:"link",name:"",url:"",addedAt:nowIso()});refreshFiles();return}
+  if(act==="rm-file"){S.editFiles.splice(+b.dataset.fi,1);refreshFiles();return}
+  if(act==="goto-patents"){showTab("approval");requestAnimationFrame(()=>{const el=$("patents");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});return}
+  if(act==="merge"||act==="not-same"){
+    const it=S.items.find(i=>i._doc===b.dataset.id);if(!it||!hasMatch(it))return;const pm=it.possibleMatch;
+    if(act==="not-same"){try{await S.db.doc("items/"+it._doc).update({possibleMatch:null,notSameAs:arr(it.notSameAs).concat([pm.id]),updatedAt:nowIso()});toast(it.id+" kept as a separate item. Saved.")}catch(err){toast("Could not save. Try again.")}return}
+    const tg=S.items.find(x=>x.id===pm.id);if(!tg){toast("Could not find "+pm.id+".");return}
+    b.disabled=true;
+    try{
+      const lc=s=>String(s||"").trim().toLowerCase();
+      const aka=[];arr(tg.aka).concat(arr(it.aka),lc(it.name)!==lc(tg.name)?[it.name]:[]).forEach(a=>{if(a&&!aka.some(x=>lc(x)===lc(a))&&lc(a)!==lc(tg.name))aka.push(a)});
+      const files=arr(tg.files).slice();arr(it.files).forEach(f=>{if(!files.some(g=>(f.sha256&&g.sha256===f.sha256)||(f.assetId&&g.assetId===f.assetId)||(f.url&&g.url===f.url)))files.push(f)});
+      const docsL=arr(tg.designDocs).slice();arr(it.designDocs).forEach(d=>{if(!docsL.some(x=>x.url===d.url))docsL.push(d)});
+      const u={aka,files,designDocs:docsL,updatedAt:nowIso(),notes:((tg.notes?tg.notes+"\n":"")+"Merged from "+it.id+" "+(it.name||"")+(it.what?": "+it.what:"")).trim()};
+      if(!patOn(tg)&&patOn(it))u.patent=it.patent;
+      const dv=d=>{if(isConfirm(d))return NaN;const s=String(d.text).replace(/on or before/i,"").replace(/\(.*?\)/g,"").trim();const x=Date.parse(s);return isNaN(x)?Date.parse("1 "+s):x};
+      const earlier=(a,c)=>isConfirm(a)&&!isConfirm(c)?true:(!isNaN(dv(c))&&!isNaN(dv(a))&&dv(c)<dv(a));
+      if(earlier(tg.conceived,it.conceived))u.conceived=it.conceived;
+      if(tg.type!=="D"&&earlier(tg.built,it.built))u.built=it.built;
+      await S.db.doc("items/"+tg._doc).update(u);
+      await S.db.doc("items/"+it._doc).delete();
+      await S.db.doc("settings/main").update({retiredIds:arr(S.main.retiredIds).concat([it.id])});
+      await addRevision("Merged "+it.id+" "+(it.name||"")+" into "+tg.id+" "+(tg.name||""));
+      toast(it.id+" merged into "+tg.id+". Saved.");
+    }catch(err){b.disabled=false;toast("Could not merge. Try again.")}
+    return}
   if(act==="goto-row"){goTo("row-"+b.dataset.id);return}
   if(act==="goto-needs"){showBack(false);goTo("needs");return}
-  if(act==="edit-goto"){S.edit={doc:b.dataset.id};renderApproval();const id=b.dataset.id;showTab("approval");requestAnimationFrame(()=>{const f=document.querySelector('#view-approval tr.edrow input[data-f="conceived.text"]');const r=f&&f.closest("tr");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});if(f)f.focus({preventScroll:true})});return}
-  if(act==="cancel-row"){S.edit=null;renderApproval();return}
+  if(act==="edit-goto"){startEdit({doc:b.dataset.id});renderApproval();const id=b.dataset.id;showTab("approval");requestAnimationFrame(()=>{const f=document.querySelector('#view-approval tr.edrow input[data-f="conceived.text"]');const r=f&&f.closest("tr");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});if(f)f.focus({preventScroll:true})});return}
+  if(act==="cancel-row"){const it=S.edit&&S.edit.doc&&S.items.find(i=>i._doc===S.edit.doc);await dropUploads(it?it.files:[]);S.edit=null;S.editFiles=[];renderApproval();return}
   if(act==="save-row"){
     const tr=b.closest("tr"),o=collectRow(tr),isNew=b.dataset.new==="1",type=b.dataset.type;
     if(!o.name){setMsg("row","Give the item a name.",true);return}
+    o.aka=String(o.aka||"").split(",").map(x=>x.trim()).filter(Boolean);
+    if(o.patent&&o.patent.on){const miss=patMissing(o.patent);if(miss.length){setMsg("row","The patent section still needs: "+miss.join(", ")+".",true);return}}
+    o.files=S.editFiles.filter(f=>f.kind==="upload"||f.url||f.sha256||f.name).map(f=>{const c=Object.assign({},f);delete c.note;return c});
     b.disabled=true;
     try{
       if(isNew){
@@ -327,14 +426,15 @@ document.addEventListener("click",async e=>{
       } else {
         const it=S.items.find(i=>i._doc===b.dataset.id);
         await S.db.doc("items/"+it._doc).update(Object.assign(o,{updatedAt:nowIso()}));
+        if(S.assets){const keep=new Set(o.files.map(f=>f.assetId).filter(Boolean));for(const f of arr(it.files))if(f.assetId&&!keep.has(f.assetId)){try{await S.assets.delete(f.assetId)}catch(e){}}}
       }
-      S.edit=null;renderApproval();
+      S.editUploaded=[];S.edit=null;S.editFiles=[];renderApproval();
     }catch(err){b.disabled=false;setMsg("row","Could not save. Try again.",true)}
     return}
   if(act==="del-row"){
     const it=S.items.find(i=>i._doc===b.dataset.id);if(!it)return;
     if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Click again to remove "+it.id;return}
-    try{await S.db.doc("items/"+it._doc).delete();await S.db.doc("settings/main").update({retiredIds:arr(S.main.retiredIds).concat([it.id])});await addRevision("Removed "+it.id+" "+it.name);S.edit=null;renderApproval()}catch(err){setMsg("row","Could not remove. Try again.",true)}
+    try{await S.db.doc("items/"+it._doc).delete();if(S.assets)for(const f of arr(it.files))if(f.assetId){try{await S.assets.delete(f.assetId)}catch(e){}}await S.db.doc("settings/main").update({retiredIds:arr(S.main.retiredIds).concat([it.id])});await addRevision("Removed "+it.id+" "+it.name);S.edit=null;renderApproval()}catch(err){setMsg("row","Could not remove. Try again.",true)}
     return}
   if(act==="edit-counsel"){S.edit=S.edit&&S.edit.counsel?null:{counsel:true};renderApproval();return}
   if(act==="save-counsel"){
@@ -386,11 +486,14 @@ async function dlWord(){
   kids.push(new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[2800,6560],rows:[["Name",m.name||""],["Company",m.company||""],["Employment start date",m.startDate||""],["Date of this list",todayLong()]].map(r=>new D.TableRow({children:[cell(r[0],2800,{bold:true,fill:"E2EEF3"}),cell(r[1],6560)]}))}));
   kids.push(P(""),P(exhibitPara()));
   const its=exhibitItems(),cw=[1300,2300,1500,4260];
-  ["M","S","D"].forEach(t=>{const list=its.filter(i=>i.type===t);if(!list.length)return;
+  ["M","S","D","P"].forEach(t=>{const list=its.filter(i=>i.type===t);if(!list.length)return;
     kids.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_2,children:[new D.TextRun(EXH_HEAD[t])]}));
     const rows=[new D.TableRow({tableHeader:true,cantSplit:true,children:["ID","Title","Date","Description"].map((h,k)=>cell(h,cw[k],{bold:true,fill:"E2EEF3"}))})];
     list.forEach(i=>{const f=i.parent?"F1F3F4":undefined;rows.push(new D.TableRow({cantSplit:true,children:[cell((i.parent?"↳ ":"")+i.id,cw[0],{bold:true,fill:f}),cell(i.name,cw[1],{bold:true,fill:f}),cell(monthYear(i.conceived,i.exhibitDate),cw[2],{fill:f}),cell(i.exhibitDesc||"",cw[3],{fill:f})]}))});
     kids.push(new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:cw,rows}));});
+  const pats=its.filter(patOn);
+  if(pats.length){const pw=[1200,2160,1500,2300,1100,1100];kids.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_2,children:[new D.TextRun("Patents and patent applications")]}));
+    kids.push(new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:pw,rows:[new D.TableRow({tableHeader:true,cantSplit:true,children:["ID","Title","Status","Number","Filed","Issued"].map((h,k)=>cell(h,pw[k],{bold:true,fill:"E2EEF3"}))})].concat(pats.map(i=>{const p=i.patent||{};return new D.TableRow({cantSplit:true,children:[cell(i.id,pw[0],{bold:true}),cell(i.name,pw[1],{bold:true}),cell(p.status,pw[2]),cell(patNumber(p)+(p.office?" ("+p.office+")":""),pw[3]),cell(p.filed,pw[4]),cell(p.issued,pw[5])]})}))}))}
   ["Typed name","Signature","Date"].forEach(l=>kids.push(new D.Paragraph({spacing:{before:480},border:{bottom:{style:D.BorderStyle.SINGLE,size:6,color:"18232B",space:1}},children:[new D.TextRun({text:l,size:18,color:"5B6A74"})]})));
   const doc=new D.Document({creator:m.name||"",title:"Exhibit: List of Prior Inventions",styles:{default:{document:{run:{font:"Arial",size:22}}},paragraphStyles:[{id:"Heading1",name:"Heading 1",basedOn:"Normal",next:"Normal",quickFormat:true,run:{font:"Arial",size:32,bold:true},paragraph:{spacing:{before:120,after:200},keepNext:true}},{id:"Heading2",name:"Heading 2",basedOn:"Normal",next:"Normal",quickFormat:true,run:{font:"Arial",size:26,bold:true},paragraph:{spacing:{before:240,after:120},keepNext:true}}]},sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:1440,bottom:1440,left:1440,right:1440}}},children:kids}]});
   await save(fileBase()+".docx",await D.Packer.toBlob(doc));
@@ -405,13 +508,17 @@ async function dlPdf(){
   doc.autoTable({startY:y,margin:{left:L,right:L},tableWidth:340,theme:"grid",styles:base,columnStyles:{0:Object.assign({cellWidth:130},hs)},body:[["Name",m.name||""],["Company",m.company||""],["Employment start date",m.startDate||""],["Date of this list",todayLong()]].map(r=>r.map(clean))});
   y=doc.lastAutoTable.finalY+16;doc.setFont("helvetica","normal");doc.setFontSize(10);const lines=doc.splitTextToSize(clean(exhibitPara()),Wd);doc.text(lines,L,y);y+=lines.length*13+8;
   const its=exhibitItems();
-  ["M","S","D"].forEach(t=>{const list=its.filter(i=>i.type===t);if(!list.length)return;
+  ["M","S","D","P"].forEach(t=>{const list=its.filter(i=>i.type===t);if(!list.length)return;
     if(y>700){doc.addPage();y=60}
     doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(EXH_HEAD[t],L,y+6);
     doc.autoTable({startY:y+14,margin:{left:L,right:L},theme:"grid",styles:base,headStyles:hs,columnStyles:{0:{cellWidth:70,fontStyle:"bold"},1:{cellWidth:120,fontStyle:"bold"},2:{cellWidth:80}},head:[["ID","Title","Date","Description"]],
       body:list.map(i=>[(i.parent?"  > ":"")+i.id,i.name,monthYear(i.conceived,i.exhibitDate),i.exhibitDesc||""].map(clean)),
       didParseCell:d=>{if(d.section==="body"&&list[d.row.index]&&list[d.row.index].parent)d.cell.styles.fillColor=[241,243,244]}});
     y=doc.lastAutoTable.finalY+20;});
+  const pats=its.filter(patOn);
+  if(pats.length){if(y>700){doc.addPage();y=60}doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Patents and patent applications",L,y+6);
+    doc.autoTable({startY:y+14,margin:{left:L,right:L},theme:"grid",styles:base,headStyles:hs,columnStyles:{0:{cellWidth:60,fontStyle:"bold"},1:{cellWidth:110,fontStyle:"bold"}},head:[["ID","Title","Status","Number","Filed","Issued"]],body:pats.map(i=>{const p=i.patent||{};return [i.id,i.name,p.status||"",patNumber(p)+(p.office?" ("+p.office+")":""),p.filed||"",p.issued||""].map(clean)})});
+    y=doc.lastAutoTable.finalY+20}
   if(y>640){doc.addPage();y=60}
   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(91,106,116);
   ["Typed name","Signature","Date"].forEach(l=>{y+=34;doc.setDrawColor(24,35,43);doc.line(L,y,L+300,y);doc.text(l,L,y+11)});
@@ -427,8 +534,8 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!editing()&
 showTab(location.hash.replace("#",""));
 renderAll();
 (async()=>{
-  const [d,u,s,dw,m]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("sample"),claude.use("downloads"),claude.use("mcp")]);
-  S.sample=s;S.dl=dw;S.mcp=m;
+  const [d,u,s,dw,m,as]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("sample"),claude.use("downloads"),claude.use("mcp"),claude.use("assets")]);
+  S.sample=s;S.dl=dw;S.mcp=m;S.assets=as;
   if(u){try{if(await u.can("data.write")===false)S.canWrite=false}catch(_){}}
   if(!d){S.db=false;S.loaded=false;renderAll();return}
   S.db=d;

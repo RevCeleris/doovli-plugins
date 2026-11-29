@@ -1,6 +1,6 @@
 # Prior Inventions Tracker
 
-Employment and contractor agreements often ask you to list what you built on your own before you start. The Prior Inventions Tracker finds those items in your Claude chats, artifacts and skills, and in Google Drive if you allow it. It dates each one from a record you can check, and saves them to your own Prior Inventions Tracker page. You mark each item In or Out, and nothing goes on the list until you approve it. When you are ready, download the Exhibit for your employer as a Word file or PDF.
+Employment and contractor agreements often ask you to list what you built on your own before you start. The Prior Inventions Tracker finds those items, from software and methods to physical products and their patents, in your Claude chats, artifacts and skills, and in Google Drive and Gmail if you allow it. Each invention gets one record, even when it shows up in several places under different names. It dates each one from a record you can check, and saves them to your own Prior Inventions Tracker page. You mark each item In or Out, and nothing goes on the list until you approve it. When you are ready, download the Exhibit for your employer as a Word file or PDF.
 
 ## How to use it
 

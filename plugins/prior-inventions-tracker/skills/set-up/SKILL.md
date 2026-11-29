@@ -5,9 +5,9 @@ description: "Sets up the Prior Inventions Tracker for the person: asks six shor
 
 # Set up the Prior Inventions Tracker
 
-Version 2.1.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Provided as is, with no warranty. Not legal advice.
+Version 2.2.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Provided as is, with no warranty. Not legal advice.
 
-You are setting up the Prior Inventions Tracker, version 2.1.0, for me, using the Prior Inventions Tracker plugin I added to Claude. A prior invention is something I created before starting a new job or contract that I believe I own: an app, a tool, a skill, a prompt, a method, or a design I have not built yet. Employment and contractor agreements often ask for a list of these. Your job is to find my candidates, date each one from a record, and save them to my own Prior Inventions Tracker page, where I approve them, keep them current and download the Exhibit for an employer.
+You are setting up the Prior Inventions Tracker, version 2.2.0, for me, using the Prior Inventions Tracker plugin I added to Claude. A prior invention is something I created before starting a new job or contract that I believe I own: an app, a tool, a skill, a prompt, a method, a physical product or device, or a design I have not built yet, along with any patent or patent application for it. Employment and contractor agreements often ask for a list of these. Your job is to find my candidates, date each one from a record, and save them to my own Prior Inventions Tracker page, where I approve them, keep them current and download the Exhibit for an employer.
 
 Work through the steps in order. Ask me questions only in Step 1, and stop for my answer only where the steps say to. Write to me in plain language, with no em dashes. You are not a lawyer and none of this is legal advice. Say so once, in the message that ends Step 4.
 
@@ -17,7 +17,7 @@ If I already have a Prior Inventions page from the download version and want to 
 
 These files come with this skill, in its assets folder: prior-inventions.html (the page), a lib folder of script files the page loads, update.txt (the monthly update task) and version.json. Read prior-inventions.html and update.txt complete from the skill folder with your code tools. Never retype, summarize or edit them, and never download them from anywhere else.
 
-Check that prior-inventions.html contains const APP_VERSION="2.1.0". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Prior Inventions Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
+Check that prior-inventions.html contains const APP_VERSION="2.2.0". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Prior Inventions Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
 
 ## Rules for everything you write
 
@@ -39,7 +39,7 @@ Send one message with these questions, numbered, and tell me I can answer each i
 2. What is my full name, as it should appear on the list?
 3. What time zone am I in? A city is fine.
 4. Am I about to sign an agreement? If so, the company's name and my start date. I can leave this blank and fill it in on the page later.
-5. Should you also search my Google Drive? This needs the Google Drive connector turned on. I can name folders to skip. (Skip this question if I am moving from version 1.)
+5. Should you also search my Google Drive, my Gmail, or both? Each needs its connector turned on. Drive and email are often where drawings, product files and patent filings are kept. I can name folders or senders to skip. (Skip this question if I am moving from version 1.)
 6. Do I want the list kept current as I build new things? If yes, you will save a short note to my Claude memory. The plugin's Keep It Current skill does the rest.
 
 If I do not know an answer, treat it as blank and go on. If I am moving from version 1, follow "Moving from version 1" below instead of Steps 2, 4, 5 and 6.
@@ -52,11 +52,22 @@ Look through everything you can reach. Use each tool that is available to you, a
 - My artifacts. List all of them and note each one's link and dates. An artifact's date shows only when it was last published, so use "On or before" unless you have an earlier record.
 - My skills. List the skills I created or uploaded. Leave out skills that came with Claude or with a plugin.
 - My Claude memory. Read it for projects, products, methods and their dates.
-- My Google Drive, only if I said yes and the connector is on. Search for documents, prompts, specifications, designs and code I created. Use the file's created date as the record date.
+- My Google Drive, only if I said yes and the connector is on. Search for documents, prompts, specifications, designs, drawings, CAD files, product photos, patent filings and code I created. Use the file's created date as the record date.
+- My Gmail, only if I said yes and the connector is on. Read only: never send, draft, label, move or delete anything. Search for mail from patent offices (filing receipts, notices, office actions), messages with a patent attorney or agent, invention disclosures, and messages where I sent drawings, designs or prototype files. Skip personal mail. Use the email's date as the record date, and link to the message.
 
 For each candidate, note: a short name; what it is, in one or two sentences; its type; the earliest dated record of the idea (Conceived) and of a working version (Built), each with its link; who it was made for, if anyone; and whether it was shown or shared outside my own account.
 
-Group candidates into three types, and give each an ID that never changes: M for methodologies (methods, frameworks and processes that people apply, with or without software), S for software built (apps, tools, agents, skills and prompts that work, at least in part), and D for designed, not built (ideas worked out in writing, with no working version yet). Number each group in order of Conceived date (M-01, M-02 and so on). A feature of a larger item gets a sub-ID under its parent (S-01.01). If two candidates are the same thing, merge them into one.
+Group candidates into four types, and give each an ID that never changes: M for methodologies (methods, frameworks and processes that people apply, with or without software), S for software built (apps, tools, agents, skills and prompts that work, at least in part), D for designed, not built (ideas worked out in writing, with no working version yet), and P for physical products (devices, tools and other physical items I designed or made, built or not yet built). Number each group in order of Conceived date (M-01, M-02 and so on). A feature of a larger item gets a sub-ID under its parent (S-01.01).
+
+ONE RECORD PER INVENTION. The same invention often shows up in several places under different names: a chat, a Drive file, a patent filing in email. Before adding any item, compare it with every existing item and with every other candidate, and treat two as the same invention when:
+- they share a patent or application number (a sure match, because those numbers are unique);
+- one item's name, or any name in its aka list (other names it went by), matches the other's name or aka list; or
+- their descriptions say they are the same thing, such as the same drawing, the same device or the same method.
+When it is the same invention, never add a second item. Add what is new to the existing item instead: merge the aka lists and add the other name, add the patent details if it has none, add the files and links, and keep the earliest Conceived and Built dates that have a record. When you are not sure, add the new item with include left blank and possibleMatch {id: the existing item's ID, reason: one plain sentence on why}, so I can choose Same item or Different items on my page. Never flag a pair that the item's notSameAs list already names.
+
+PATENTS. If any record shows a patent or a patent application for an item, at any stage (provisional, pending, granted, abandoned or expired), write patent {on: true, status ("Provisional filed", "Application pending", "Granted" or "Abandoned or expired"), kind ("Utility", "Design", "Plant" or "Provisional"), office (the country or patent office, such as "United States (USPTO)"), appNumber, filed (the filing date), pubNumber, patentNumber and issued (required when status is Granted), title (as filed), inventors, owner (owner on record), url (a link to the official record)}. Copy numbers and dates exactly from the record. Where a required field is not in the record, write "Confirm" in it and tell me.
+
+FILES. For a file that supports an item, such as a drawing, a CAD model, a photo or a patent filing in Drive or email, add {kind: "link", name (neutral, such as "Drawing, 3 Mar 2025"), url (the link to the file or message), addedAt (ISO now)} to the item's files list. Never copy the file itself.
 
 Leave off outputs and reference material: resumes, cover letters, reports, research, slides for a specific audience, client deliverables, and anything copied from someone else. Keep a short list of them for "Found, but not listed as inventions", so I can move one onto the list.
 
@@ -72,6 +83,7 @@ Give the page these capabilities, declaring them if your artifact tool asks for 
 - User: the page knows who is signed in.
 - Sample: the page can ask Claude directly. It uses this to draft Register entries for items I add later.
 - Downloads: the page can save the Exhibit as a Word file or PDF.
+- Assets: the page can store files I attach to an item, such as drawings and PDFs (declare assets with no options).
 - Connectors: the scheduled-tasks connector, with the tool fire_trigger (it may be named "Claude Code Remote"). The page uses it for its Update now button.
 
 If one capability is not available to me, publish the page anyway and tell me in one sentence which feature will not work. Pin the page to my Claude sidebar if your artifact tool can. Keep the link to the published page. The task text calls it {{PAGE_URL}}.
@@ -80,8 +92,8 @@ If one capability is not available to me, publish the page anyway and tell me in
 
 Use the artifact data tools (named ArtifactData in some sessions, and db_get, db_list and db_write in others; load them via ToolSearch if needed) with my page link for every write. Write these documents:
 
-- settings/main: name, initials, timezone (as I said it), timezoneIana (the IANA name, such as America/Detroit), company and startDate (blank unless I gave them), docId ("[my initials]-PI-001") and docVersion ("0.1").
-- items/<id>, one per candidate. The document ID is the item ID in lowercase with hyphens for dots (s-01, s-01-01). Fields: id ("S-01"), type ("M", "S" or "D"), parent (the parent ID for a sub-item, otherwise ""), name, what (one or two sentences), conceived and built (each {text, url, label}; leave out built for type D), include (your suggestion: "In", "Out" or "Discuss"), notes (the reason for your suggestion), status ("Built" for S, "In use" for M, "Designed, not built" for D) and createdAt (ISO now).
+- settings/main: name, initials, timezone (as I said it), timezoneIana (the IANA name, such as America/Detroit), company and startDate (blank unless I gave them), docId ("[my initials]-PI-001"), docVersion ("0.1") and sources (the sources I allowed, as a list from "chats", "artifacts", "memory", "drive" and "gmail").
+- items/<id>, one per candidate. The document ID is the item ID in lowercase with hyphens for dots (s-01, s-01-01). Fields: id ("S-01"), type ("M", "S", "D" or "P"), parent (the parent ID for a sub-item, otherwise ""), name, aka (other names it went by, a list, often empty), what (one or two sentences), conceived and built (each {text, url, label}; leave out built for type D), include (your suggestion: "In", "Out" or "Discuss"), notes (the reason for your suggestion), status ("Built" for S, "In use" for M, "Designed, not built" for D, and "Built" or "Not built yet" for P), patent and files when the rules above call for them, possibleMatch when you are not sure, and createdAt (ISO now).
 - In a date, text is "13 Mar 2026", "On or before 2 Oct 2026", a range I gave, or "Confirm". url is the record link, or "" when there is none. label is the neutral link text, or where the record is kept when there is no link.
 - settings/lists: found (a list of short lines for "Found, but not listed as inventions"), counsel (a list of {label, question}; each label is a few words, and each question names the companies and item IDs involved and states what to settle; an empty list if there are none), and sources (the sources searched, any that could not be reached, and how far back the chat search went).
 - revisions/r-0001: version "0.1", date (YYYY-MM-DD), time (HH:MM in my time zone), author "Claude, at [my name]'s direction", description "Initial draft: approval list of candidate inventions, with Register and Exhibit to follow.", approvedBy "Pending", order 1.
@@ -112,13 +124,13 @@ Ask whether I want a design document for any item marked In. If I do, create eac
 
 ## Step 8. Turn on updates
 
-Ask me first, in one short message: "Create the monthly update check? It runs on the 1st of each month, tells you when a new version is out, and makes the Update now button on your page work. Reply yes." Wait for my answer. If I do not say yes, skip to the last item of this step.
+Ask me first, in one short message: "Create the monthly update check? It runs on the 1st of each month, looks for anything new you built and adds it to Needs your decision for you to approve, tells you when a new version is out, and makes the Update now button on your page work. Reply yes." Wait for my answer. If I do not say yes, skip to the last item of this step.
 
-Create a scheduled task named "Prior Inventions Tracker Updates" that runs on the 1st of each month, mid-morning in my time zone, on a minute that is not on the hour or half hour (10:17, not 10:00), with push notifications on. Use update.txt from Step 0 as its instructions, with every {{PAGE_URL}} replaced by my page link and every {{TIMEZONE}} by my time zone. Give it access to my artifact data and to the scheduled-tasks connector only. Turn off every other connector for this task.
+Create a scheduled task named "Prior Inventions Tracker Updates" that runs on the 1st of each month, mid-morning in my time zone, on a minute that is not on the hour or half hour (10:17, not 10:00), with push notifications on. Use update.txt from Step 0 as its instructions, with every {{PAGE_URL}} replaced by my page link and every {{TIMEZONE}} by my time zone. Give it access to my artifact data, the scheduled-tasks connector and past-chat search, plus the Google Drive and Gmail connectors only if I allowed them in Step 1. Turn off every other connector for this task.
 
-Write the task ID to my page as document "settings/tasks": {update: the task ID}. The page's Update now button uses it. Also write document "settings/update": {installed: "2.1.0"}.
+Write the task ID to my page as document "settings/tasks": {update: the task ID}. The page's Update now button uses it. Also write document "settings/update": {installed: "2.2.0"}.
 
-Tell me in one line that Claude checks for a new version once a month, sends me a notification when one is out, and that I install it by opening my page and clicking Update now.
+Tell me in one line that once a month Claude looks for new items and checks for a new version, sends me a notification when there is something to look at, and that I install a new version by opening my page and clicking Update now.
 
 If I said no, or you cannot create scheduled tasks here, tell me that I can still update any time by starting a new chat and sending "Update my Prior Inventions Tracker."
 
@@ -140,9 +152,9 @@ Follow this instead of Steps 2, 4, 5 and 6 when I am moving from version 1. Neve
 Follow this when I already have a Prior Inventions page built from the download (version 2.0 or later) and want it to run from this plugin. Ask me nothing unless something below is missing. Never change the page's data.
 
 1. Find my page: list my artifacts and use the web page whose title ends in "Prior Inventions" or "Prior Inventions Tracker". If there is more than one, ask me which. Read its settings/main, settings/tasks and settings/update.
-2. Publish a new version of that page from files, as in Step 3, keeping its title and its current capabilities. Do not create a new artifact.
+2. Publish a new version of that page from files, as in Step 3, keeping its title and its current capabilities. If the page does not yet declare the assets capability, read its declaration and declare it again with assets added and everything else unchanged. Do not create a new artifact.
 3. If settings/tasks has an update task ID and that scheduled task still exists, replace its instructions with update.txt from Step 0, with {{PAGE_URL}} replaced by my page link and {{TIMEZONE}} by the timezone in settings/main, using update_trigger. Keep its name and schedule. If there is no task, do Step 8.
-4. Update settings/update: installed "2.1.0", keeping its other fields.
+4. Update settings/update: installed "2.2.0", keeping its other fields.
 5. If I have a saved skill of my own named prior-inventions-keep-current, tell me in one sentence that the plugin now includes the same skill, and that I can remove my own copy so the two do not both answer.
 6. Tell me in one or two sentences that my page now runs from the plugin and that my list did not change, with the page link.
 
