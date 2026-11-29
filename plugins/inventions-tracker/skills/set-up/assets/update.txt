@@ -23,7 +23,7 @@ LOOK FOR NEW ITEMS (after CHECK MODE)
 
 SAVED COPIES. When a supporting file you found in Google Drive or Gmail is a PDF or an image (PNG, JPEG, GIF or WebP) of 20 MB or less, also save a copy on my page: download it with the Drive or Gmail tool to a file in your workspace, get its SHA-256 fingerprint with Bash (sha256sum), upload it to my page with the Artifact tool's upload asset option, and add {kind: "upload", name (neutral, such as "Drawing, 3 Mar 2025"), assetId (the uploaded asset's id), contentType, size (bytes), sha256, sourceUrl (the link to the original file or message), addedAt (ISO now)} to the item's files list in place of the link entry. For any other file, or if the download or upload fails, add the link entry. Never save personal mail or anything that is not a record of the invention.
 
-LOOK NOW MODE (started from my page's Look for new items now button; the message has "ACTIVITY ID: <id>")
+LOOK NOW MODE (started from my page's Scan for new items now button; the message has "ACTIVITY ID: <id>")
 1. Follow CHECK MODE, then LOOK FOR NEW ITEMS, as on a scheduled run.
 2. Read collection "activity" doc <id> and op "update" with if_version: status "done" (or "failed"), finishedAt ISO now, and result: one short sentence, such as "Found 2 new items and updated 1."
 3. If LOOK FOR NEW ITEMS sent no notification, send a PushNotification: "Inventions Tracker looked for new items and found nothing new."

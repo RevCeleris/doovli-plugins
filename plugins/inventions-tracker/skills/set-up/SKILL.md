@@ -168,11 +168,11 @@ When I say "Update my Inventions Tracker" or "Update my Inventions Tracker page"
 
 ## Looking now and changing the schedule
 
-My page has a Look for new items now button on its Dashboard and a schedule choice in its Settings tab. Follow this when I ask in a chat instead, for example "Look for new items for my Inventions Tracker" or "Change how often my Inventions Tracker looks for new items to every Monday".
+My page has a Scan for new items now button next to its tabs and a schedule choice in its Settings tab. Follow this when I ask in a chat instead, for example "Scan for new items for my Inventions Tracker" or "Change how often my Inventions Tracker looks for new items to every Monday".
 
 1. Find my page as in "Switching from the download version", step 1, and read settings/main and settings/tasks.
 2. To change the schedule, update settings/main schedule first: {freq: "daily"}, {freq: "weekly", day: 0 to 6 with 0 for Sunday}, or {freq: "monthly"}.
-3. If settings/tasks has an update task ID, write document "activity/a-<timestamp>" with kind "look" (label "Look for new items") or kind "schedule" (label "Change the schedule"), status "running" and startedAt ISO now, then start that scheduled task with the message "ACTIVITY ID: a-<timestamp>" and, on the next line, "MODE: LOOK NOW" or "MODE: SET SCHEDULE". Tell me in one sentence what is happening.
+3. If settings/tasks has an update task ID, write document "activity/a-<timestamp>" with kind "look" (label "Scan for new items") or kind "schedule" (label "Change the schedule"), status "running" and startedAt ISO now, then start that scheduled task with the message "ACTIVITY ID: a-<timestamp>" and, on the next line, "MODE: LOOK NOW" or "MODE: SET SCHEDULE". Tell me in one sentence what is happening.
 4. If there is no task, or you cannot start it, follow LOOK NOW MODE or SET SCHEDULE MODE in update.txt yourself.
 
 ## Turning a source on or off
