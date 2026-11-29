@@ -114,6 +114,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 .chg{margin:4px 0 0;padding-left:20px}
 .rejbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 .rejbox input{flex:1 1 260px;width:auto}
+.apnone{margin:6px 0 0}
 .lookbtn{margin-left:auto;align-self:center;margin-bottom:4px}
 .subnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-6px}
 .exhbtn{font-weight:600}
@@ -171,7 +172,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.8.0";
+const APP_VERSION="2.9.0";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -182,7 +183,7 @@ const SOURCES=[["chats","Chats","your Claude chats"],["artifacts","Artifacts","t
 const FREQ=[["monthly","Once a month, on the 1st"],["weekly","Once a week"],["daily","Every day"],["manual","Manual only"]];
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const WHERE={chat:"Claude chat",artifact:"Artifact",memory:"Claude memory",drive:"Google Drive",gmail:"Gmail",github:"GitHub",manual:"Added by you",link:"Link"};
-const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null,regSel:new Set(),regQ:"",regType:"",regQuick:"",rejecting:null,propEdit:null,confirmAppr:null};
+const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null,regSel:new Set(),regQ:"",regType:"",regQuick:"",rejecting:null,propEdit:null,confirmAppr:null,apQ:"",apType:"",apIncl:"",apShow:"",apSel:new Set()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=x=>Array.isArray(x)?x:[];
@@ -411,27 +412,37 @@ function renderApproval(){
   if(!S.loaded){v.innerHTML="";return}
   const L=S.lists||{};
   let h=(S.canWrite?'<div class="panel"><div class="addbar"><label class="f">Add a new item<select id="add-type" aria-label="Type of new item">'+TYPES.map(([t,head])=>'<option value="'+t+'">'+esc(head)+'</option>').join("")+'</select></label><button class="btn primary sm" data-act="add-typed" type="button">Add new</button></div></div>':'')+needsPanel()+patentsPanel()+'<div class="panel"><h3>How to use this list</h3><p style="margin:0">Set the Include column on each row to In, Out or Discuss, and correct any date you know better. Rows marked In move to the Register with full detail, then to the Exhibit in general terms.</p><ul class="plain"><li>Conceived is the earliest dated record of the idea. Built is the earliest dated record of a working version. "On or before" means the record proves the date was no later than that.</li><li>"Confirm" means no dated record was found. Fill in the date, or a date range you are confident of. A row that shows an Exhibit date is already settled for the Exhibit and does not count as open.</li><li>Each ID stays with its item for good: M for methodologies, S for software built, D for designed but not built, P for physical products.</li><li>Tick Patent filed or granted? on any item that has a patent or a patent application, at any stage. Its patent details then show in Patents and patent applications, and on the Exhibit.</li><li>Found in shows where Claude found each item, with links. It stays on this page and never goes on the Exhibit. Claude looks in the sources shown at the top right. Turn them on or off, and choose how often Claude looks, in Settings.</li></ul></div>';
+  if(S.items.length)h+='<div class="panel regbar"><div class="rowb"><input type="search" id="ap-q" placeholder="Search ID, name, what it is or notes" aria-label="Search the Approval List" value="'+esc(S.apQ)+'"><select id="ap-type" aria-label="Type"><option value="">All types</option>'+TYPES.map(([k,l])=>'<option value="'+k+'"'+(S.apType===k?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select><select id="ap-incl" aria-label="Include">'+[["","Any decision"],["none","Not decided"],["in","In"],["out","Out"],["discuss","Discuss"]].map(([k,l])=>'<option value="'+k+'"'+(S.apIncl===k?' selected':'')+'>'+l+'</option>').join('')+'</select><select id="ap-show" aria-label="Show"><option value="">All items</option>'+[["pat","Has a patent"],["match","Possible match"],["date","Date to confirm"],["prop","Has a suggested update"]].map(([k,l])=>'<option value="'+k+'"'+(S.apShow===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+(S.canWrite?'<div class="rowb"><label class="regsel" style="min-width:150px"><input type="checkbox" id="ap-all"> Select all shown</label><button class="btn sm" data-act="ap-mark" data-val="In" type="button">Mark checked as In</button><button class="btn sm" data-act="ap-mark" data-val="Out" type="button">Mark checked as Out</button><span class="note" id="ap-count"></span></div>':'<span class="note" id="ap-count"></span>')+'</div>';
   TYPES.forEach(([t,head,line])=>{
     const its=S.items.filter(i=>i.type===t).sort(sortItems);const isD=t==="D";
-    h+='<div class="panel"><div class="bar"><div><h3>'+head+'</h3><p class="note">'+line+'</p></div>'+(S.canWrite?'<button class="btn sm" data-act="add-row" data-type="'+t+'" type="button">Add an item</button>':'')+'</div><div class="tw"><table class="t"><thead><tr><th>ID</th><th>Item</th><th>What it is</th><th>Conceived</th>'+(isD?'':'<th>Built</th>')+'<th>Include</th><th>Notes</th><th></th></tr></thead><tbody>';
+    h+='<div class="panel aptype" data-type="'+t+'"><div class="bar"><div><h3>'+head+'</h3><p class="note">'+line+'</p></div>'+(S.canWrite?'<button class="btn sm" data-act="add-row" data-type="'+t+'" type="button">Add an item</button>':'')+'</div><div class="tw"><table class="t"><thead><tr><th>ID</th><th>Item</th><th>What it is</th><th>Conceived</th>'+(isD?'':'<th>Built</th>')+'<th>Include</th><th>Notes</th><th></th></tr></thead><tbody>';
     if(S.edit&&S.edit.isNew&&S.edit.type===t)h+=editRow({id:nextId(t),type:t},true,t);
     if(!its.length&&!(S.edit&&S.edit.isNew&&S.edit.type===t))h+='<tr><td colspan="'+(isD?7:8)+'" class="empty">None yet.</td></tr>';
     its.forEach(i=>{
       if(S.edit&&!S.edit.isNew&&S.edit.doc===i._doc){h+=editRow(i,false);return}
       const sub=!!i.parent;
       const cls=[sub?"subrow":"",isOpen(i)||needsDate(i)?"open":""].filter(Boolean).join(" ");
-      h+='<tr id="row-'+esc(i._doc)+'"'+(cls?' class="'+cls+'"':'')+'><td class="idc">'+(sub?'↳ ':'')+esc(i.id)+'</td><td>'+esc(i.name)+(patOn(i)?' <span class="pill pat">'+esc(patLabel(i))+'</span>':'')+(arr(i.aka).length?'<br><span class="note">Also known as '+esc(arr(i.aka).join(", "))+'</span>':'')+(hasMatch(i)?'<br><span class="match">Possible match with '+esc(i.possibleMatch.id)+'</span>':'')+'</td><td class="wt">'+esc(i.what)+(arr(i.files).length?'<br><span class="note">'+arr(i.files).length+' file'+(arr(i.files).length===1?'':'s')+'</span>':'')+foundShort(i)+'</td><td>'+dateHtml(i.conceived)+(i.exhibitDate?'<br><span class="note">Exhibit date: '+esc(i.exhibitDate)+'</span>':'')+'</td>'+(isD?'':'<td>'+dateHtml(i.built)+'</td>')+
+      const ahay=[i.id,i.name,arr(i.aka).join(' '),i.what,i.notes].join(' ').toLowerCase();
+      h+='<tr id="row-'+esc(i._doc)+'"'+(cls?' class="'+cls+'"':'')+' data-ap="1" data-hay="'+esc(ahay)+'" data-incl="'+esc((i.include||'none').toLowerCase())+'" data-pat="'+(patOn(i)?1:0)+'" data-match="'+(hasMatch(i)?1:0)+'" data-date="'+(needsDate(i)?1:0)+'" data-prop="'+(hasProp(i)?1:0)+'"><td class="idc">'+(S.canWrite?'<input type="checkbox" class="apchk" data-sel="'+esc(i._doc)+'"'+(S.apSel.has(i._doc)?' checked':'')+' aria-label="Select '+esc(i.id)+'" style="width:auto;margin-right:6px">':'')+(sub?'↳ ':'')+esc(i.id)+'</td><td>'+esc(i.name)+(patOn(i)?' <span class="pill pat">'+esc(patLabel(i))+'</span>':'')+(arr(i.aka).length?'<br><span class="note">Also known as '+esc(arr(i.aka).join(", "))+'</span>':'')+(hasMatch(i)?'<br><span class="match">Possible match with '+esc(i.possibleMatch.id)+'</span>':'')+'</td><td class="wt">'+esc(i.what)+(arr(i.files).length?'<br><span class="note">'+arr(i.files).length+' file'+(arr(i.files).length===1?'':'s')+'</span>':'')+foundShort(i)+'</td><td>'+dateHtml(i.conceived)+(i.exhibitDate?'<br><span class="note">Exhibit date: '+esc(i.exhibitDate)+'</span>':'')+'</td>'+(isD?'':'<td>'+dateHtml(i.built)+'</td>')+
         '<td>'+(S.canWrite?'<select data-act="incl" data-id="'+esc(i._doc)+'" aria-label="Include '+esc(i.id)+'">'+["","In","Out","Discuss"].map(o=>'<option value="'+o+'"'+((i.include||"")===o?" selected":"")+'>'+(o||"Choose")+'</option>').join("")+'</select>':inclPill(i.include))+'</td><td>'+esc(i.notes)+'</td><td>'+(S.canWrite?'<button class="btn sm" data-act="edit-row" data-id="'+esc(i._doc)+'" type="button">Edit</button>':'')+'</td></tr>';
     });
-    h+='</tbody></table></div></div>';
+    h+='</tbody></table></div><p class="note apnone" hidden>No matches in '+esc(head)+'.</p></div>';
   });
   h+='<div class="panel"><h3>Found, but not listed as inventions</h3><p class="note">Claude found these in your work but did not count them as inventions, because they are outputs or reference material. If one of them is something you created and want listed, add it above.</p>'+(arr(L.found).length?'<ul class="plain">'+arr(L.found).map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul>':'<p class="empty" style="margin:0">None.</p>')+'</div>';
   h+='<div class="panel"><div class="bar"><h3>For legal counsel before you sign</h3>'+(S.canWrite?'<button class="btn sm" data-act="edit-counsel" type="button">'+(S.edit&&S.edit.counsel?'Close':'Edit')+'</button>':'')+'</div>';
   if(S.edit&&S.edit.counsel){h+='<label class="f">One question per line. Start each with a short label and a colon.<textarea id="counsel-text" style="min-height:140px">'+esc(arr(L.counsel).map(q=>(q.label?q.label+": ":"")+(q.question||"")).join("\n"))+'</textarea></label><div class="rowb"><button class="btn primary sm" data-act="save-counsel" type="button">Save</button>'+msgSpan("counsel")+'</div>'}
   else h+=arr(L.counsel).length?'<ul class="plain">'+arr(L.counsel).map(q=>'<li><b>'+esc(q.label||"Question")+'.</b> '+esc(q.question)+'</li>').join("")+'</ul>':'<p style="margin:0">No ownership questions were found.</p>';
   h+='</div><div class="panel"><h3>Where the dates come from</h3><p style="margin:0">'+esc(L.sources||"Not recorded yet.")+'</p><p class="note">Your own records, such as file dates, emails or code history, can move a date earlier.</p></div>';
-  v.innerHTML=h;
+  v.innerHTML=h;applyApFilter();
 }
+function apFiltering(){return !!(S.apQ.trim()||S.apType||S.apIncl||S.apShow)}
+function applyApFilter(){const q=S.apQ.toLowerCase().trim();let n=0,tot=0;
+  document.querySelectorAll('#view-approval .aptype').forEach(pn=>{const typeOk=!S.apType||pn.dataset.type===S.apType;let shown=0,rows=0;
+    pn.querySelectorAll('tr[data-ap]').forEach(r=>{rows++;tot++;const ok=typeOk&&(!q||r.dataset.hay.includes(q))&&(!S.apIncl||r.dataset.incl===S.apIncl)&&(!S.apShow||r.dataset[S.apShow]==="1");r.hidden=!ok;if(ok){shown++;n++}});
+    const tw=pn.querySelector('.tw'),none=pn.querySelector('.apnone'),filt=apFiltering(),editing=!!pn.querySelector('tr:not([data-ap]) input, tr:not([data-ap]) textarea');
+    pn.hidden=!typeOk&&!editing;const hide=filt&&!shown&&!editing;if(tw)tw.hidden=hide;if(none)none.hidden=!hide;pn.querySelectorAll('.bar .note').forEach(x=>x.hidden=hide)});
+  const c=$("ap-count");if(c)c.textContent=n+" of "+tot+" shown"+(S.apSel.size?", "+S.apSel.size+" checked":"");
+  const all=$("ap-all");if(all){const vis=[...document.querySelectorAll('#view-approval tr[data-ap]:not([hidden]) .apchk')];all.checked=vis.length>0&&vis.every(x=>x.checked)}}
 function regField(i,k,lbl){return '<label class="f">'+lbl+'<textarea data-r="'+k+'">'+esc((S.regDraft[i._doc]||{})[k]!=null?S.regDraft[i._doc][k]:(i[k]||""))+'</textarea></label>'}
 function patentView(i){const p=i.patent||{},rows=[["Status",p.status],["Patent type",p.kind],["Country or patent office",p.office],["Application number",p.appNumber],["Filing date",p.filed],["Publication number",p.pubNumber],["Patent number",p.patentNumber],["Issue date",p.issued],["Title as filed",p.title],["Inventors",p.inventors],["Owner on record",p.owner]].filter(r=>r[1]);
   return '<div class="patbox"><h4>Patent</h4><div class="tw"><table class="t"><tbody>'+rows.map(r=>'<tr><th style="width:220px">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("")+(/^https:\/\//.test(p.url||"")?'<tr><th>Official record</th><td><a href="'+esc(p.url)+'" target="_blank" rel="noopener">Open</a></td></tr>':'')+'</tbody></table></div></div>'}
@@ -506,8 +517,13 @@ async function addRevision(desc){
   await S.db.doc("revisions/"+id).set({version:ver,date:today({year:"numeric",month:"2-digit",day:"2-digit"}).replace(/(\d+)\/(\d+)\/(\d+)/,"$3-$1-$2"),time:today({hour:"2-digit",minute:"2-digit",hour12:false}),author:m.name||"Owner",description:desc,approvedBy:m.name||"Owner",order:d.getTime()});
   if(parts)await S.db.doc("settings/main").update({docVersion:ver});
 }
-document.addEventListener("input",e=>{if(e.target.id==="reg-q"){S.regQ=e.target.value;applyRegFilter();return}const f=e.target.closest("[data-fi][data-ff]");if(!f)return;const x=S.editFiles[+f.dataset.fi];if(x)x[f.dataset.ff]=f.value.trim()});
+document.addEventListener("input",e=>{if(e.target.id==="reg-q"){S.regQ=e.target.value;applyRegFilter();return}if(e.target.id==="ap-q"){S.apQ=e.target.value;applyApFilter();return}const f=e.target.closest("[data-fi][data-ff]");if(!f)return;const x=S.editFiles[+f.dataset.fi];if(x)x[f.dataset.ff]=f.value.trim()});
 document.addEventListener("change",async e=>{
+  if(e.target.id==="ap-type"){S.apType=e.target.value;applyApFilter();return}
+  if(e.target.id==="ap-incl"){S.apIncl=e.target.value;applyApFilter();return}
+  if(e.target.id==="ap-show"){S.apShow=e.target.value;applyApFilter();return}
+  if(e.target.id==="ap-all"){document.querySelectorAll("#view-approval tr[data-ap]:not([hidden]) .apchk").forEach(c=>{c.checked=e.target.checked;if(e.target.checked)S.apSel.add(c.dataset.sel);else S.apSel.delete(c.dataset.sel)});applyApFilter();return}
+  if(e.target.classList&&e.target.classList.contains("apchk")){if(e.target.checked)S.apSel.add(e.target.dataset.sel);else S.apSel.delete(e.target.dataset.sel);applyApFilter();return}
   if(e.target.id==="reg-type"){S.regType=e.target.value;applyRegFilter();return}
   if(e.target.id==="reg-quick"){S.regQuick=e.target.value;applyRegFilter();return}
   if(e.target.id==="reg-all"){document.querySelectorAll("#view-register .regentry:not([hidden]) .regchk").forEach(c=>{c.checked=e.target.checked;if(e.target.checked)S.regSel.add(c.dataset.sel);else S.regSel.delete(c.dataset.sel)});applyRegFilter();return}
@@ -540,6 +556,11 @@ document.addEventListener("click",async e=>{
   if(act==="prop-reject-cancel"){S.rejecting=null;renderApproval();return}
   if(act==="prop-reject-go"){const it=S.items.find(x=>x._doc===b.dataset.id);if(!it||!hasProp(it))return;const why=($("rej-reason")||{}).value||"";if(!why.trim()){toast("Add a short reason first.");return}
     try{await S.db.doc("items/"+it._doc).update({updatedAt:nowIso(),proposed:null,rejectedUpdates:arr(it.rejectedUpdates).concat([{at:nowIso(),changes:arr(it.proposed.changes),reason:why.trim()}])});S.rejecting=null;toast("Rejected. Claude will not suggest those changes again.")}catch(err){toast("Could not save. Try again.")}return}
+  if(act==="ap-mark"){const val=b.dataset.val;const list=S.items.filter(i=>S.apSel.has(i._doc)&&!(document.getElementById("row-"+i._doc)||{}).hidden).filter(i=>(i.include||"")!==val);
+    if(!list.length){toast(S.apSel.size?"The checked items are already marked "+val+".":"Check at least one item first.");return}
+    b.disabled=true;try{for(const it of list)await S.db.doc("items/"+it._doc).update({include:val,updatedAt:nowIso()});S.apSel.clear();
+      const left=S.items.filter(x=>isOpen(x)&&!list.includes(x)).length;toast(list.length+" item"+(list.length===1?"":"s")+" marked "+val+". Saved."+(!left?" Everything is decided.":""))}
+    catch(err){b.disabled=false;toast("Could not save all of them. Try again.")}return}
   if(act==="appr-confirm-cancel"){S.confirmAppr=null;renderRegister();return}
   if(["approve-dd","bulk-dd","bulk-approve","bulk-draft","all-dd","all-approve","all-draft","appr-confirm-go"].includes(act)){
     const kind=/draft/.test(act)?"draft":/dd$/.test(act)&&act!=="approve-dd"?"design":"approve";

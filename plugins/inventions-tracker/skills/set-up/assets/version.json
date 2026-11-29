@@ -1,4 +1,4 @@
 {
-  "version": "2.8.0",
-  "notes": "The Register has buttons that work on every entry that needs it: draft Register text, create design documents and approve design documents, each with a count. Drafts from Claude, including the text each scan now drafts for new entries, appear under Suggested updates, which has an Approve all button. Your list does not change."
+  "version": "2.9.0",
+  "notes": "The Approval List has a search and filters by type, decision, patent, possible match, date to confirm and suggested update, plus checkboxes to mark several items In or Out at once. Your list does not change."
 }
