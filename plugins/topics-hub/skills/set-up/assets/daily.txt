@@ -13,7 +13,7 @@ MY TOPICS PAGE (its data)
 - state/<code>: my own changes (archived, keep, topics, pin). Never write to state. When state/<code> has topics, those are the item's topics.
 - hubs/<id>: title, topic, url, slug, summary, lastRefreshed.
 - links/<topic id>: the quick links at the top of a topic. topic, items (list of {kind ("page", "website" or "repo"), label, url}), removed (list of addresses I removed from the page). The topic id is the topic name in lowercase with hyphens.
-- proposals/<id>: kind ("topic" for a suggested hub, "fix" for a Timeback Machine™ suggestion, "pi" for a Inventions Tracker candidate), title, topic, why, evidence (list of {label, url}), hoursPerWeek (fix only), form (fix only: "schedule", "skill", "app" or "checklist"), piType (pi only: the code of the Inventions Tracker type it should be filed as; I can change it on the page), status ("proposed", "requested", "later", "never", "ready", "done"), ready ({steps, prompt, url}), and dates.
+- proposals/<id>: kind ("topic" for a suggested hub, "fix" for a Timeback Machine™ suggestion, "pi" for an Inventions Tracker candidate), title, topic, why, evidence (list of {label, url}), hoursPerWeek (fix only), form (fix only: "schedule", "skill", "app" or "checklist"), piType (pi only: the code of the Inventions Tracker type it should be filed as; I can change it on the page), status ("proposed", "requested", "later", "never", "ready", "done"), ready ({steps, prompt, url}), and dates.
 - meta/sync: lastRun (for example "today at 3:04 PM"), summary.
 - activity/<id>: progress of an update started from the page.
 
