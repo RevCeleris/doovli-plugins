@@ -1,4 +1,4 @@
 {
-  "version": "2.5.0",
-  "notes": "Your page now has the Doovli look: the Doovli logo and tagline at the top, which open doovli.app in a new tab, and the title in a Doovli blue banner. The Exhibit tab is now called Employment Prior Inventions Exhibit. Your list does not change."
+  "version": "2.5.1",
+  "notes": "The Employment Prior Inventions Exhibit now opens from its own button below the tabs, on the left, with the sources Claude looks in on the right of the same row. Your list does not change."
 }

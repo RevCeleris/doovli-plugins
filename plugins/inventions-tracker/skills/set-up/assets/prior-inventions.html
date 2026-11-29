@@ -104,6 +104,9 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 .dhero a{color:#ffc23d}
 .dhero .dnote{color:#fff;border-left:3px solid #ffc23d;padding-left:10px}
 @media (prefers-color-scheme:dark){.dhero{background:#1c2f66}}
+.subnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-6px}
+.exhbtn{font-weight:600}
+.exhbtn[aria-pressed="true"]{background:var(--gold);color:var(--navy);border-color:var(--gold)}
 .srcbar{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0 6px}
 .srcbar .lbl{font-size:12px;color:var(--muted)}
 .src{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;padding:2px 9px;font:500 12px var(--body);cursor:pointer}
@@ -142,10 +145,9 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
     <button class="tab" role="tab" data-tab="dashboard" aria-selected="true" type="button">Dashboard</button>
     <button class="tab" role="tab" data-tab="approval" aria-selected="false" type="button">Approval List<span class="badge" id="ap-badge" hidden></span></button>
     <button class="tab" role="tab" data-tab="register" aria-selected="false" type="button">Register</button>
-    <button class="tab" role="tab" data-tab="exhibit" aria-selected="false" type="button">Employment Prior Inventions Exhibit</button>
     <button class="tab" role="tab" data-tab="settings" aria-selected="false" type="button" id="tab-settings" hidden>Settings</button>
-    <div class="srcbar" id="srcbar" hidden></div>
   </div>
+  <div class="subnav"><button class="btn exhbtn" id="exh-btn" data-act="goto-exhibit" aria-pressed="false" type="button">Employment Prior Inventions Exhibit</button><div class="srcbar" id="srcbar" hidden></div></div>
 
   <section role="tabpanel" id="view-dashboard"></section>
   <section role="tabpanel" id="view-approval" hidden></section>
@@ -159,7 +161,7 @@ label.f.req>span.l::after{content:" *";color:var(--bad)}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.5.0";
+const APP_VERSION="2.5.1";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -192,7 +194,7 @@ function msgSpan(k){const m=S.msg[k];return '<span data-msg="'+k+'" class="'+(m&
 /* ---------- tabs ---------- */
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;showTab(b.dataset.tab);try{history.replaceState(null,"","#"+b.dataset.tab)}catch(_){location.hash=b.dataset.tab}});
 const TABS=["dashboard","approval","register","exhibit","settings"];
-function showTab(t){if(!TABS.includes(t))t="dashboard";S.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));TABS.forEach(v=>$("view-"+v).hidden=v!==t);if(t!=="approval")showBack(false)}
+function showTab(t){if(!TABS.includes(t))t="dashboard";S.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));TABS.forEach(v=>$("view-"+v).hidden=v!==t);const eb=$("exh-btn");if(eb)eb.setAttribute("aria-pressed",t==="exhibit"?"true":"false");if(t!=="approval")showBack(false)}
 window.addEventListener("hashchange",()=>showTab(location.hash.replace("#","")));
 
 /* ---------- render ---------- */
@@ -482,6 +484,7 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
   const act=b.dataset.act;
   if(act==="src"){const k=b.dataset.src;showTab("settings");requestAnimationFrame(()=>{const el=$("srcrow-"+k);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}});return}
+  if(act==="goto-exhibit"){showTab("exhibit");try{history.replaceState(null,"","#exhibit")}catch(_){location.hash="exhibit"}return}
   if(act==="goto-settings"){e.preventDefault();showTab("settings");return}
   if(act==="look-now"){b.disabled=true;try{await fireTask("look","Look for new items",["MODE: LOOK NOW"]);toast("Claude is looking for new items now.")}catch(err){b.disabled=false;setMsg("look",err&&err.code==="needs_reauth"?"Reconnect Claude Code Remote under Settings, Connectors, then try again.":"That did not start. Try again in a minute.",true)}return}
   if(act==="sched-save"){const freq=$("sched-freq").value,day=+$("sched-day").value,sc=freq==="weekly"?{freq,day}:{freq};b.disabled=true;
