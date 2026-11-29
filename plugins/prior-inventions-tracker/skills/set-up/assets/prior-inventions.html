@@ -108,6 +108,7 @@ header{position:relative}
 .copyline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .copyline input{flex:1 1 320px;width:auto}
 .found{font-size:12px;color:var(--muted)}
+.reg p,td.wt{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -141,7 +142,7 @@ header{position:relative}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.3.0";
+const APP_VERSION="2.3.1";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -352,7 +353,7 @@ function renderApproval(){
       if(S.edit&&!S.edit.isNew&&S.edit.doc===i._doc){h+=editRow(i,false);return}
       const sub=!!i.parent;
       const cls=[sub?"subrow":"",isOpen(i)||needsDate(i)?"open":""].filter(Boolean).join(" ");
-      h+='<tr id="row-'+esc(i._doc)+'"'+(cls?' class="'+cls+'"':'')+'><td class="idc">'+(sub?'↳ ':'')+esc(i.id)+'</td><td>'+esc(i.name)+(patOn(i)?' <span class="pill pat">'+esc(patLabel(i))+'</span>':'')+(arr(i.aka).length?'<br><span class="note">Also known as '+esc(arr(i.aka).join(", "))+'</span>':'')+(hasMatch(i)?'<br><span class="match">Possible match with '+esc(i.possibleMatch.id)+'</span>':'')+'</td><td>'+esc(i.what)+(arr(i.files).length?'<br><span class="note">'+arr(i.files).length+' file'+(arr(i.files).length===1?'':'s')+'</span>':'')+foundShort(i)+'</td><td>'+dateHtml(i.conceived)+(i.exhibitDate?'<br><span class="note">Exhibit date: '+esc(i.exhibitDate)+'</span>':'')+'</td>'+(isD?'':'<td>'+dateHtml(i.built)+'</td>')+
+      h+='<tr id="row-'+esc(i._doc)+'"'+(cls?' class="'+cls+'"':'')+'><td class="idc">'+(sub?'↳ ':'')+esc(i.id)+'</td><td>'+esc(i.name)+(patOn(i)?' <span class="pill pat">'+esc(patLabel(i))+'</span>':'')+(arr(i.aka).length?'<br><span class="note">Also known as '+esc(arr(i.aka).join(", "))+'</span>':'')+(hasMatch(i)?'<br><span class="match">Possible match with '+esc(i.possibleMatch.id)+'</span>':'')+'</td><td class="wt">'+esc(i.what)+(arr(i.files).length?'<br><span class="note">'+arr(i.files).length+' file'+(arr(i.files).length===1?'':'s')+'</span>':'')+foundShort(i)+'</td><td>'+dateHtml(i.conceived)+(i.exhibitDate?'<br><span class="note">Exhibit date: '+esc(i.exhibitDate)+'</span>':'')+'</td>'+(isD?'':'<td>'+dateHtml(i.built)+'</td>')+
         '<td>'+(S.canWrite?'<select data-act="incl" data-id="'+esc(i._doc)+'" aria-label="Include '+esc(i.id)+'">'+["","In","Out","Discuss"].map(o=>'<option value="'+o+'"'+((i.include||"")===o?" selected":"")+'>'+(o||"Choose")+'</option>').join("")+'</select>':inclPill(i.include))+'</td><td>'+esc(i.notes)+'</td><td>'+(S.canWrite?'<button class="btn sm" data-act="edit-row" data-id="'+esc(i._doc)+'" type="button">Edit</button>':'')+'</td></tr>';
     });
     h+='</tbody></table></div></div>';
@@ -383,7 +384,7 @@ function renderRegister(){
         '<div class="rowb"><button class="btn primary sm" data-act="reg-save" data-id="'+esc(i._doc)+'" type="button">Save</button><button class="btn sm" data-act="reg-cancel" type="button">Cancel</button>'+msgSpan("reg")+'</div></div>';
     } else {
       const P=(k,l)=>'<p><span class="lbl">'+l+'.</span> '+(i[k]?esc(i[k]):'<span class="empty">Not written yet.</span>')+'</p>';
-      h+='<div class="reg">'+P("problem","Problem it solves")+P("value","Value it was designed to bring")+P("how","How it works")+P("apart","What sets it apart")+'<p><span class="lbl">Related.</span> '+(i.related?esc(i.related):'None.')+'</p>'+foundFull(i)+(arr(i.aka).length?'<p><span class="lbl">Also known as.</span> '+esc(arr(i.aka).join(", "))+'</p>':'')+(patOn(i)?patentView(i):'')+(arr(i.files).length?'<p><span class="lbl">Files and links.</span></p>'+filesView(i.files):'')+(arr(i.designDocs).length?'<p><span class="lbl">Design documents.</span> '+arr(i.designDocs).map(d=>/^https?:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.label||"Design document")+'</a>':esc(d.label)).join(", ")+'</p>':'')+'</div>';
+      h+='<div class="reg">'+P("what","What it is")+P("problem","Problem it solves")+P("value","Value it was designed to bring")+P("how","How it works")+P("apart","What sets it apart")+'<p><span class="lbl">Related.</span> '+(i.related?esc(i.related):'None.')+'</p>'+foundFull(i)+(arr(i.aka).length?'<p><span class="lbl">Also known as.</span> '+esc(arr(i.aka).join(", "))+'</p>':'')+(patOn(i)?patentView(i):'')+(arr(i.files).length?'<p><span class="lbl">Files and links.</span></p>'+filesView(i.files):'')+(arr(i.designDocs).length?'<p><span class="lbl">Design documents.</span> '+arr(i.designDocs).map(d=>/^https?:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.label||"Design document")+'</a>':esc(d.label)).join(", ")+'</p>':'')+'</div>';
     }
     h+='</div>';
   });
