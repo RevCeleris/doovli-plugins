@@ -10,10 +10,6 @@
   "homepage": "https://doovli.app/topics-hub.html",
   "repository": "https://github.com/RevCeleris/topics-timeback",
   "license": "CC-BY-NC-4.0",
-  "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://doovli.app/topics-hub.html",
-  "supportUrl": "https://www.linkedin.com/company/doovli/",
-  "privacyPolicyUrl": "https://github.com/RevCeleris/doovli-plugins/blob/main/plugins/topics-hub/PRIVACY.md",
   "keywords": [
     "organize",
     "topics",

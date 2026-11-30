@@ -10,10 +10,6 @@
   "homepage": "https://doovli.app/inventions-tracker.html",
   "repository": "https://github.com/RevCeleris/prior-inventions",
   "license": "CC-BY-NC-4.0",
-  "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://doovli.app/inventions-tracker.html",
-  "supportUrl": "https://www.linkedin.com/company/doovli/",
-  "privacyPolicyUrl": "https://github.com/RevCeleris/doovli-plugins/blob/main/plugins/inventions-tracker/PRIVACY.md",
   "keywords": [
     "prior inventions",
     "employment agreement",

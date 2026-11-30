@@ -10,10 +10,6 @@
   "homepage": "https://doovli.app/",
   "repository": "https://github.com/RevCeleris/career-opportunity-tracker",
   "license": "CC-BY-NC-4.0",
-  "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://doovli.app/",
-  "supportUrl": "https://www.linkedin.com/company/doovli/",
-  "privacyPolicyUrl": "https://github.com/RevCeleris/doovli-plugins/blob/main/plugins/career-opportunity-tracker/PRIVACY.md",
   "keywords": [
     "job search",
     "job tracker",
