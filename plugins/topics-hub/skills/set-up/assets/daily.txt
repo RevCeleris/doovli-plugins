@@ -21,6 +21,7 @@ WHICH JOB TO DO
 - If this message contains "MODE: APPLY UPDATE", do UPDATE and nothing else.
 - If it contains "MODE: APPROVED" and a PROPOSAL ID, do APPROVED for that proposal only.
 - If it contains "MODE: REFRESH" and a HUB SLUG, refresh that hub only (step 3 of DAILY, for one hub).
+- If it contains "MODE: RENAME TOPIC", do RENAME TOPIC and nothing else.
 - Otherwise do DAILY.
 
 DAILY
@@ -46,6 +47,12 @@ HUBS
 To build a hub: read hub.html from the plugin's assets folder, publish it exactly as it is as a new private artifact titled "[my name] - [topic] hub", and give it these capabilities: a database where only I can write (path "", read "view", write "owner"), user, sample, and the scheduled-tasks connector with the tool fire_trigger (it may be named "Claude Code Remote"). Write its settings/main {hubSlug: its slug, topicsUrl: {{TOPICS_URL}}, dailyTask: this task's ID from my page's settings/tasks} and its hub/main. Add it to my Topics Hub as hubs/<topic id> with title, topic, url, slug, summary and lastRefreshed.
 hub/main holds: topic, title, version ("1.0" when built, plus 0.1 each time it changes), updated (a date like "2 December 2026"), summary (two sentences: what the hub covers, and how many chats, items and web sources it draws on), stance (list of {label, value, note, you}: my own decisions and positions get you true; the facts I am working with do not), panelsTitle, rulerLede, legend and panels (only when the topic has numbers that compare on one scale, such as prices, rates, dates or scores; otherwise an empty list. Each panel is {title, sub, unit ("k" for thousands or "$" or ""), min, max, ticks, rows of {label, note, kind ("you", "offer", "market" or "adj"), lo, hi}}), reads (list of {text, why}: what the facts show when put side by side, with the reasoning or arithmetic in why), questions (list of {text, context}: decisions still open), timeline (list of {date, text, url}: each decision I made, oldest first), links (the topic's quick links, copied from links/<topic id>), sources (list of {kind ("chat", "artifact" or "web"), label, url, date, note}).
 When updating a hub: add what is new, move a question I answered (the hub's answers collection) into stance or the timeline and set usedAt on that answer, raise version by 0.1, set updated, and update lastRefreshed and summary on my Topics Hub.
+
+RENAME TOPIC (I renamed a topic on my page; the message has "OLD: <old name>" and "NEW: <new name>")
+My page has already moved the cards, quick links, hub entry and suggestions to the new name. Read hubs on my Topics Hub and find the hub whose topic is the new name. If there is none, stop. Otherwise:
+1. Rename that hub's artifact to "[my name] - [new name] hub" with the Artifact tool, keeping its content and capabilities. If the tool needs the page file to change the title, publish hub.html from the plugin's assets folder exactly as it is, with the new title.
+2. In that hub's own data, update hub/main: topic = the new name, title with the old name replaced by the new one, and add a timeline entry {date: today, text: "Topic renamed from [old name] to [new name]."}. Do not change its version for a rename.
+3. Make sure hubs/<id> on my Topics Hub has the new title. Change nothing else, and send no notification.
 
 UPDATE (started by my Update now button; the message has an ACTIVITY ID)
 1. Read version.json, topics.html and hub.html from the plugin's assets folder. Check that topics.html contains const APP_VERSION="<version>". If not, stop, change nothing, and mark the activity failed with the reason.

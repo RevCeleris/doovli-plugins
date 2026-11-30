@@ -110,6 +110,8 @@ section.grp{margin-top:32px}
 .bulk .btn{background:transparent;color:#fff;border-color:#ffffff44}.bulk .btn.pri{background:var(--gold);border-color:var(--gold)}
 .bulk select{border-radius:10px;padding:6px;min-height:36px;background:#ffffff14;color:#fff;border:1px solid #ffffff44}.bulk select option{color:#0f1115}
 .status{font-size:12.5px;color:var(--muted)}
+.renbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.renbar input{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;min-height:36px;background:var(--bg);color:var(--ink);font-size:16px;min-width:240px}
 .deskw{display:inline-flex;align-items:center;gap:8px}.deskw[hidden]{display:none}
 .deskx{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 4px;text-decoration:underline}.deskx:hover{color:var(--ink)}
 .desk{font-size:12.5px;font-weight:600;color:var(--acc);text-decoration:none;border:1.5px solid var(--acc);border-radius:999px;padding:3px 10px}.desk:hover{background:var(--accsoft)}
@@ -193,11 +195,11 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 
 <script>
 {
-const APP_VERSION="1.6";
+const APP_VERSION="1.7";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
-const S={links:{},type:"",cards:{},over:{},hubs:{},props:{},main:{},tasks:{},upd:{},sync:{},acts:{},view:"home",topic:"",q:"",st:new Set(),focus:null,hits:null,sel:new Set(),db:null,sample:null,mcp:null,loaded:false,tcol:false,texp:new Set(),sch:{list:null,at:"",err:"",loading:false,overlap:[],confirm:"",msg:""}};
+const S={links:{},type:"",cards:{},over:{},hubs:{},props:{},main:{},tasks:{},upd:{},sync:{},acts:{},view:"home",topic:"",q:"",st:new Set(),focus:null,hits:null,sel:new Set(),db:null,sample:null,mcp:null,loaded:false,tcol:false,texp:new Set(),sch:{list:null,at:"",err:"",loading:false,overlap:[],confirm:"",msg:""},renaming:false};
 try{const sw=+localStorage.getItem("th-sw");if(sw>=200&&sw<=600)document.documentElement.style.setProperty("--sw",sw+"px")}catch(e){}
 try{S.tcol=localStorage.getItem("th-tcol")==="1";S.texp=new Set(JSON.parse(localStorage.getItem("th-texp")||"[]"))}catch(e){}
 function remember(){try{localStorage.setItem("th-tcol",S.tcol?"1":"0");localStorage.setItem("th-texp",JSON.stringify([...S.texp]))}catch(e){}}
@@ -267,7 +269,7 @@ function render(){
   if(!S.loaded){h='<div class="empty" style="margin-top:20px">Loading your topics...</div>'}
   else if(!list.length&&!inbox.length&&!Object.keys(S.hubs).length){h='<section class="grp"><div class="empty">Setup is reading your recent chats and work. Your first topics and suggestions appear here in a few minutes. Leave this page open or come back later.</div></section>'}
   else if(S.topic){const hb=hubFor(S.topic);
-    h+='<section class="grp">'+quickLinks(S.topic,list)+(hb?'<div class="hubs"><a class="hub" href="'+esc(hb.url)+'" target="_blank" rel="noopener"><small>Topic hub'+(hb.lastRefreshed?" · updated "+esc(hb.lastRefreshed):"")+'</small><h3>'+esc(hb.title||S.topic)+'</h3><p>'+esc(hb.summary||"")+'</p></a></div>':'<p class="status">No hub for this topic yet. Timeback Machine™ suggests one when the topic keeps coming up.</p>')+'</section>';
+    h+='<section class="grp">'+(S.db?(S.renaming?'<div class="renbar"><label class="status" for="rentxt">New name</label><input id="rentxt" maxlength="60" value="'+esc(S.topic)+'"><button class="btn pri sm" type="button" id="rengo">Rename</button><button class="btn sm" type="button" id="renno">Cancel</button></div>':'<div class="renbar"><button class="btn sm" type="button" id="renopen">Rename topic</button></div>'):'')+quickLinks(S.topic,list)+(hb?'<div class="hubs"><a class="hub" href="'+esc(hb.url)+'" target="_blank" rel="noopener"><small>Topic hub'+(hb.lastRefreshed?" · updated "+esc(hb.lastRefreshed):"")+'</small><h3>'+esc(hb.title||S.topic)+'</h3><p>'+esc(hb.summary||"")+'</p></a></div>':'<p class="status">No hub for this topic yet. Timeback Machine™ suggests one when the topic keeps coming up.</p>')+'</section>';
     h+=gridSection("Filed here",list.filter(visible),'<div class="types" role="group" aria-label="Show">'+TYPES.map(([k,n])=>'<button type="button" class="pill2" data-type="'+k+'" aria-pressed="'+(S.type===k)+'">'+n+'</button>').join("")+'</div>');}
   else if(S.view==="home"){
     if(inbox.length)h+='<section class="grp"><div class="gh"><h2>Waiting for you</h2><button class="lnk" type="button" data-view="inbox">See all '+inbox.length+'</button></div><div class="props">'+inbox.slice(0,3).map(propHtml).join("")+'</div></section>';
@@ -410,6 +412,24 @@ async function put(path,data){if(!S.db){setStatus("Sign in to save changes.");re
 async function save(code,patch){const o=Object.assign({},S.over[code]||{},patch);S.over[code]=o;render();await put("state/"+code,o)}
 async function saveMany(codes,fn){setStatus("Saving "+codes.length+" changes...");for(const c of codes)S.over[c]=fn(Object.assign({},S.over[c]||{}),c);render();for(const c of codes){if(!await put("state/"+c,S.over[c]))return}setStatus("Saved "+codes.length+" changes")}
 function topicsOf(code){const c=all().find(x=>x.code===code);return c?c.topics.slice():[]}
+function topicId(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"topic"}
+async function renameTopic(oldN,newN){
+  if(!S.db)return;setStatus("Renaming...");const hadHub=!!hubFor(oldN);
+  const swap=a=>{const o=[];arr(a).forEach(x=>{const v=x===oldN?newN:x;if(!o.includes(v))o.push(v)});return o};
+  const mv=async(col,id,data)=>{const nid=topicId(newN);if(nid===id){await S.db.doc(col+"/"+id).set(data);return}await S.db.doc(col+"/"+nid).set(data);try{await S.db.doc(col+"/"+id).delete()}catch(e){await S.db.doc(col+"/"+id).set(Object.assign({},data,{movedTo:nid,topic:""}))}};
+  try{
+    for(const [code,c] of Object.entries(S.cards)){const o=S.over[code];
+      if(o&&Array.isArray(o.topics)&&o.topics.includes(oldN)){const n=Object.assign({},o,{topics:swap(o.topics)});S.over[code]=n;await S.db.doc("state/"+code).set(n)}
+      if(arr(c.topics).includes(oldN)){await S.db.doc("cards/"+code).set(Object.assign({},c,{topics:swap(c.topics)}))}}
+    for(const [id,h] of Object.entries(S.hubs))if(h&&h.topic===oldN){const n=Object.assign({},h,{topic:newN,title:(h.title&&h.title!==oldN)?String(h.title).split(oldN).join(newN):newN});await mv("hubs",id,n)}
+    for(const [id,l] of Object.entries(S.links))if(l&&l.topic===oldN)await mv("links",id,Object.assign({},l,{topic:newN}));
+    for(const [id,pr] of Object.entries(S.props))if(pr&&pr.topic===oldN)await S.db.doc("proposals/"+id).set(Object.assign({},pr,{topic:newN}));
+    if(S.texp.has(oldN)){S.texp.delete(oldN);S.texp.add(newN);remember()}
+    S.topic=newN;S.renaming=false;render();
+    const hb=hadHub,ok=hb?await fire("MODE: RENAME TOPIC\nOLD: "+oldN+"\nNEW: "+newN):false;
+    setStatus("Renamed to "+newN+"."+(hb?(ok?" Claude is renaming the hub page too.":" The hub page title updates on the next daily run."):""));
+  }catch(e){S.renaming=false;render();setStatus("Some changes did not save. Try again.")}
+}
 async function fire(text){
   if(!S.mcp||!S.tasks.daily)return false;
   try{await S.mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.tasks.daily,text},{cache:false});return true}catch(e){return false}
@@ -465,12 +485,16 @@ document.addEventListener("change",e=>{
   const pty=t.closest("[data-pitype]");if(pty){const id=pty.dataset.pitype,np=Object.assign({},S.props[id]||{},{piType:pty.value});S.props[id]=np;render();put("proposals/"+id,np);return}
   const at=t.closest("[data-addtopic]");if(at&&at.value){const code=at.dataset.addtopic,add=v=>{const ts=topicsOf(code);if(!ts.includes(v))ts.push(v);save(code,{topics:ts})};if(at.value==="__new")newTopicFlow(at,add);else add(at.value)}
 });
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="rentxt"){if(e.key==="Enter"){e.preventDefault();const b=$("rengo");if(b)b.click()}if(e.key==="Escape"){S.renaming=false;render()}}});
 document.addEventListener("click",async e=>{
   const t=e.target;
   if(t.id==="deskx"){try{localStorage.setItem("th-desk","1")}catch(e){}$("deskw").hidden=true;setStatus("Hidden in this browser.");return}
   if(t.closest("#tbsw")){const m=Object.assign({},S.main,{timeback:S.main.timeback===false});S.main=m;render();if(await put("settings/main",m))setStatus(m.timeback?"Timeback Machine™ is on.":"Timeback Machine™ is off.");return}
   if(t.closest("#tcol")){S.tcol=!S.tcol;remember();render();return}
   const tx=t.closest("[data-texp]");if(tx){const k=tx.dataset.texp;S.texp.has(k)?S.texp.delete(k):S.texp.add(k);remember();render();return}
+  if(t.id==="renopen"){S.renaming=true;render();const f=$("rentxt");if(f){f.focus();f.select()}return}
+  if(t.id==="renno"){S.renaming=false;render();return}
+  if(t.id==="rengo"){const f=$("rentxt"),nn=(f&&f.value||"").trim().slice(0,60);if(!nn||nn===S.topic){S.renaming=false;render();return}t.disabled=true;await renameTopic(S.topic,nn);return}
   if(t.id==="schload"){S.sch.err="";loadSched(true);return}
   const rn=t.closest("[data-run]");if(rn){S.sch.confirm=rn.dataset.run;S.sch.msg="";render();return}
   if(t.closest("[data-runno]")){S.sch.confirm="";render();return}
