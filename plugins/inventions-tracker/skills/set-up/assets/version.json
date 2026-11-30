@@ -1,4 +1,4 @@
 {
-  "version": "2.10.0",
-  "notes": "Each invention can now show the time it gives back to a typical person in the role that would use it: hours a week, the percent less time on the task, and a dollar value from the published wage. Claude estimates it with the Register text, and you approve it under Suggested updates. The Dashboard shows the totals. Your list does not change."
+  "version": "2.11.0",
+  "notes": "Your page now has an Add to my desktop button at the top right, which installs it as an app on your desktop, shelf or taskbar. Your list does not change."
 }

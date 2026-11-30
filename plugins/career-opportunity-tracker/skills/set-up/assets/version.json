@@ -1,6 +1,6 @@
 {
-  "version": "4.6.0",
-  "notes": "Your tracker now has the Doovli look: the Doovli logo and tagline at the top, which open doovli.app in a new tab, and the title in a Doovli blue banner. Your records do not change.",
+  "version": "4.7.0",
+  "notes": "Your tracker now has an Add to my desktop button at the top right, which installs it as an app on your desktop, shelf or taskbar. Your records do not change.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -34,6 +34,10 @@
     {
       "version": "4.6.0",
       "notes": "Your tracker now has the Doovli look: the Doovli logo and tagline at the top, which open doovli.app in a new tab, and the title in a Doovli blue banner. Your records do not change."
+    },
+    {
+      "version": "4.7.0",
+      "notes": "Your tracker now has an Add to my desktop button at the top right, which installs it as an app on your desktop, shelf or taskbar. Your records do not change."
     }
   ]
 }
