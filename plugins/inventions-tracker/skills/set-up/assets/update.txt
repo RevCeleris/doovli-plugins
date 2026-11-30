@@ -80,7 +80,7 @@ APPLY MODE (started by my "Update now" button; the message starts "ACTIVITY ID: 
 2b. If settings/main has no pageUrl, add it with my page link (op "update" with if_version), keeping every other field. The page uses it for its Add to my desktop button.
 3. Read update.txt from the plugin's assets folder. Replace each PAGE_URL placeholder (written inside double curly braces) with my page link and each TIMEZONE placeholder with my time zone, both given at the top of these instructions. If the result differs from these instructions, replace this scheduled task's instructions with it using update_trigger, with the task ID in document "settings/tasks" field "update". Keep the task's name and schedule.
 4. Update "settings/update" (op "update" with if_version): installed = the new version, installedAt = ISO now, applying = {"__delete__": true}.
-5. Read collection "activity" doc <id> and op "update" with if_version: status "done" (or "failed"), finishedAt ISO now, and result: one short sentence such as "Version 2.11 installed. Reload your page."
+5. Read collection "activity" doc <id> and op "update" with if_version: status "done" (or "failed"), finishedAt ISO now, and result: one short sentence such as "Version 2.12 installed. Reload your page."
 6. Send a PushNotification saying the new version is installed and to reload the page, with the link {{PAGE_URL}}. Never claim the update worked unless step 2 succeeded.
 
 Style: no em dashes or en dashes, plain professional language.

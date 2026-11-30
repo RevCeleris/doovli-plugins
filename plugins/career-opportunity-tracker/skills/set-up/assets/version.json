@@ -1,6 +1,6 @@
 {
-  "version": "4.7.0",
-  "notes": "Your tracker now has an Add to my desktop button at the top right, which installs it as an app on your desktop, shelf or taskbar. Your records do not change.",
+  "version": "4.8.0",
+  "notes": "Add to my desktop now offers two ways: Claude's own Install as app in the Claude app for Mac or Windows, or the Doovli installer in a browser, including on a Chromebook. Your records do not change.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -38,6 +38,10 @@
     {
       "version": "4.7.0",
       "notes": "Your tracker now has an Add to my desktop button at the top right, which installs it as an app on your desktop, shelf or taskbar. Your records do not change."
+    },
+    {
+      "version": "4.8.0",
+      "notes": "Add to my desktop now offers two ways: Claude's own Install as app in the Claude app for Mac or Windows, or the Doovli installer in a browser, including on a Chromebook. Your records do not change."
     }
   ]
 }

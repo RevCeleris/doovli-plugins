@@ -1,4 +1,4 @@
 {
-  "version": "1.7",
-  "notes": "Each topic now has a Rename topic button. Renaming moves the topic's items, quick links, hub and suggestions to the new name, and Claude renames the hub page to match. Your page and your topics do not change."
+  "version": "1.8",
+  "notes": "Add to my desktop now offers two ways: Claude's own Install as app in the Claude app for Mac or Windows, or the Doovli installer in a browser, including on a Chromebook. Your page and your topics do not change."
 }
