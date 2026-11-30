@@ -1,6 +1,6 @@
 {
-  "version": "4.8.2",
-  "notes": "Add to my desktop now shows only the install route that fits your computer, with an Other install options link for the rest. Your records do not change.",
+  "version": "4.8.3",
+  "notes": "Add to my desktop now always opens on the one install route that fits your computer, even if you picked a route before. Your records does not change.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -50,6 +50,10 @@
     {
       "version": "4.8.2",
       "notes": "Add to my desktop now shows only the install route that fits your computer, with an Other install options link for the rest. Your records do not change."
+    },
+    {
+      "version": "4.8.3",
+      "notes": "Add to my desktop now always opens on the one install route that fits your computer, even if you picked a route before. Your records does not change."
     }
   ]
 }

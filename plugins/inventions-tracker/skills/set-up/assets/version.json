@@ -1,4 +1,4 @@
 {
-  "version": "2.12.2",
-  "notes": "Add to my desktop now shows only the install route that fits your computer, with an Other install options link for the rest. Your list does not change."
+  "version": "2.12.3",
+  "notes": "Add to my desktop now always opens on the one install route that fits your computer, even if you picked a route before. Your list does not change."
 }

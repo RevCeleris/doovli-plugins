@@ -203,7 +203,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 
 <script>
 {
-const APP_VERSION="1.8.2";
+const APP_VERSION="1.8.3";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -423,7 +423,7 @@ function deskPick(c){try{localStorage.setItem("th-desk-how",c)}catch(e){}deskSho
 function deskShow(c){document.querySelectorAll(".deskopt").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.desk===c)));const a=document.getElementById("desk-app"),w=document.getElementById("desk-web");if(a)a.hidden=c!=="app";if(w)w.hidden=c!=="web"}
 function deskMark(){try{localStorage.setItem("th-desk-done","1")}catch(e){}renderDesk()}
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest?e.target.closest("#desk,#deskdone,#deskgo,#deskmore,.deskopt"):null;if(!t)return;const p=document.getElementById("deskp");
-  if(t.id==="desk"){if(!p)return;p.hidden=!p.hidden;t.setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden){let c="";try{c=localStorage.getItem("th-desk-how")||""}catch(_){}const o=document.getElementById("deskopts"),m=document.getElementById("deskmore");if(o)o.hidden=!c;if(m)m.hidden=!!c;deskShow(c||deskAuto())}return}
+  if(t.id==="desk"){if(!p)return;p.hidden=!p.hidden;t.setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden){let c="";try{c=localStorage.getItem("th-desk-how")||""}catch(_){}const o=document.getElementById("deskopts"),m=document.getElementById("deskmore");if(o)o.hidden=true;if(m)m.hidden=false;deskShow(deskAuto())}return}
   if(t.id==="deskmore"){const o=document.getElementById("deskopts");if(o)o.hidden=false;t.hidden=true;return}
   if(t.classList.contains("deskopt")){deskPick(t.dataset.desk);return}
   if(t.id==="deskgo"){setTimeout(deskMark,0);return}
