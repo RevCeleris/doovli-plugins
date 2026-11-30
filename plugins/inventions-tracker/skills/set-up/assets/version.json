@@ -1,4 +1,4 @@
 {
-  "version": "2.9.0",
-  "notes": "The Approval List has a search and filters by type, decision, patent, possible match, date to confirm and suggested update, plus checkboxes to mark several items In or Out at once. Your list does not change."
+  "version": "2.10.0",
+  "notes": "Each invention can now show the time it gives back to a typical person in the role that would use it: hours a week, the percent less time on the task, and a dollar value from the published wage. Claude estimates it with the Register text, and you approve it under Suggested updates. The Dashboard shows the totals. Your list does not change."
 }
