@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How the Doovli Plugins Work Together - Doovli</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Compact Pentagon Card Styling (192px x 124px) */
+    .pentagon-card {
+      width: 192px;
+      height: 124px;
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      padding: 11px 13px;
+      box-shadow: 0 12px 28px -8px rgba(5, 10, 24, 0.65), 0 3px 10px -2px rgba(5, 10, 24, 0.45);
+      transition: transform 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+    }
+    .pentagon-card:hover,
+    .pentagon-card:focus-visible {
+      transform: translateY(-2px);
+    }
+    .pentagon-card--dimmed {
+      opacity: 0.32;
+    }
+
+    /* 4-State Pill & Legend Color Tokens (1-to-1 Match) */
+    .pill-together {
+      background-color: #DCFCE7;
+      border: 1px solid #D97706;
+      color: #166534;
+    }
+    .pill-drafts {
+      background-color: #FEF3C7;
+      border: 1px solid #D97706;
+      color: #92400E;
+    }
+    .pill-automates {
+      background-color: #D1FAE5;
+      border: 1px solid #059669;
+      color: #065F46;
+    }
+    .pill-decide {
+      background-color: #FFEDD5;
+      border: 1px solid #EA580C;
+      color: #9A3412;
+    }
+
+    /* Dynamic Detail Box Color-Shifting Border & Pulse Animation */
+    #dynamic-detail-box {
+      border-width: 2px;
+      border-style: solid;
+      border-left-width: 5px;
+      transition: border-color 260ms ease, box-shadow 260ms ease, background-color 260ms ease;
+    }
+
+    @keyframes detailBoxPulse {
+      0% {
+        transform: scale(0.992);
+      }
+      45% {
+        transform: scale(1.012);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .detail-box-pulse {
+      animation: detailBoxPulse 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* SVG Ring & Arrow Transitions */
+    .loop-chevron-group {
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .loop-chevron-group--dimmed {
+      opacity: 0.25;
+    }
+  </style>
+</head>
+<body class="bg-[#141E33] text-white font-sans antialiased selection:bg-[#F5A623] selection:text-[#141E33] min-h-screen flex items-center justify-center">
+  <!-- Compact Web Section Designed to Fit Cleanly on a Single Desktop Screen -->
+  <section
+    id="doovli-loop-section"
+    aria-labelledby="doovli-section-title"
+    class="w-full bg-[#141E33]"
+  >
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-8 py-6 sm:py-7">
+      <!-- Two-Column Grid on Desktop (>=1060px): Left 400px, Right 1fr (660px stage), Gap 28px -->
+      <div class="grid grid-cols-1 min-[1060px]:grid-cols-[400px_1fr] items-center gap-6 min-[1060px]:gap-[28px]">
+        <!-- LEFT COLUMN (400px on desktop) -->
+        <div class="flex flex-col space-y-4">
+          <!-- Headline & Subhead -->
+          <div>
+            <h1
+              id="doovli-section-title"
+              class="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-white leading-[1.12]"
+            >
+              How the Doovli plugins work together
+            </h1>
+            <p class="mt-2.5 text-[14px] text-[#CBD5E1] leading-[1.45]">
+              Free Claude plugins that keep a record of what you build and give you time back.
+            </p>
+          </div>
+
+          <!-- Interactive Tool Page Filter Pills -->
+          <div
+            role="group"
+            aria-label="Filter Doovli steps by plugin page"
+            class="flex flex-wrap gap-1.5"
+          >
+            <button
+              type="button"
+              data-filter="all"
+              aria-pressed="true"
+              class="filter-pill rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
+            >
+              All Steps
+            </button>
+            <button
+              type="button"
+              data-filter="prior-inventions"
+              aria-pressed="false"
+              class="filter-pill rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
+            >
+              Inventions Tracker
+            </button>
+            <button
+              type="button"
+              data-filter="topics-hub"
+              aria-pressed="false"
+              class="filter-pill rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
+            >
+              Topics Hub + Timeback Machine&trade;
+            </button>
+          </div>
+
+          <!-- Dynamic Detail Box with Prominent Color-Shifting Border, Left Bar & Outer Glow -->
+          <div
+            id="dynamic-detail-box"
+            aria-live="polite"
+            class="rounded-2xl bg-[#19253E] p-4 sm:p-[18px] space-y-3"
+          >
+            <!-- Top Row: Tinted Step Eyebrow Badge + Prev/Next Step Controls -->
+            <div class="flex items-center justify-between gap-2">
+              <span
+                id="detail-step-badge"
+                class="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] transition-colors duration-200"
+              >
+                INVENTIONS TRACKER
+              </span>
+
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  id="prev-step-btn"
+                  aria-label="Previous step in loop"
+                  title="Previous step"
+                  class="w-7 h-7 rounded-lg bg-white/[0.07] hover:bg-white/[0.15] text-white font-bold text-sm flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  &lt;
+                </button>
+                <button
+                  type="button"
+                  id="next-step-btn"
+                  aria-label="Next step in loop"
+                  title="Next step"
+                  class="w-7 h-7 rounded-lg bg-white/[0.07] hover:bg-white/[0.15] text-white font-bold text-sm flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  &gt;
+                </button>
+              </div>
+            </div>
+
+            <!-- Step Title & Detailed Explanation -->
+            <div class="space-y-1.5">
+              <h2
+                id="detail-title"
+                class="text-[18px] font-bold text-white leading-snug"
+              >
+                Capture your IP
+              </h2>
+              <p
+                id="detail-body"
+                class="text-[13.5px] text-[#E2E8F0] leading-[1.48]"
+              >
+                Automatically dated from your own records. It tracks details of what you have built to protect your IP, with an exhibit ready for any employment agreement.
+              </p>
+            </div>
+
+            <!-- Bottom Row: Matching Ownership Pill + Direct Tool Page Action Link -->
+            <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <span
+                id="detail-ownership-pill"
+                class="pill-drafts inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
+              >
+                Claude drafts, you approve
+              </span>
+
+              <a
+                id="detail-action-link"
+                href="/inventions-tracker.html"
+                class="inline-flex items-center gap-1 text-[12px] font-bold transition-colors hover:underline"
+              >
+                <span id="detail-action-label">View Inventions Tracker Page</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 4-State Ownership Legend (1-to-1 matching card pill colors) -->
+          <div class="pt-2 border-t border-white/10">
+            <div
+              role="group"
+              aria-label="Legend: card ownership states"
+              class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2"
+            >
+              <button
+                type="button"
+                data-legend="together"
+                class="legend-btn inline-flex items-center gap-2 text-left text-[11.5px] text-slate-200 hover:text-white cursor-pointer focus:outline-none focus-visible:underline"
+              >
+                <span
+                  class="w-3 h-3 rounded-[3px] shrink-0"
+                  style="background-color: #DCFCE7; border: 1.5px solid #D97706;"
+                ></span>
+                <span>You and Claude, together</span>
+              </button>
+
+              <button
+                type="button"
+                data-legend="drafts"
+                class="legend-btn inline-flex items-center gap-2 text-left text-[11.5px] text-slate-200 hover:text-white cursor-pointer focus:outline-none focus-visible:underline"
+              >
+                <span
+                  class="w-3 h-3 rounded-[3px] shrink-0"
+                  style="background-color: #FEF3C7; border: 1.5px solid #D97706;"
+                ></span>
+                <span>Claude drafts, you approve</span>
+              </button>
+
+              <button
+                type="button"
+                data-legend="automates"
+                class="legend-btn inline-flex items-center gap-2 text-left text-[11.5px] text-slate-200 hover:text-white cursor-pointer focus:outline-none focus-visible:underline"
+              >
+                <span
+                  class="w-3 h-3 rounded-[3px] shrink-0"
+                  style="background-color: #D1FAE5; border: 1.5px solid #059669;"
+                ></span>
+                <span>Claude does this for you</span>
+              </button>
+
+              <button
+                type="button"
+                data-legend="decide"
+                class="legend-btn inline-flex items-center gap-2 text-left text-[11.5px] text-slate-200 hover:text-white cursor-pointer focus:outline-none focus-visible:underline"
+              >
+                <span
+                  class="w-3 h-3 rounded-[3px] shrink-0"
+                  style="background-color: #FFEDD5; border: 1.5px solid #EA580C;"
+                ></span>
+                <span>You decide</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: FULL 5-CARD PENTAGON CIRCLE STAGE (660px x 620px) -->
+        <div
+          id="pentagon-stage-wrapper"
+          class="w-full flex justify-center min-[1060px]:justify-end overflow-visible"
+        >
+          <div
+            id="pentagon-stage"
+            class="relative origin-top select-none shrink-0"
+            style="width: 660px; height: 620px;"
+          >
+            <!-- SVG Layer: Outer Ring (R=248), Main Gold Track (R=212), and 5 Tangent Clockwise Chevrons with Dark Navy Halos -->
+            <svg
+              viewBox="0 0 660 620"
+              width="660"
+              height="620"
+              class="absolute inset-0 w-full h-full pointer-events-none"
+              aria-hidden="true"
+            >
+              <!-- Subtle outer decorative ring (R = 248px) -->
+              <circle
+                cx="330"
+                cy="322"
+                r="248"
+                fill="none"
+                stroke="rgba(255, 255, 255, 0.06)"
+                stroke-width="1.5"
+              />
+              <!-- Main gold circular track (R = 212px) passing through exact centers of all 5 cards -->
+              <circle
+                cx="330"
+                cy="322"
+                r="212"
+                fill="none"
+                stroke="#C89B3C"
+                stroke-width="2.5"
+              />
+              <!-- Five crisp gold chevron arrowheads at exact midpoint angles (-54 deg, +18 deg, +90 deg, +162 deg, -126 deg) -->
+              <g id="svg-tangent-chevrons"></g>
+            </svg>
+
+            <!-- CENTER HUB: 210px x 210px Circle Centered at (330, 322) -->
+            <div
+              id="center-doovli-hub"
+              role="button"
+              tabindex="0"
+              aria-label="THE DOOVLI LOOP: Organize your Claude work, Gives you time back. Click to show all 5 steps."
+              class="absolute left-[330px] top-[322px] -translate-x-1/2 -translate-y-1/2 z-10 w-[210px] h-[210px] rounded-full bg-[#1E315C] flex flex-col items-center justify-center text-center px-5 cursor-pointer transition-transform duration-200 hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
+              style="border: 1px solid rgba(96, 165, 250, 0.24); box-shadow: 0 16px 36px -10px rgba(4, 9, 20, 0.78);"
+            >
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-[#93C5FD] mb-2">
+                THE DOOVLI LOOP
+              </span>
+              <p class="text-[17px] font-bold text-white leading-[1.22]">
+                Organize your<br />Claude work
+              </p>
+
+              <!-- Clean SVG Downward Loop Arrow (#FBBF24) -->
+              <svg
+                class="w-5 h-5 my-2 text-[#FBBF24] shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14" />
+                <path d="M7 14l5 5 5-5" />
+              </svg>
+
+              <p class="text-[16px] font-bold text-[#FBBF24] leading-[1.22]">
+                Gives you time<br />back
+              </p>
+            </div>
+
+            <!-- 5 UNIFORM COMPACT CARDS (192px x 124px) POSITIONED ON R = 212px CIRCLE -->
+            <!-- Card 1 (-90 deg): center (330, 110) -> top-left (234, 47) -->
+            <article
+              data-step="1"
+              tabindex="0"
+              style="left: 234px; top: 47px;"
+              class="pentagon-card absolute z-20 flex flex-col justify-between cursor-pointer focus:outline-none"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-[#2B54A3] truncate">
+                    CLAUDE
+                  </span>
+                  <span class="w-[20px] h-[20px] rounded-full bg-[#FBBF24] text-[#141E33] font-extrabold text-[10.5px] flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                </div>
+                <h3 class="text-[14px] font-bold text-[#0F172A] leading-tight truncate">
+                  Build in Claude
+                </h3>
+                <p class="mt-0.5 text-[11.5px] text-[#475569] leading-[1.35] line-clamp-2">
+                  Create apps, skills, and designs in plain chat.
+                </p>
+              </div>
+              <div>
+                <span class="pill-together inline-block rounded-full px-[8px] py-[2px] text-[10px] font-semibold leading-none">
+                  You and Claude, together
+                </span>
+              </div>
+            </article>
+
+            <!-- Card 2 (-18 deg): center (531.6, 256.5) -> top-left (435.6, 193.5) -->
+            <article
+              data-step="2"
+              tabindex="0"
+              style="left: 435.6px; top: 193.5px;"
+              class="pentagon-card absolute z-20 flex flex-col justify-between cursor-pointer focus:outline-none"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-[#2B54A3] truncate">
+                    INVENTIONS TRACKER
+                  </span>
+                  <span class="w-[20px] h-[20px] rounded-full bg-[#FBBF24] text-[#141E33] font-extrabold text-[10.5px] flex items-center justify-center shrink-0">
+                    2
+                  </span>
+                </div>
+                <h3 class="text-[14px] font-bold text-[#0F172A] leading-tight truncate">
+                  Capture your IP
+                </h3>
+                <p class="mt-0.5 text-[11.5px] text-[#475569] leading-[1.35] line-clamp-2">
+                  Tracks details of what you have built to protect your IP.
+                </p>
+              </div>
+              <div>
+                <span class="pill-drafts inline-block rounded-full px-[8px] py-[2px] text-[10px] font-semibold leading-none">
+                  Claude drafts, you approve
+                </span>
+              </div>
+            </article>
+
+            <!-- Card 3 (+54 deg): center (454.6, 493.5) -> top-left (358.6, 430.5) -->
+            <article
+              data-step="3"
+              tabindex="0"
+              style="left: 358.6px; top: 430.5px;"
+              class="pentagon-card absolute z-20 flex flex-col justify-between cursor-pointer focus:outline-none"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-[#2B54A3] truncate">
+                    TOPICS HUB
+                  </span>
+                  <span class="w-[20px] h-[20px] rounded-full bg-[#FBBF24] text-[#141E33] font-extrabold text-[10.5px] flex items-center justify-center shrink-0">
+                    3
+                  </span>
+                </div>
+                <h3 class="text-[14px] font-bold text-[#0F172A] leading-tight truncate">
+                  File by subject
+                </h3>
+                <p class="mt-0.5 text-[11.5px] text-[#475569] leading-[1.35] line-clamp-2">
+                  Sorts chats and files into live project pages.
+                </p>
+              </div>
+              <div>
+                <span class="pill-automates inline-block rounded-full px-[8px] py-[2px] text-[10px] font-semibold leading-none">
+                  Claude does this for you
+                </span>
+              </div>
+            </article>
+
+            <!-- Card 4 (+126 deg): center (205.4, 493.5) -> top-left (109.4, 430.5) -->
+            <article
+              data-step="4"
+              tabindex="0"
+              style="left: 109.4px; top: 430.5px;"
+              class="pentagon-card absolute z-20 flex flex-col justify-between cursor-pointer focus:outline-none"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-[#2B54A3] truncate">
+                    TIMEBACK MACHINE&trade;
+                  </span>
+                  <span class="w-[20px] h-[20px] rounded-full bg-[#FBBF24] text-[#141E33] font-extrabold text-[10.5px] flex items-center justify-center shrink-0">
+                    4
+                  </span>
+                </div>
+                <h3 class="text-[14px] font-bold text-[#0F172A] leading-tight truncate">
+                  Monitor and Suggest
+                </h3>
+                <p class="mt-0.5 text-[11.5px] text-[#475569] leading-[1.35] line-clamp-2">
+                  Finds ways to give you time back in your day.
+                </p>
+              </div>
+              <div>
+                <span class="pill-automates inline-block rounded-full px-[8px] py-[2px] text-[10px] font-semibold leading-none">
+                  Claude does this for you
+                </span>
+              </div>
+            </article>
+
+            <!-- Card 5 (-162 deg): center (128.4, 256.5) -> top-left (32.4, 193.5) -->
+            <article
+              data-step="5"
+              tabindex="0"
+              style="left: 32.4px; top: 193.5px;"
+              class="pentagon-card absolute z-20 flex flex-col justify-between cursor-pointer focus:outline-none"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-[#2B54A3] truncate">
+                    YOUR CALL
+                  </span>
+                  <span class="w-[20px] h-[20px] rounded-full bg-[#FBBF24] text-[#141E33] font-extrabold text-[10.5px] flex items-center justify-center shrink-0">
+                    5
+                  </span>
+                </div>
+                <h3 class="text-[14px] font-bold text-[#0F172A] leading-tight truncate">
+                  Approve the fix
+                </h3>
+                <p class="mt-0.5 text-[11.5px] text-[#475569] leading-[1.35] line-clamp-2">
+                  Nothing runs without your yes. Each fix becomes IP.
+                </p>
+              </div>
+              <div>
+                <span class="pill-decide inline-block rounded-full px-[8px] py-[2px] text-[10px] font-semibold leading-none">
+                  You decide
+                </span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * Doovli Compact Pentagon Loop Controller
+     * - Draws 5 tangent gold chevron arrowheads with dark navy halos at exact midpoint angles on R=212px.
+     * - Uses ResizeObserver to proportionally scale the 660x620 stage on narrow viewports so the full circle never clips.
+     * - Updates the left dynamic detail box with distinct step accent colors, 2px border, 5px left bar, outer glow, and pulse.
+     */
+    (function initCompactDoovliLoop() {
+      const STEP_CONFIG = {
+        1: {
+          eyebrow: 'CLAUDE',
+          title: 'Build in Claude',
+          body: 'Create apps, skills, methods, and designs in plain conversation. Every session creates reusable building blocks.',
+          pillText: 'You and Claude, together',
+          pillClass: 'pill-together',
+          legendKey: 'together',
+          accent: '#38BDF8',
+          badgeBg: 'rgba(56, 189, 248, 0.16)',
+          glow: '0 14px 32px -8px rgba(56, 189, 248, 0.34)',
+          cardRing: '0 0 0 2.5px #38BDF8, 0 16px 32px -6px rgba(56, 189, 248, 0.35)',
+          linkUrl: '/inventions-tracker.html',
+          linkLabel: 'Explore Inventions Tracker'
+        },
+        2: {
+          eyebrow: 'INVENTIONS TRACKER',
+          title: 'Capture your IP',
+          body: 'Automatically dated from your own records. It tracks details of what you have built to protect your IP, with an exhibit ready for any employment agreement.',
+          pillText: 'Claude drafts, you approve',
+          pillClass: 'pill-drafts',
+          legendKey: 'drafts',
+          accent: '#FBBF24',
+          badgeBg: 'rgba(251, 191, 36, 0.18)',
+          glow: '0 14px 32px -8px rgba(251, 191, 36, 0.36)',
+          cardRing: '0 0 0 2.5px #FBBF24, 0 16px 32px -6px rgba(251, 191, 36, 0.36)',
+          linkUrl: '/inventions-tracker.html',
+          linkLabel: 'View Inventions Tracker Page'
+        },
+        3: {
+          eyebrow: 'TOPICS HUB',
+          title: 'File by subject',
+          body: 'Scans your Claude chats and files, sorting every artifact and decision into a live, searchable hub page for each project.',
+          pillText: 'Claude does this for you',
+          pillClass: 'pill-automates',
+          legendKey: 'automates',
+          accent: '#34D399',
+          badgeBg: 'rgba(52, 211, 153, 0.16)',
+          glow: '0 14px 32px -8px rgba(52, 211, 153, 0.34)',
+          cardRing: '0 0 0 2.5px #34D399, 0 16px 32px -6px rgba(52, 211, 153, 0.35)',
+          linkUrl: '/topics-hub.html',
+          linkLabel: 'View Topics Hub + Timeback Machine™'
+        },
+        4: {
+          eyebrow: 'TIMEBACK MACHINE™',
+          title: 'Monitor and Suggest',
+          body: 'Finds ways to give you time back in your day. Spots repetitive tasks and suggests a skill, scheduled task, or small app with weekly hours saved.',
+          pillText: 'Claude does this for you',
+          pillClass: 'pill-automates',
+          legendKey: 'automates',
+          accent: '#A78BFA',
+          badgeBg: 'rgba(167, 139, 250, 0.18)',
+          glow: '0 14px 32px -8px rgba(167, 139, 250, 0.36)',
+          cardRing: '0 0 0 2.5px #A78BFA, 0 16px 32px -6px rgba(167, 139, 250, 0.36)',
+          linkUrl: '/topics-hub.html',
+          linkLabel: 'View Topics Hub + Timeback Machine™'
+        },
+        5: {
+          eyebrow: 'YOUR CALL',
+          title: 'Approve the fix',
+          body: 'Nothing is built or added without your explicit yes. Every approved automation becomes your next recorded invention.',
+          pillText: 'You decide',
+          pillClass: 'pill-decide',
+          legendKey: 'decide',
+          accent: '#FB7185',
+          badgeBg: 'rgba(251, 113, 133, 0.18)',
+          glow: '0 14px 32px -8px rgba(251, 113, 133, 0.36)',
+          cardRing: '0 0 0 2.5px #FB7185, 0 16px 32px -6px rgba(251, 113, 133, 0.36)',
+          linkUrl: '/topics-hub.html',
+          linkLabel: 'See Both Doovli Plugins'
+        }
+      };
+
+      const FILTERS = {
+        all: {
+          steps: [1, 2, 3, 4, 5],
+          defaultStep: 2
+        },
+        'prior-inventions': {
+          steps: [1, 2, 5],
+          defaultStep: 2
+        },
+        'topics-hub': {
+          steps: [1, 3, 4, 5],
+          defaultStep: 4
+        }
+      };
+
+      // 1. Render 5 Crisp Gold Tangent Chevrons with Dark Navy Halos at Exact Midpoint Angles
+      function renderTangentChevrons() {
+        const container = document.getElementById('svg-tangent-chevrons');
+        if (!container) return;
+
+        const cx = 330;
+        const cy = 322;
+        const r = 212;
+        // Exact midpoint angles between the 5 pentagon cards (-90 deg, -18 deg, +54 deg, +126 deg, -162 deg)
+        const midpointAngles = [-54, 18, 90, 162, -126];
+
+        let svgMarkup = '';
+        midpointAngles.forEach((deg, idx) => {
+          const rad = (deg * Math.PI) / 180;
+          const x = cx + r * Math.cos(rad);
+          const y = cy + r * Math.sin(rad);
+          // Clockwise tangent direction in SVG coordinates (y-down) is deg + 90
+          const rotation = deg + 90;
+
+          svgMarkup += `
+            <g
+              data-chevron-index="${idx + 1}"
+              transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rotation})"
+              class="loop-chevron-group"
+            >
+              <circle cx="0" cy="0" r="11" fill="#141E33" />
+              <path
+                d="M -5 -6 L 4 0 L -5 6"
+                fill="none"
+                stroke="#FBBF24"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </g>
+          `;
+        });
+
+        container.innerHTML = svgMarkup;
+      }
+
+      renderTangentChevrons();
+
+      // 2. Proportional Scaling via ResizeObserver (keeps full 660x620 pentagon intact when narrower than 660px)
+      const stageWrapper = document.getElementById('pentagon-stage-wrapper');
+      const stageEl = document.getElementById('pentagon-stage');
+      const STAGE_W = 660;
+      const STAGE_H = 620;
+
+      function rescaleStage() {
+        if (!stageWrapper || !stageEl) return;
+        const availW = stageWrapper.clientWidth;
+        const scale = Math.min(1, availW / STAGE_W);
+        stageEl.style.transform = `scale(${scale})`;
+        stageWrapper.style.height = `${Math.round(STAGE_H * scale)}px`;
+      }
+
+      if (typeof ResizeObserver !== 'undefined' && stageWrapper) {
+        const ro = new ResizeObserver(rescaleStage);
+        ro.observe(stageWrapper);
+      }
+      window.addEventListener('resize', rescaleStage);
+      rescaleStage();
+
+      // 3. Interactive State & Color-Shifting Dynamic Detail Box
+      let activeStep = 2; // Start highlighting Step 2 (Prior Inventions)
+      let activeFilter = 'all';
+      let activeLegend = null;
+
+      const cards = Array.from(document.querySelectorAll('.pentagon-card'));
+      const filterPills = Array.from(document.querySelectorAll('.filter-pill'));
+      const legendBtns = Array.from(document.querySelectorAll('.legend-btn'));
+
+      const detailBox = document.getElementById('dynamic-detail-box');
+      const detailBadge = document.getElementById('detail-step-badge');
+      const detailTitle = document.getElementById('detail-title');
+      const detailBody = document.getElementById('detail-body');
+      const detailPill = document.getElementById('detail-ownership-pill');
+      const detailLink = document.getElementById('detail-action-link');
+      const detailLinkLabel = document.getElementById('detail-action-label');
+      const prevBtn = document.getElementById('prev-step-btn');
+      const nextBtn = document.getElementById('next-step-btn');
+      const centerHub = document.getElementById('center-doovli-hub');
+
+      function triggerBoxPulse() {
+        if (!detailBox) return;
+        detailBox.classList.remove('detail-box-pulse');
+        // Force reflow so rapid card hovers/clicks re-trigger the subtle pulse
+        void detailBox.offsetWidth;
+        detailBox.classList.add('detail-box-pulse');
+      }
+
+      function updateUI(shouldPulse = false) {
+        const stepData = STEP_CONFIG[activeStep];
+        if (!stepData) return;
+
+        // 1) Update Dynamic Detail Box with Step's Signature Border Color, Left Bar & Glow
+        detailBox.style.borderColor = stepData.accent;
+        detailBox.style.boxShadow = stepData.glow;
+
+        detailBadge.textContent = stepData.eyebrow;
+        detailBadge.style.color = stepData.accent;
+        detailBadge.style.backgroundColor = stepData.badgeBg;
+
+        detailTitle.textContent = stepData.title;
+        detailBody.textContent = stepData.body;
+
+        detailPill.textContent = stepData.pillText;
+        detailPill.className = `${stepData.pillClass} inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold`;
+
+        detailLink.setAttribute('href', stepData.linkUrl);
+        detailLink.style.color = stepData.accent;
+        detailLinkLabel.textContent = stepData.linkLabel;
+
+        if (shouldPulse) {
+          triggerBoxPulse();
+        }
+
+        // 2) Update Filter Pills Appearance
+        filterPills.forEach((btn) => {
+          const key = btn.getAttribute('data-filter');
+          const isCurrent = key === activeFilter && !activeLegend;
+          btn.setAttribute('aria-pressed', String(isCurrent));
+          if (isCurrent) {
+            btn.className =
+              'filter-pill rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] bg-[#FBBF24] text-[#141E33] shadow-sm';
+          } else {
+            btn.className =
+              'filter-pill rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] bg-[#1E2B47] text-slate-200 border border-white/15 hover:border-[#FBBF24]/70 hover:text-white';
+          }
+        });
+
+        // 3) Determine Highlighted vs Dimmed Cards
+        const allowedSteps = new Set(
+          activeLegend
+            ? Object.entries(STEP_CONFIG)
+                .filter(([, cfg]) => cfg.legendKey === activeLegend)
+                .map(([num]) => Number(num))
+            : FILTERS[activeFilter].steps
+        );
+
+        cards.forEach((card) => {
+          const num = Number(card.getAttribute('data-step'));
+          card.classList.remove('pentagon-card--dimmed');
+          card.style.boxShadow = '';
+
+          if (num === activeStep) {
+            card.style.boxShadow = stepData.cardRing;
+          } else if (!allowedSteps.has(num)) {
+            card.classList.add('pentagon-card--dimmed');
+          }
+        });
+      }
+
+      function selectStep(stepNum, pulse = true) {
+        const normalized = ((stepNum - 1 + 5) % 5) + 1;
+        const changed = normalized !== activeStep;
+        activeStep = normalized;
+        activeLegend = null;
+        updateUI(pulse && changed);
+      }
+
+      // Card Hover, Focus & Click
+      cards.forEach((card) => {
+        const num = Number(card.getAttribute('data-step'));
+        card.addEventListener('mouseenter', () => selectStep(num, true));
+        card.addEventListener('focus', () => selectStep(num, true));
+        card.addEventListener('click', () => selectStep(num, true));
+      });
+
+      // Prev / Next Buttons Inside Dynamic Detail Box
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          activeFilter = 'all';
+          selectStep(activeStep - 1, true);
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          activeFilter = 'all';
+          selectStep(activeStep + 1, true);
+        });
+      }
+
+      // Filter Pills
+      filterPills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-filter') || 'all';
+          activeFilter = key;
+          activeLegend = null;
+          activeStep = FILTERS[key].defaultStep;
+          updateUI(true);
+        });
+      });
+
+      // Bottom Legend Items
+      legendBtns.forEach((btn) => {
+        const legendKey = btn.getAttribute('data-legend');
+        btn.addEventListener('click', () => {
+          activeLegend = activeLegend === legendKey ? null : legendKey;
+          if (activeLegend) {
+            const firstMatch = Object.entries(STEP_CONFIG).find(
+              ([, cfg]) => cfg.legendKey === activeLegend
+            );
+            if (firstMatch) activeStep = Number(firstMatch[0]);
+          }
+          updateUI(true);
+        });
+      });
+
+      // Center Hub Reset
+      if (centerHub) {
+        centerHub.addEventListener('click', () => {
+          activeFilter = 'all';
+          activeLegend = null;
+          selectStep(2, true);
+        });
+        centerHub.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activeFilter = 'all';
+            activeLegend = null;
+            selectStep(2, true);
+          }
+        });
+      }
+
+      // Initial render without opening pulse
+      updateUI(false);
+    })();
+  </script>
+</body>
+</html>
