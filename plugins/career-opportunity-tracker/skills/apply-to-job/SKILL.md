@@ -3,7 +3,7 @@ name: apply-to-job
 description: Use when I have a job posting open in Chrome (or share a link) and want it added to my Career Opportunity Tracker, my resume and cover letter tailored to it, and the finished files saved for me.
 ---
 
-# Apply to a job (version 4.8.0)
+# Apply to a job (version 4.8.1)
 
 My request: "Add this job to my Career Opportunity Tracker. Then tailor my resume and cover letter to it and save both files."
 
@@ -53,4 +53,4 @@ Keep it short:
 - Any requirement in the posting I do not meet, stated plainly.
 
 ---
-Career Opportunity Tracker, Apply to a job skill, version 4.8.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own search, with credit. Not for resale or use in a paid product.
+Career Opportunity Tracker, Apply to a job skill, version 4.8.1. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own search, with credit. Not for resale or use in a paid product.

@@ -1,4 +1,4 @@
 {
-  "version": "2.12.0",
-  "notes": "Add to my desktop now offers two ways: Claude's own Install as app in the Claude app for Mac or Windows, or the Doovli installer in a browser, including on a Chromebook. Your list does not change."
+  "version": "2.12.1",
+  "notes": "Add to my desktop no longer hides for good. Once you install the desktop app, the button reads Use desktop version and shows where to find it, with the install steps if you need them again. Your list does not change."
 }

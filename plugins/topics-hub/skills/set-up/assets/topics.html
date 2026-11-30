@@ -187,7 +187,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 </aside>
 <main>
   <div id="dchk"></div>
-  <div class="top"><div><h1 id="h1">Your topics</h1><p id="sub"></p></div><div class="tr"><span class="ver" id="ver"></span><span class="deskw" id="deskw" hidden><button type="button" class="desk" id="desk" aria-expanded="false" aria-controls="deskp">Add to my desktop</button><button type="button" class="deskx" id="deskx" title="Hide this button in this browser">Already added</button></span><span class="status" id="status">Loading...</span></div></div><div class="deskp" id="deskp" hidden><h3>Add Topics Hub to your desktop</h3><div class="deskopts" role="group" aria-label="How you use Claude"><button type="button" class="deskopt" data-desk="app" aria-pressed="false">I use the Claude app on Mac or Windows</button><button type="button" class="deskopt" data-desk="web" aria-pressed="false">I use Claude in a browser, including Chromebook</button></div><div id="desk-app" hidden><ol><li>Open this page in the Claude app on your Mac or Windows computer.</li><li>Open the page's title menu, or right-click the page, and choose <b>Install as app</b>.</li><li>Choose <b>Install</b>. Topics Hub gets its own window and icon, and it updates on its own.</li></ol><p class="dn2">Needs the Claude app for Mac or Windows, version 6.28899.0 or later. This Claude feature is in beta. <a href="https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app" target="_blank" rel="noopener">How it works</a></p></div><div id="desk-web" hidden><p style="margin:0 0 10px">Opens a small Doovli page that installs Topics Hub as an app in Chrome or Edge, including on a Chromebook. Your link stays in your browser and is never sent to Doovli.</p><a class="deskgo" id="deskgo" target="_blank" rel="noopener">Open the installer</a></div><p class="dn2"><button type="button" class="deskx" id="deskx2">I already added it. Hide this.</button></p></div>
+  <div class="top"><div><h1 id="h1">Your topics</h1><p id="sub"></p></div><div class="tr"><span class="ver" id="ver"></span><span class="deskw" id="deskw" hidden><button type="button" class="desk" id="desk" aria-expanded="false" aria-controls="deskp">Add to my desktop</button></span><span class="status" id="status">Loading...</span></div></div><div class="deskp" id="deskp" hidden><div id="desk-where" hidden><h3>Your Topics Hub desktop app</h3><p style="margin:0 0 12px">Open it from your dock on a Mac, your Start menu or taskbar on Windows, or your shelf on a Chromebook. It opens this same page in its own window.</p></div><h3 id="desk-h" data-first="Add Topics Hub to your desktop">Add Topics Hub to your desktop</h3><div class="deskopts" role="group" aria-label="How you use Claude"><button type="button" class="deskopt" data-desk="app" aria-pressed="false">I use the Claude app on Mac or Windows</button><button type="button" class="deskopt" data-desk="web" aria-pressed="false">I use Claude in a browser, including Chromebook</button></div><div id="desk-app" hidden><ol><li>Open this page in the Claude app on your Mac or Windows computer.</li><li>Open the page's title menu, or right-click the page, and choose <b>Install as app</b>.</li><li>Choose <b>Install</b>. Topics Hub gets its own window and icon, and it updates on its own.</li></ol><p style="margin:0 0 8px"><button type="button" class="deskgo" id="deskdone" style="border:0;cursor:pointer;font:inherit;font-weight:600">I installed it</button></p><p class="dn2">Needs the Claude app for Mac or Windows, version 6.28899.0 or later. This Claude feature is in beta. <a href="https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app" target="_blank" rel="noopener">How it works</a></p></div><div id="desk-web" hidden><p style="margin:0 0 10px">Opens a small Doovli page that installs Topics Hub as an app in Chrome or Edge, including on a Chromebook. Your link stays in your browser and is never sent to Doovli.</p><a class="deskgo" id="deskgo" target="_blank" rel="noopener">Open the installer</a></div></div>
   <div id="upd"></div>
   <label class="cmd"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search your work, or ask a question" aria-label="Search or ask"><span class="kbd">/</span></label>
   <p class="hint">Typing filters as you go. Ask a question of three or more words, then press Enter, and Claude answers.</p>
@@ -202,7 +202,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 
 <script>
 {
-const APP_VERSION="1.8";
+const APP_VERSION="1.8.1";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -269,9 +269,7 @@ function render(){
   const hrs=timeBackFound();
   $("stats").innerHTML=[["",tl.length,"topics"],["",live.length,"items filed"],["",inbox.length,"waiting for you"],["g",(Math.round(hrs*10)/10)+" hrs","a week given back"]].map(n=>'<div class="stat '+n[0]+'"><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></div>').join("");
   renderUpdate();renderCheck();
-  {const tu=S.main.topicsUrl,dk=$("desk"),dw=$("deskw");let gone=false;try{gone=localStorage.getItem("th-desk")==="1"}catch(e){}
-    try{if(window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||window.matchMedia("(display-mode: window-controls-overlay)").matches||window.navigator.standalone===true)gone=true}catch(e){}
-    if(!gone&&/^https:\/\/claude\.ai\//.test(tu||"")){const dg=$("deskgo");if(dg)dg.href="https://doovli.app/hub/index.html#u="+encodeURIComponent(tu);dw.hidden=false}else{dw.hidden=true;const p=$("deskp");if(p)p.hidden=true}}
+  renderDesk();
   let h="";
   if(!S.loaded){h='<div class="empty" style="margin-top:20px">Loading your topics...</div>'}
   else if(!list.length&&!inbox.length&&!Object.keys(S.hubs).length){h='<section class="grp"><div class="empty">Setup is reading your recent chats and work. Your first topics and suggestions appear here in a few minutes. Leave this page open or come back later.</div></section>'}
@@ -414,7 +412,18 @@ function schedHtml(){
   groups.forEach(([n,ts])=>{if(ts.length)h+='<section class="grp"><div class="gh"><h2>'+n+' <span class="status">'+ts.length+'</span></h2></div><div class="sched">'+ts.map(taskHtml).join("")+'</div></section>'});
   if(!L.length)h+='<section class="grp"><div class="empty">No scheduled tasks yet.</div></section>';
   return h}
-function deskPick(c){try{localStorage.setItem("th-desk-how",c)}catch(e){}document.querySelectorAll(".deskopt").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.desk===c)));$("desk-app").hidden=c!=="app";$("desk-web").hidden=c!=="web"}
+function deskDone(){try{return localStorage.getItem("th-desk-done")==="1"||localStorage.getItem("th-desk")==="1"}catch(e){return false}}
+function renderDesk(){const dk=document.getElementById("desk"),dw=document.getElementById("deskw"),dg=document.getElementById("deskgo");if(!dk||!dw)return;const u=String((S.main||{}).topicsUrl||"");let inApp=false;
+  try{inApp=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true}catch(e){}
+  if(!inApp&&/^https:\/\/claude\.ai\/[A-Za-z0-9_\-\/]+$/.test(u)){if(dg)dg.href="https://doovli.app/hub/index.html#u="+encodeURIComponent(u);dw.hidden=false}else{dw.hidden=true;const p=document.getElementById("deskp");if(p)p.hidden=true}
+  const done=deskDone();dk.textContent=done?"Use desktop version":"Add to my desktop";const w=document.getElementById("desk-where");if(w)w.hidden=!done;const h=document.getElementById("desk-h");if(h)h.textContent=done?"Install it again":document.getElementById("desk-h").dataset.first}
+function deskPick(c){try{localStorage.setItem("th-desk-how",c)}catch(e){}document.querySelectorAll(".deskopt").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.desk===c)));const a=document.getElementById("desk-app"),w=document.getElementById("desk-web");if(a)a.hidden=c!=="app";if(w)w.hidden=c!=="web"}
+function deskMark(){try{localStorage.setItem("th-desk-done","1")}catch(e){}renderDesk()}
+document.addEventListener("click",e=>{const t=e.target&&e.target.closest?e.target.closest("#desk,#deskdone,#deskgo,.deskopt"):null;if(!t)return;const p=document.getElementById("deskp");
+  if(t.id==="desk"){if(!p)return;p.hidden=!p.hidden;t.setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden){let c="";try{c=localStorage.getItem("th-desk-how")||""}catch(_){}if(!c)c=/CrOS/.test(navigator.userAgent)?"web":"app";deskPick(c)}return}
+  if(t.classList.contains("deskopt")){deskPick(t.dataset.desk);return}
+  if(t.id==="deskgo"){setTimeout(deskMark,0);return}
+  if(t.id==="deskdone"){deskMark();return}});
 function setStatus(t){$("status").textContent=t}
 async function put(path,data){if(!S.db){setStatus("Sign in to save changes.");return false}try{await S.db.doc(path).set(data);setStatus("Saved");return true}catch(e){setStatus("Could not save. Try again.");return false}}
 async function save(code,patch){const o=Object.assign({},S.over[code]||{},patch);S.over[code]=o;render();await put("state/"+code,o)}
@@ -496,9 +505,6 @@ document.addEventListener("change",e=>{
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="rentxt"){if(e.key==="Enter"){e.preventDefault();const b=$("rengo");if(b)b.click()}if(e.key==="Escape"){S.renaming=false;render()}}});
 document.addEventListener("click",async e=>{
   const t=e.target;
-  if(t.id==="deskx"||t.id==="deskx2"){try{localStorage.setItem("th-desk","1")}catch(e){}$("deskw").hidden=true;$("deskp").hidden=true;setStatus("Hidden in this browser.");return}
-  if(t.id==="desk"){const p=$("deskp");p.hidden=!p.hidden;t.setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden){let c="";try{c=localStorage.getItem("th-desk-how")||""}catch(_){}if(!c)c=/CrOS/.test(navigator.userAgent)?"web":"app";deskPick(c)}return}
-  if(t.classList&&t.classList.contains("deskopt")){deskPick(t.dataset.desk);return}
   if(t.closest("#tbsw")){const m=Object.assign({},S.main,{timeback:S.main.timeback===false});S.main=m;render();if(await put("settings/main",m))setStatus(m.timeback?"Timeback Machine™ is on.":"Timeback Machine™ is off.");return}
   if(t.closest("#tcol")){S.tcol=!S.tcol;remember();render();return}
   const tx=t.closest("[data-texp]");if(tx){const k=tx.dataset.texp;S.texp.has(k)?S.texp.delete(k):S.texp.add(k);remember();render();return}
