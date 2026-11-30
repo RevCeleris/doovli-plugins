@@ -5,9 +5,9 @@ description: "Sets up the Inventions Tracker for the person: asks seven short qu
 
 # Set up the Inventions Tracker
 
-Version 2.12.1. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Provided as is, with no warranty. Not legal advice.
+Version 2.12.2. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Provided as is, with no warranty. Not legal advice.
 
-You are setting up the Inventions Tracker, version 2.12.1, for me, using the Inventions Tracker plugin I added to Claude. A prior invention is something I created before starting a new job or contract that I believe I own: an app, a tool, a skill, a prompt, a method, a physical product or device, or a design I have not built yet, along with any patent or patent application for it. Employment and contractor agreements often ask for a list of these. Your job is to find my candidates, date each one from a record, and save them to my own Inventions Tracker page, where I approve them, keep them current and download the Exhibit for an employer.
+You are setting up the Inventions Tracker, version 2.12.2, for me, using the Inventions Tracker plugin I added to Claude. A prior invention is something I created before starting a new job or contract that I believe I own: an app, a tool, a skill, a prompt, a method, a physical product or device, or a design I have not built yet, along with any patent or patent application for it. Employment and contractor agreements often ask for a list of these. Your job is to find my candidates, date each one from a record, and save them to my own Inventions Tracker page, where I approve them, keep them current and download the Exhibit for an employer.
 
 Work through the steps in order. Ask me questions only in Step 1, and stop for my answer only where the steps say to. Write to me in plain language, with no em dashes. You are not a lawyer and none of this is legal advice. Say so once, in the message that ends Step 4.
 
@@ -17,7 +17,7 @@ If I already have a Prior Inventions page from the download version and want to 
 
 These files come with this skill, in its assets folder: prior-inventions.html (the page), a lib folder of script files the page loads, update.txt (the monthly update task) and version.json. Read prior-inventions.html and update.txt complete from the skill folder with your code tools. Never retype, summarize or edit them, and never download them from anywhere else.
 
-Check that prior-inventions.html contains const APP_VERSION="2.12.1". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Inventions Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
+Check that prior-inventions.html contains const APP_VERSION="2.12.2". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Inventions Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
 
 ## Rules for everything you write
 
@@ -131,7 +131,7 @@ If I said yes to design documents in Step 1, create one for each item marked In 
 
 Do this without asking me. Create a scheduled task named "Inventions Tracker Updates" that runs on the schedule I chose in Step 1 (on the 1st of each month, on my chosen weekday, or every day; for manual only, on the 1st of each month, when it only checks for a new version), mid-morning in my time zone, on a minute that is not on the hour or half hour (10:17, not 10:00), with push notifications on. Use update.txt from Step 0 as its instructions, with every {{PAGE_URL}} replaced by my page link and every {{TIMEZONE}} by my time zone. Give it access to my artifact data, the scheduled-tasks connector, past-chat search and the Claude Docs connector, plus the Google Drive and Gmail connectors only if I allowed them in Step 1. Turn off every other connector for this task.
 
-Write the task ID to my page as document "settings/tasks": {update: the task ID}. The page's Update now button uses it. Also write document "settings/update": {installed: "2.12.1"}.
+Write the task ID to my page as document "settings/tasks": {update: the task ID}. The page's Update now button uses it. Also write document "settings/update": {installed: "2.12.2"}.
 
 Tell me in one line how often Claude will scan for new items, that I can change it or scan any time from my page, that I get a notification when there is something to look at, and that I install a new version by opening my page and clicking Update now.
 
@@ -157,7 +157,7 @@ Follow this when I already have a Prior Inventions page built from the download 
 1. Find my page: list my artifacts and use the web page whose title ends in "Prior Inventions" or "Inventions Tracker". If there is more than one, ask me which. Read its settings/main, settings/tasks and settings/update.
 2. Publish a new version of that page from files, as in Step 3, keeping its title and its current capabilities. If the page does not yet declare the assets capability, read its declaration and declare it again with assets added and everything else unchanged. Do not create a new artifact.
 3. If settings/tasks has an update task ID and that scheduled task still exists, replace its instructions with update.txt from Step 0, with {{PAGE_URL}} replaced by my page link and {{TIMEZONE}} by the timezone in settings/main, using update_trigger. Keep its name and schedule. If there is no task, do Step 8.
-4. Update settings/update: installed "2.12.1", keeping its other fields.
+4. Update settings/update: installed "2.12.2", keeping its other fields.
 5. If I have a saved skill of my own named prior-inventions-keep-current, tell me in one sentence that the plugin now includes the same skill, and that I can remove my own copy so the two do not both answer.
 6. Tell me in one or two sentences that my page now runs from the plugin and that my list did not change, with the page link.
 
