@@ -10,7 +10,7 @@
       "name": "topics-hub",
       "displayName": "Topics Hub with Timeback Machine™",
       "source": "./plugins/topics-hub",
-      "description": "Organizes your Claude work by subject and recommends AI-forward process changes every day, scored in time, money and customer trust."
+      "description": "Reads your Claude work and builds a page for each subject you keep coming back to, showing where things stand and what to work on next. Every day it recommends AI-forward process changes, scored in time, money and customer trust."
     },
     {
       "name": "inventions-tracker",

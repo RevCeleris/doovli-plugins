@@ -1,6 +1,6 @@
 # Topics Hub with Timeback Machine™
 
-Your Claude chats and files pile up fast. Topics Hub scans your Claude chats and everything you have made with Claude, as far back as you choose, and organizes them under the subjects you keep coming back to, so you can find anything quickly.
+Topics Hub reads your Claude work and builds a page for each subject you keep coming back to, showing where things stand and what to work on next. It reads your chats and everything you have made with Claude, as far back as you choose.
 
 Every day, Timeback Machine™ reads the trail your daily work leaves and recommends AI-forward process changes, each scored in time, money and customer trust. It looks for repetition, waiting, rework and handoffs, and shows the hours a week, the dollars a year and the effect on customer trust for each change. Along the way it files your new work, suggests a topic hub when a subject keeps coming up, keeps each hub current and suggests Inventions Tracker entries. Nothing happens until you approve it.
 
@@ -8,7 +8,7 @@ Every day, Timeback Machine™ reads the trail your daily work leaves and recomm
 
 After you add the plugin, start a new chat and type "Set up my Topics Hub." Claude asks five quick questions, publishes your Topics Hub page, pins it to your sidebar, turns on the daily check, and files your past work. You need a paid Claude plan for the daily check.
 
-## Privacy
+## Your data
 
 Everything stays in your own Claude account. Timeback Machine™ reads only the sources you allow, skips personal matters, never deletes anything, and waits for your approval on every suggestion.
 
