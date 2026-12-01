@@ -1,4 +1,4 @@
 {
-  "version": "1.11.0",
-  "notes": "Each topic hub now has a Related inventions section: the inventions on your Inventions Tracker that come from that topic, and builds that could be added with one click. Without the Inventions Tracker, the hub offers it. Your topics, hubs and answers carry over."
+  "version": "1.12.0",
+  "notes": "Related inventions in each hub now covers what you build at work as well as on your own, showing whether each item goes on your prior inventions exhibit or your Impact Report, and the daily check can suggest work builds for your Inventions Tracker. Your topics, hubs and answers carry over."
 }

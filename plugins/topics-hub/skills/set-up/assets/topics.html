@@ -203,7 +203,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 
 <script>
 {
-const APP_VERSION="1.11.0";
+const APP_VERSION="1.12.0";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -325,6 +325,7 @@ function propHtml(p){
   const pt=Array.isArray(S.main.piTypes)?S.main.piTypes.filter(x=>x&&x.code):[];
   if(p.kind==="pi"&&p.status==="proposed"&&pt.length)h+='<label class="pit">Add as <select data-pitype="'+esc(p.id)+'">'+(p.piType?'':'<option value="">Choose a type</option>')+pt.map(x=>'<option value="'+esc(x.code)+'"'+(x.code===p.piType?" selected":"")+'>'+esc(x.label||x.code)+'</option>').join("")+'</select></label>';
   else if(p.kind==="pi"&&p.piType){const m=pt.find(x=>x.code===p.piType);h+='<p class="status">Type: '+esc(m?m.label:p.piType)+'</p>'}
+  if(p.kind==="pi"&&String(p.origin||"").toLowerCase()==="employment")h+='<p class="status">Built for '+esc(p.employer||"an employer")+'. Goes on your Impact Report, never on your prior inventions exhibit.</p>';
   if(ev.length)h+='<div class="ev">'+ev.map(e=>'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.label||"Source")+'</a>').join("")+'</div>';
   if(p.status==="proposed")h+='<div class="acts"><button class="btn pri sm" type="button" data-yes="'+esc(p.id)+'">'+(p.kind==="topic"?"Create hub":p.kind==="pi"?"Add to Inventions Tracker":"Yes, set it up")+'</button><button class="btn sm" type="button" data-later="'+esc(p.id)+'">Not now</button><button class="btn sm" type="button" data-never="'+esc(p.id)+'">Never</button></div>';
   else if(p.status==="requested")h+='<p class="status">Approved. Claude is working on it and will notify you.</p>';

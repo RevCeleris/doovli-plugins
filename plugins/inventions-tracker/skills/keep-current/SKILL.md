@@ -3,7 +3,7 @@ name: keep-current
 description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, or ask to add something to my Inventions Tracker (my Prior Inventions page).
 ---
 
-# Inventions Tracker: Keep It Current (version 2.12.4)
+# Inventions Tracker: Keep It Current (version 2.13.0)
 
 My request: "Keep my Inventions Tracker current as I build new things."
 
@@ -44,7 +44,7 @@ When I finish, ask me one question: "Do you want to add [item name] to your Inve
 2. Apply the one-record rule below. If the item is already on the list under any name, or is a new version of an item on it, say so. Offer to update that item, or to add a sub-item under it (for example S-01.21), instead of adding a new one.
 3. Otherwise give it the next free ID in its group. M is for methodologies, S for software built, D for designed, not built, and P for physical products. Never reuse an ID, including any listed in "retiredIds" in settings/main.
 4. Date it from records. Conceived is the earliest dated record of the idea, and Built is the earliest dated record of a working version. Link each date to its record, such as this chat or the published artifact. Follow the rules below.
-5. Suggest In, Out or Discuss, with a one-line reason. Anything built as part of a job is not a prior invention, so suggest Out. If settings/main has an employment start date and this item came after it, tell me it may belong to my employer, suggest Discuss and draft a question for the legal counsel list.
+5. Decide whether I built it on my own (origin "personal") or for an employer or client (origin "employment", with the employer or client name in employer). Ask me if it is not clear. A personal item goes on the Prior Inventions Exhibit; an employment item never does, and goes on my Impact Report instead. Suggest In, Out or Discuss, with a one-line reason. If settings/main has an employment start date and a personal item came after it, tell me it may belong to my employer, suggest Discuss and draft a question for the legal counsel list.
 6. Show me the entry exactly as it will appear, and wait for my approval.
 
 ## 4. After I approve
@@ -79,7 +79,7 @@ SAVED COPIES. When a supporting file you found in Google Drive or Gmail is a PDF
 - Link text says what the record is and its date, in neutral words, such as "Claude chat, 13 Mar 2026". Never use a chat's, file's or artifact's own title as link text.
 - Only date the item itself. Leave out records that show it being used, shown to someone or reworked later.
 - Name no people other than me. Say "legal counsel", "a client" or "a contact" instead.
-- Company and client names appear only in the legal counsel list. They never appear in the Register fields, the Exhibit description, a related-item list or a design document.
+- Company and client names appear only in the legal counsel list and, for an item built for an employer or client, in its employer field. They never appear in the Register fields, the Exhibit description, a related-item list or a design document.
 - The Exhibit description is general, with nothing confidential and no links.
 - Write in plain, connected sentences, with no em dashes.
 
@@ -89,4 +89,4 @@ Keep it short: one line saying what you added, with the link to my page, then an
 
 ---
 
-Inventions Tracker, Keep It Current skill, version 2.12.4. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
+Inventions Tracker, Keep It Current skill, version 2.13.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
