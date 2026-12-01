@@ -5,9 +5,9 @@ description: "Sets up the Inventions Tracker for the person: asks seven short qu
 
 # Set up the Inventions Tracker
 
-Version 2.13.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Provided as is, with no warranty. Not legal advice.
+Version 2.14.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Provided as is, with no warranty. Not legal advice.
 
-You are setting up the Inventions Tracker, version 2.13.0, for me, using the Inventions Tracker plugin I added to Claude. A prior invention is something I created before starting a new job or contract that I believe I own: an app, a tool, a skill, a prompt, a method, a physical product or device, or a design I have not built yet, along with any patent or patent application for it. Employment and contractor agreements often ask for a list of these. The tracker also keeps a separate record of what I build for an employer or client, which goes on an Impact Report and never on the prior inventions list. Your job is to find my candidates, date each one from a record, and save them to my own Inventions Tracker page, where I approve them, keep them current and download the Exhibit for an employer.
+You are setting up the Inventions Tracker, version 2.14.0, for me, using the Inventions Tracker plugin I added to Claude. A prior invention is something I created before starting a new job or contract that I believe I own: an app, a tool, a skill, a prompt, a method, a physical product or device, or a design I have not built yet, along with any patent or patent application for it. Employment and contractor agreements often ask for a list of these. The tracker also keeps a separate record of what I build for an employer or client, which goes on an Impact Report and never on the prior inventions list. Your job is to find my candidates, date each one from a record, and save them to my own Inventions Tracker page, where I approve them, keep them current and download the Exhibit for an employer.
 
 Work through the steps in order. Ask me questions only in Step 1, and stop for my answer only where the steps say to. Write to me in plain language, with no em dashes. You are not a lawyer and none of this is legal advice. Say so once, in the message that ends Step 4.
 
@@ -17,7 +17,7 @@ If I already have a Prior Inventions page from the download version and want to 
 
 These files come with this skill, in its assets folder: prior-inventions.html (the page), a lib folder of script files the page loads, update.txt (the monthly update task) and version.json. Read prior-inventions.html and update.txt complete from the skill folder with your code tools. Never retype, summarize or edit them, and never download them from anywhere else.
 
-Check that prior-inventions.html contains const APP_VERSION="2.13.0". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Inventions Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
+Check that prior-inventions.html contains const APP_VERSION="2.14.0". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Inventions Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
 
 ## Rules for everything you write
 
@@ -35,15 +35,28 @@ Check that prior-inventions.html contains const APP_VERSION="2.13.0". If you can
 
 Send one message with these questions, numbered, and tell me I can answer each in a few words. If you have a tool that shows me clickable choices, you may use it for the yes or no questions.
 
-1. Is this a new setup, or am I moving from version 1, which built a Claude doc? If I am moving, ask for the link to my Prior Inventions doc.
-2. What is my full name, as it should appear on the list?
-3. What time zone am I in? A city is fine.
-4. Am I about to sign an agreement? If so, the company's name and my start date. I can leave this blank and fill it in on the page later.
-5. Should you also search my Google Drive, my Gmail, or both? Each needs its connector turned on. Drive and email are often where drawings, product files and patent filings are kept. I can name folders or senders to skip. (Skip this question if I am moving from version 1.)
-6. How often should you scan for new items? Choices: once a month on the 1st (default), once a week (I pick the day), every day, or manual only (only when I press Scan for new items and updates on my page; Claude then also stops asking in my chats to add new builds). Each scan uses some of my Claude plan's usage.
-7. Should you create a design document for each invention that does not have one when you scan? Choices: no, I will create them one at a time from my page (default), or yes.
+1. Is this Claude account my own personal account, or a work account my employer provides? Keep the two apart: set up a personal tracker only on my own account and computer, and a work tracker only on my employer's account and computer. Nothing moves between them except a build file I choose to bring over. If it is a work account, follow "Work account setup" below instead of the rest of these questions.
+2. Is this a new setup, or am I moving from version 1, which built a Claude doc? If I am moving, ask for the link to my Prior Inventions doc.
+3. What is my full name, as it should appear on the list?
+4. What time zone am I in? A city is fine.
+5. Am I about to sign an agreement? If so, the company's name and my start date. I can leave this blank and fill it in on the page later.
+6. Should you also search my Google Drive, my Gmail, or both? Each needs its connector turned on. Drive and email are often where drawings, product files and patent filings are kept. I can name folders or senders to skip. (Skip this question if I am moving from version 1.)
+7. How often should you scan for new items? Choices: once a month on the 1st (default), once a week (I pick the day), every day, or manual only (only when I press Scan for new items and updates on my page; Claude then also stops asking in my chats to add new builds). Each scan uses some of my Claude plan's usage.
+8. Should you create a design document for each invention that does not have one when you scan? Choices: no, I will create them one at a time from my page (default), or yes.
 
 If I do not know an answer, treat it as blank and go on. If I am moving from version 1, follow "Moving from version 1" below instead of Steps 2, 4, 5 and 6.
+
+## Work account setup
+
+Follow this section instead of Steps 2 to 6 when I said in Step 1 that this is a work account.
+
+1. Check first what this account allows. If you cannot publish artifacts or create scheduled tasks here, tell me in one sentence which features will not work, because my employer may turn off plugins or tools people build themselves. If I said my employer does not allow building my own agents, skills or apps, still set up the tracker, and tell me that Build this for work will not be available here.
+2. Ask only these, in one message: my full name; my time zone; my employer's name and my start date; whether to also search this account's Google Drive or Gmail; how often to scan (as in Step 1); and whether I have my Prior Inventions Exhibit (the Word or PDF file from my personal tracker that I gave this employer) to attach now.
+3. Publish my page as Step 3 says, titled "[my name] - Inventions Tracker (work)".
+4. Write settings/main as Step 4 says, with accountType "work", company (my employer) and startDate. There is no Exhibit in a work account.
+5. If I attached my exhibit, import it as "Import my prior inventions exhibit" in the Keep It Current skill says. Never create prior inventions any other way here.
+6. Look for things I built for this employer since my start date, in the sources I allowed, and save each as an item with origin "employment", employer (my employer), and an ID that starts with W (WS-01, WM-01, WD-01, WP-01). Follow the dating rules above. For each one that does the same or similar work as an imported prior invention, add possiblePrior {id, name, reason (one sentence on what is similar)}; I answer on my page.
+7. Do Step 7 and Step 8. Then send me the page link, how many items you found, and this line: "This list is not legal advice."
 
 ## Step 2. Find my candidates
 
@@ -97,7 +110,7 @@ If one capability is not available to me, publish the page anyway and tell me in
 
 Use the artifact data tools (named ArtifactData in some sessions, and db_get, db_list and db_write in others; load them via ToolSearch if needed) with my page link for every write. Write these documents:
 
-- settings/main: name, initials, timezone (as I said it), timezoneIana (the IANA name, such as America/Detroit), company and startDate (blank unless I gave them), docId ("[my initials]-PI-001"), docVersion ("0.1") sources (the sources I allowed, as a list from "chats", "artifacts", "memory", "drive" and "gmail"), unreachable (the keys of any allowed source you could not reach, as a list, usually empty), schedule and scheduleApplied (both the schedule I chose in Step 1: {freq: "monthly"}, {freq: "weekly", day: 0 to 6 with 0 for Sunday}, {freq: "daily"} or {freq: "manual"}), autoDesignDocs (true if I said yes to design documents, otherwise false), and pageUrl (my page link, which the page uses for its Add to my desktop button).
+- settings/main: accountType ("personal"), name, initials, timezone (as I said it), timezoneIana (the IANA name, such as America/Detroit), company and startDate (blank unless I gave them), docId ("[my initials]-PI-001"), docVersion ("0.1") sources (the sources I allowed, as a list from "chats", "artifacts", "memory", "drive" and "gmail"), unreachable (the keys of any allowed source you could not reach, as a list, usually empty), schedule and scheduleApplied (both the schedule I chose in Step 1: {freq: "monthly"}, {freq: "weekly", day: 0 to 6 with 0 for Sunday}, {freq: "daily"} or {freq: "manual"}), autoDesignDocs (true if I said yes to design documents, otherwise false), and pageUrl (my page link, which the page uses for its Add to my desktop button).
 - items/<id>, one per candidate. The document ID is the item ID in lowercase with hyphens for dots (s-01, s-01-01). Fields: id ("S-01"), type ("M", "S", "D" or "P"), parent (the parent ID for a sub-item, otherwise ""), name, aka (other names it went by, a list, often empty), what (one or two sentences), origin ("personal" or "employment"), employer (the employer or client name for employment items, otherwise ""), conceived and built (each {text, url, label}; leave out built for type D), include (your suggestion: "In", "Out" or "Discuss"), notes (the reason for your suggestion), status ("Built" for S, "In use" for M, "Designed, not built" for D, and "Built" or "Not built yet" for P), found (see FOUND IN above), patent and files when the rules above call for them, possibleMatch when you are not sure, and createdAt (ISO now).
 - In a date, text is "13 Mar 2026", "On or before 2 Oct 2026", a range I gave, or "Confirm". url is the record link, or "" when there is none. label is the neutral link text, or where the record is kept when there is no link.
 - settings/lists: found (a list of short lines for "Found, but not listed as inventions"), counsel (a list of {label, question}; each label is a few words, and each question names the companies and item IDs involved and states what to settle; an empty list if there are none), and sources (the sources searched, any that could not be reached, and how far back the chat search went).
@@ -131,7 +144,7 @@ If I said yes to design documents in Step 1, create one for each item marked In 
 
 Do this without asking me. Create a scheduled task named "Inventions Tracker Updates" that runs on the schedule I chose in Step 1 (on the 1st of each month, on my chosen weekday, or every day; for manual only, on the 1st of each month, when it only checks for a new version), mid-morning in my time zone, on a minute that is not on the hour or half hour (10:17, not 10:00), with push notifications on. Use update.txt from Step 0 as its instructions, with every {{PAGE_URL}} replaced by my page link and every {{TIMEZONE}} by my time zone. Give it access to my artifact data, the scheduled-tasks connector, past-chat search and the Claude Docs connector, plus the Google Drive and Gmail connectors only if I allowed them in Step 1. Turn off every other connector for this task.
 
-Write the task ID to my page as document "settings/tasks": {update: the task ID}. The page's Update now button uses it. Also write document "settings/update": {installed: "2.13.0"}.
+Write the task ID to my page as document "settings/tasks": {update: the task ID}. The page's Update now button uses it. Also write document "settings/update": {installed: "2.14.0"}.
 
 Tell me in one line how often Claude will scan for new items, that I can change it or scan any time from my page, that I get a notification when there is something to look at, and that I install a new version by opening my page and clicking Update now.
 
@@ -157,7 +170,7 @@ Follow this when I already have a Prior Inventions page built from the download 
 1. Find my page: list my artifacts and use the web page whose title ends in "Prior Inventions" or "Inventions Tracker". If there is more than one, ask me which. Read its settings/main, settings/tasks and settings/update.
 2. Publish a new version of that page from files, as in Step 3, keeping its title and its current capabilities. If the page does not yet declare the assets capability, read its declaration and declare it again with assets added and everything else unchanged. Do not create a new artifact.
 3. If settings/tasks has an update task ID and that scheduled task still exists, replace its instructions with update.txt from Step 0, with {{PAGE_URL}} replaced by my page link and {{TIMEZONE}} by the timezone in settings/main, using update_trigger. Keep its name and schedule. If there is no task, do Step 8.
-4. Update settings/update: installed "2.13.0", keeping its other fields.
+4. Update settings/update: installed "2.14.0", keeping its other fields.
 5. If I have a saved skill of my own named prior-inventions-keep-current, tell me in one sentence that the plugin now includes the same skill, and that I can remove my own copy so the two do not both answer.
 6. Tell me in one or two sentences that my page now runs from the plugin and that my list did not change, with the page link.
 

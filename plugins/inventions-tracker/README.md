@@ -4,6 +4,8 @@ Employment and contractor agreements often ask you to list what you built on you
 
 It also keeps a separate record of what you build for an employer or client. Those items never go on the Exhibit. They go on the Impact Report, which shows what you built in a quarter, how many people use it, and the time and money it gives back, with hours marked as estimated or measured. Claude proposes how many people use each item from your own emails, chats and documents, and nothing counts until you confirm it. It never reads usage logs or records when or how long anyone worked. At the end of each quarter, Claude drafts the report's summary for you to review, and you download it as a Word file or PDF.
 
+Work builds usually happen in an employer's Claude account, so you can set up a separate tracker there. Keep the two apart: a personal tracker on your own account and computer, a work tracker on your employer's. The work tracker imports the Prior Inventions Exhibit you gave your employer as read-only records, so each work build can show the prior invention it builds on, with both sets of dates. If you want to build one of your prior inventions for your employer, Build for work account in your personal tracker downloads a build file that describes it, without your source code, and Claude builds a fresh version in the work account. Nothing ever moves from a work tracker back to a personal one.
+
 ## How to use it
 
 After you add the plugin, start a new chat and type "Set up my Inventions Tracker." Claude asks seven short questions, looks through your work, publishes your Inventions Tracker page and sends you the link. You need a paid Claude plan for the scheduled looks for new items.

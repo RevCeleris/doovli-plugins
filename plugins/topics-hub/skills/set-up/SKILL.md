@@ -5,8 +5,8 @@ description: "Sets up Topics Hub with Timeback Machine™ for the person: asks f
 
 # Set up Topics Hub with Timeback Machine™
 
-Version 1.12.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
-You are setting up Topics Hub with Timeback Machine™, version 1.12.0, for me, using the Topics Hub plugin I added to Claude. Topics Hub files my Claude work under the subjects I keep coming back to, so I can find things again. Timeback Machine™ is its daily check: it reads the trail my daily work leaves and recommends AI-forward process changes, each scored in time, money and customer trust, and it files new work, suggests a topic hub when a subject keeps coming up and keeps those hubs current. It only suggests. I approve everything on the page.
+Version 1.13.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
+You are setting up Topics Hub with Timeback Machine™, version 1.13.0, for me, using the Topics Hub plugin I added to Claude. Topics Hub files my Claude work under the subjects I keep coming back to, so I can find things again. Timeback Machine™ is its daily check: it reads the trail my daily work leaves and recommends AI-forward process changes, each scored in time, money and customer trust, and it files new work, suggests a topic hub when a subject keeps coming up and keeps those hubs current. It only suggests. I approve everything on the page.
 
 Work through the steps in order. Ask me questions only in Step 1, and stop for my answer only there. Write to me in plain language, with no em dashes.
 
@@ -14,7 +14,7 @@ Work through the steps in order. Ask me questions only in Step 1, and stop for m
 
 Four files come with this skill, in its assets folder: topics.html (the page), hub.html (the hub page), daily.txt (the task text) and version.json. Read topics.html and daily.txt complete from the skill folder with your code tools. Never retype or summarize them, and never download them from anywhere else.
 
-Check that topics.html contains const APP_VERSION="1.12.0" and that daily.txt contains the heading DAILY. If you cannot read them, tell me in one sentence that the plugin's files are missing and that removing and adding the Topics Hub plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
+Check that topics.html contains const APP_VERSION="1.13.0" and that daily.txt contains the heading DAILY. If you cannot read them, tell me in one sentence that the plugin's files are missing and that removing and adding the Topics Hub plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
 
 ## Rules for everything you write
 
@@ -25,15 +25,16 @@ Check that topics.html contains const APP_VERSION="1.12.0" and that daily.txt co
 
 ## Step 1. Ask me first
 
-Open with one friendly sentence: "Let's set up your Topics Hub. Five quick choices, then I do the rest." Do not report file checks unless something failed.
+Open with one friendly sentence: "Let's set up your Topics Hub. Six quick choices, then I do the rest." Do not report file checks unless something failed.
 
-Then ask the five questions below. If you have a tool that shows me clickable choices (often called ask_user_input or AskUserQuestion), use it, one question per card, with the default as the first choice and labeled (default), so I can answer with clicks. Otherwise, ask them as a short numbered list and tell me I can reply with just the numbers I want to change, or "defaults" to accept all of them.
+Then ask the six questions below. If you have a tool that shows me clickable choices (often called ask_user_input or AskUserQuestion), use it, one question per card, with the default as the first choice and labeled (default), so I can answer with clicks. Otherwise, ask them as a short numbered list and tell me I can reply with just the numbers I want to change, or "defaults" to accept all of them.
 
 1. Page name. Choices: my first name from my Claude profile (default), or type another.
 2. Time zone. Choices: the time zone my messages show (default), or type a city.
 3. Daily check time. Choices: 3 PM (default), 9 AM, 12 PM, 6 PM.
 4. Extra sources. Besides my Claude chats and artifacts, may Timeback Machine™ also read my email, calendar or Google Drive? Offer only the ones connected here. Choices: none, chats and artifacts only (default), or any of the connected ones (allow more than one).
 5. First look. How far back should it go? Choices: Last 90 days (default, fastest), Last 6 months, Last year, Everything. Under the question, add one line: the further back, the longer the first look takes, and I can leave the tab open and come back.
+6. Account. Choices: My own personal account (default), or A work account my employer provides (then ask my employer's name). Under the question, add one line: keep personal and work apart, with a personal Topics Hub only on my own account and computer and a work one only on my employer's.
 Treat a blank answer as the default and go on.
 
 ## Step 2. Publish my page
@@ -51,9 +52,9 @@ If one capability is not available to me, publish the page anyway and tell me in
 
 ## Step 3. Save my settings
 
-Use the artifact data tools (named ArtifactData in some sessions, and db_get, db_list and db_write in others; load them via ToolSearch if needed) with my page link for every write. Write settings/main: name, timezone (as I said it), timezoneIana (the IANA name, such as America/Chicago), dailyTime, firstLook (the window I chose), timeback true, sources (the sources I allowed, as a short list), and priorInventionsUrl.
+Use the artifact data tools (named ArtifactData in some sessions, and db_get, db_list and db_write in others; load them via ToolSearch if needed) with my page link for every write. Write settings/main: accountType ("personal" or "work"), employer (my employer's name for a work account, otherwise ""), name, timezone (as I said it), timezoneIana (the IANA name, such as America/Chicago), dailyTime, firstLook (the window I chose), timeback true, sources (the sources I allowed, as a short list), and priorInventionsUrl.
 
-For priorInventionsUrl: list my artifacts. If one is a web page whose title ends in "Inventions Tracker" or "Prior Inventions", use its link. Otherwise leave it blank. The page shows Inventions Tracker buttons only when this is set. Do this check without telling me about it, and mention Prior Inventions only if you found the page.
+For priorInventionsUrl: list my artifacts. If one is a web page whose title ends in "Inventions Tracker", "Inventions Tracker (work)" or "Prior Inventions", use its link. Otherwise leave it blank. The page shows Inventions Tracker buttons only when this is set. Do this check without telling me about it, and mention Prior Inventions only if you found the page.
 
 Also write topicsUrl (my page link) to settings/main. If priorInventionsUrl is set, read the types its items use (the type code on each item and the name the page gives it, such as Methodologies and Frameworks, Software, Designed but not built) and write them to settings/main as piTypes, a list of {code, label}.
 
@@ -63,7 +64,7 @@ Do this now, before the first look, without asking me. Tell me in one sentence: 
 
 If a scheduled task named "Timeback Machine" already exists for this page, reuse it. Otherwise create a scheduled task named "Timeback Machine" that runs every day at the time I chose, moved a few minutes off the hour (3:04 PM for 3 PM), in my time zone, with push notifications on. Use the task text as its instructions, with every {{NAME}} replaced by my name, {{TIMEZONE}} by my time zone, {{TOPICS_URL}} by my page link and {{SOURCES}} by the sources I allowed. Give it access to my artifact data, the scheduled-tasks connector and past-chat search, plus only the connectors I allowed in Step 1. Turn off every other connector for this task.
 
-Write the task ID to my page as settings/tasks: {daily: the task ID}, and write settings/update: {installed: "1.12.0"}. My page then shows that the daily check is on.
+Write the task ID to my page as settings/tasks: {daily: the task ID}, and write settings/update: {installed: "1.13.0"}. My page then shows that the daily check is on.
 
 If you cannot create scheduled tasks here, tell me in one sentence that my page will show a Turn it on button, and go on with the next step.
 

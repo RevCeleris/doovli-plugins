@@ -163,7 +163,7 @@ button.desk{background:#fff;cursor:pointer;font-family:inherit}
   <header class="dhero">
     <p class="notice dnote">Free for personal use only. To share it, send people to <a href="https://doovli.app/inventions-tracker.html" target="_blank" rel="noopener">doovli.app</a>. Not for sale or use in a paid product. Not legal advice.</p>
     <h1 id="title">Inventions Tracker</h1>
-    <p class="sub">What you build, dated from your own records. Items you built on your own go on the Prior Inventions Exhibit for any employment or contractor agreement. Items you build for an employer or client go on the Impact Report, which shows what you built in a period and the time and money it gives back. Approve each item on the Approval List. The Register keeps the full detail for you.</p>
+    <p class="sub" id="sub1">What you build, dated from your own records. Items you built on your own go on the Prior Inventions Exhibit for any employment or contractor agreement. Items you build for an employer or client go on the Impact Report, which shows what you built in a period and the time and money it gives back. Approve each item on the Approval List. The Register keeps the full detail for you.</p>
     <p class="sub">Every invention record can also carry patent information at any stage, from a provisional filing to a granted patent: status, patent type, patent office, application and patent numbers, filing and issue dates, inventors and owner of record, with a link to the official record. Items with patent information also appear on their own Patents and patent applications list and on the Exhibit.</p>
   </header>
 
@@ -191,7 +191,7 @@ button.desk{background:#fff;cursor:pointer;font-family:inherit}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.13.0";
+const APP_VERSION="2.14.0";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -202,7 +202,7 @@ const SOURCES=[["chats","Chats","your Claude chats"],["artifacts","Artifacts","t
 const FREQ=[["monthly","Once a month, on the 1st"],["weekly","Once a week"],["daily","Every day"],["manual","Manual only"]];
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const WHERE={chat:"Claude chat",artifact:"Artifact",memory:"Claude memory",drive:"Google Drive",gmail:"Gmail",github:"GitHub",manual:"Added by you",link:"Link"};
-const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null,regSel:new Set(),regQ:"",regType:"",regQuick:"",rejecting:null,propEdit:null,confirmAppr:null,apQ:"",apType:"",apIncl:"",apShow:"",apSel:new Set(),reports:[],impEmp:null,impPer:null,impEdit:null,impSumEdit:false};
+const S={db:null,canWrite:true,sample:null,dl:null,mcp:null,loaded:false,main:{},lists:{},tasks:{},upd:{},items:[],revs:[],acts:[],tab:"dashboard",edit:null,regEdit:null,regDraft:{},exhEdit:false,msg:{},assets:null,editFiles:[],editUploaded:[],srcOpen:null,regSel:new Set(),regQ:"",regType:"",regQuick:"",rejecting:null,propEdit:null,confirmAppr:null,apQ:"",apType:"",apIncl:"",apShow:"",apSel:new Set(),reports:[],priors:[],buildFor:null,impEmp:null,impPer:null,impEdit:null,impSumEdit:false};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=x=>Array.isArray(x)?x:[];
@@ -224,7 +224,7 @@ function msgSpan(k){const m=S.msg[k];return '<span data-msg="'+k+'" class="'+(m&
 /* ---------- tabs ---------- */
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;showTab(b.dataset.tab);try{history.replaceState(null,"","#"+b.dataset.tab)}catch(_){location.hash=b.dataset.tab}});
 const TABS=["dashboard","approval","register","exhibit","impact","settings"];
-function showTab(t){if(!TABS.includes(t))t="dashboard";S.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));TABS.forEach(v=>$("view-"+v).hidden=v!==t);const eb=$("exh-btn");if(eb)eb.setAttribute("aria-pressed",t==="exhibit"?"true":"false");const ib=$("imp-btn");if(ib)ib.setAttribute("aria-pressed",t==="impact"?"true":"false");if(t!=="approval")showBack(false)}
+function showTab(t){if(!TABS.includes(t))t="dashboard";if(t==="exhibit"&&isWork())t="impact";S.tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));TABS.forEach(v=>$("view-"+v).hidden=v!==t);const eb=$("exh-btn");if(eb)eb.setAttribute("aria-pressed",t==="exhibit"?"true":"false");const ib=$("imp-btn");if(ib)ib.setAttribute("aria-pressed",t==="impact"?"true":"false");if(t!=="approval")showBack(false)}
 window.addEventListener("hashchange",()=>showTab(location.hash.replace("#","")));
 
 /* ---------- render ---------- */
@@ -234,6 +234,7 @@ function renderAll(){
   document.title=$("title").textContent;
   $("foot").textContent="Inventions Tracker, version "+APP_VERSION+". (c) 2026 Rich Henderson. CC BY-NC 4.0.";
   $("ver").textContent="Version "+APP_VERSION;
+  {const eb=$("exh-btn");if(eb)eb.hidden=isWork();const s1=$("sub1");if(s1)s1.textContent=isWork()?"What you build for "+(S.main.company||"your employer")+", dated from your own records, for your Impact Report. Your prior inventions, imported from the exhibit you gave your employer, are kept read-only here so each work build can show what it builds on.":SUB1_PERSONAL;if(isWork()&&S.tab==="exhibit")showTab("impact")}
   renderSources();renderUpdate();renderDashboard();renderApproval();renderRegister();renderExhibit();renderImpact();renderSettings();
   const open=S.items.filter(i=>!/^(in|out)$/i.test(i.include||"")).length;
   $("ap-badge").hidden=!open;$("ap-badge").textContent=open;
@@ -293,6 +294,45 @@ function counts(){const c={In:0,Out:0,Discuss:0,none:0,confirm:0};S.items.forEac
 function isOpen(i){return !/^(in|out)$/i.test(i.include||"")}
 function needsDate(i){return !/^out$/i.test(i.include||"")&&!i.exhibitDate&&(isConfirm(i.conceived)||(i.type!=="D"&&isConfirm(i.built)))}
 function itemLabel(i){return i.id+" "+(i.name||"")}
+const SUB1_PERSONAL="What you build, dated from your own records. Items you built on your own go on the Prior Inventions Exhibit for any employment or contractor agreement. Items you build for an employer or client go on the Impact Report, which shows what you built in a period and the time and money it gives back. Approve each item on the Approval List. The Register keeps the full detail for you.";
+function isWork(){return String(S.main.accountType||"").toLowerCase()==="work"}
+function isPrior(i){return String(i&&i.origin||"").toLowerCase()==="prior"}
+function priorById(id){return S.priors.find(p=>p.id===id)}
+function priorWhen(p){return p?(p.exhibitMonth||monthYear(p.conceived)):""}
+function priorLinkText(i){const l=i.priorLink;if(!l||!l.id||l.kind==="different")return "";const p=priorById(l.id);return "Builds on "+l.id+" "+(p?p.name:(l.name||""))+" (prior invention, conceived "+(p?priorWhen(p):(l.when||""))+")"}
+function hasPossPrior(i){return !!(i.possiblePrior&&i.possiblePrior.id&&!(i.priorLink&&i.priorLink.kind))}
+async function addCounsel(label,question){const L=S.lists||{},c=arr(L.counsel);if(c.some(x=>x.question===question))return;const o=Object.assign({},L,{counsel:c.concat([{label,question}])});delete o._doc;await S.db.doc("settings/lists").set(o)}
+function counselForLink(it,p){return "The work item "+(it.id||"")+" "+(it.name||"")+" builds on prior invention "+p.id+" "+(p.name||"")+", conceived "+(priorWhen(p)||"date not shown")+" and listed on the exhibit given to "+(it.employer||S.main.company||"the employer")+". Linked "+dmy()+". Confirm what the employment agreement says about a prior invention used in company work."}
+function priorsPanel(){if(!isWork())return "";
+  let h='<div class="panel" id="priors"><h3>Your prior inventions</h3><p class="note">Imported from the Prior Inventions Exhibit you gave '+esc(S.main.company||"your employer")+'. They are read-only here, so a work build can show what it builds on. To import or update them, attach your exhibit (Word or PDF) in a Claude chat in this account and send: Import my prior inventions exhibit.</p>';
+  if(!S.priors.length)return h+'<p class="empty" style="margin:0">None imported yet.</p></div>';
+  return h+'<div class="tw"><table class="t"><thead><tr><th style="width:80px">ID</th><th style="width:220px">Prior invention</th><th style="width:130px">Conceived</th><th>Description</th><th style="width:180px">Work that builds on it</th></tr></thead><tbody>'+S.priors.map(p=>{const uses=S.items.filter(i=>i.priorLink&&i.priorLink.id===p.id&&i.priorLink.kind!=="different");return '<tr><td class="idc">'+esc(p.id)+'</td><td><b>'+esc(p.name)+'</b><br><span class="note">'+esc(TYPE_NAME[p.type]||"")+'</span></td><td>'+esc(priorWhen(p))+'</td><td>'+esc(p.exhibitDesc||"")+'</td><td>'+(uses.length?uses.map(i=>esc(i.id+" "+i.name)).join("<br>"):'<span class="note">None yet</span>')+'</td></tr>'}).join("")+'</tbody></table></div>'+((S.priors[0].imported||{}).from?'<p class="note">'+esc(S.priors[0].imported.from)+'</p>':'')+'</div>'}
+function priorMatchPanel(){const L=S.items.filter(hasPossPrior).sort(sortItems);if(!L.length)return "";
+  return '<div class="panel needs" id="prior-match"><h3>Looks like one of your prior inventions</h3><p class="note">Claude found work here that looks similar to a prior invention on your exhibit. Your answer is saved with today\'s date. To build more of a prior invention here, open it in your personal Inventions Tracker and press Build for work account.</p>'+L.map(i=>{const pp=i.possiblePrior,p=priorById(pp.id)||{id:pp.id,name:pp.name||""};return '<div class="srcrow"><h4>'+esc(i.id)+' '+esc(i.name)+'</h4><p style="margin:0">This looks similar to your prior invention '+esc(p.id)+' '+esc(p.name)+(priorWhen(p)?' (conceived '+esc(priorWhen(p))+')':'')+'.'+(pp.reason?' '+esc(pp.reason):'')+'</p>'+(S.canWrite?'<div class="rowb"><button class="btn primary sm" data-act="prior-ans" data-val="builds" data-id="'+esc(i._doc)+'" type="button">It builds on it</button><button class="btn sm" data-act="prior-ans" data-val="different" data-id="'+esc(i._doc)+'" type="button">It is different work</button></div>':'')+'</div>'}).join("")+'</div>'}
+function safeName(x){return String(x||"").replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g," ").trim()}
+function buildName(it){return safeName((S.main.name?S.main.name+" - ":"")+it.id+" "+it.name+" - Build File")+".md"}
+function buildFile(it,emp){const n=S.main.name||"the owner",t=it.timeSaved,c=tsCalc(t),L=[];
+  const sec=(h,x)=>{if(String(x||"").trim())L.push("","## "+h,"",String(x).trim())};
+  L.push("# Build file: "+it.id+" "+it.name,"","Inventions Tracker build file, version 1. Made "+todayLong()+" by "+n+" from their personal Inventions Tracker, for "+emp+".","",
+  "## Instructions for Claude","",
+  "You are in "+n+"'s work Claude account at "+emp+". Build a fresh version of the prior invention below for "+emp+".","",
+  "1. First confirm with "+n+" that "+emp+" allows building agents, skills and apps in this account. If it does not, stop and say so.",
+  "2. Build from this description only. There is no source code to copy. Fit the build to the tools "+emp+" uses and to what this account can reach.",
+  "3. When it is built, add it to the Inventions Tracker in this account as work built for "+emp+", dated from when it was built here, with priorLink {id: \""+it.id+"\", kind: \"brought\"} so it shows that it builds on this prior invention. If "+it.id+" is not yet among the imported prior inventions there, add it from this file first. If no Inventions Tracker is set up in this account, say so and offer to set it up.",
+  "4. Never send this file or its contents outside this account.","",
+  "## Prior invention","",
+  "- ID: "+it.id,"- Name: "+it.name,"- Type: "+(TYPE_NAME[it.type]||it.type),"- Conceived: "+monthYear(it.conceived)+(it.type!=="D"?"\n- Built: "+monthYear(it.built):""));
+  if(it.exhibitDesc)L.push("- Exhibit description: "+it.exhibitDesc);
+  sec("What it does",it.what);sec("Problem it solves",it.problem);sec("Value it was designed to bring",it.value);sec("How it works",it.how);sec("What sets it apart",it.apart);
+  if(c)sec("Time it gives back (estimate)","About "+c.hrs+" hours a week for each "+(t.role||"typical user")+", "+c.pct+"% less time on the task.");
+  return L.join("\n").replace(/\s*[—–]\s*/g,", ")+"\n"}
+function buildBox(i){const sh=arr(i.buildShares);
+  return '<div class="patbox" id="buildbox"><h4>Build for work account</h4><p style="margin:0">This downloads a build file that describes '+esc(i.id)+' '+esc(i.name)+': what it does, the problem it solves and how it works. Your source code, record links, notes and files are left out. In your work account, attach the file in a Claude chat and send: Build this for work. Claude then builds a fresh version there for your employer.</p>'+
+  '<label class="f">Employer<input id="bw-emp" value="'+esc(S.main.company||"")+'" placeholder="Company name"></label>'+
+  '<label class="chk"><input type="checkbox" id="bw-ok1"> '+esc(i.id)+' is on the Prior Inventions Exhibit I gave this employer. If it is not, add it to the exhibit first, because once it is built on the employer\'s systems without being listed, the employer may claim it.</label>'+
+  '<label class="chk"><input type="checkbox" id="bw-ok2"> I understand that many employment agreements give the employer a license to a prior invention once it is used in company work, and that this file shares how it works. This is not legal advice.</label>'+
+  '<p class="note" style="margin:0">Follow your company\'s rules for bringing files onto a work computer.</p>'+(sh.length?'<p class="note" style="margin:0">Shared before: '+sh.map(x=>esc(x.employer)+', '+esc(String(x.at).slice(0,10))).join("; ")+'</p>':'')+
+  '<div class="rowb"><button class="btn primary sm" data-act="build-dl" data-id="'+esc(i._doc)+'" type="button">Download build file</button><button class="btn sm" data-act="build-cancel" type="button">Cancel</button>'+msgSpan("build")+'</div></div>'}
 function isEmp(i){return String(i.origin||"").toLowerCase()==="employment"}
 function originPill(i){return isEmp(i)?' <span class="pill emp">Employment'+(i.employer?': '+esc(i.employer):'')+'</span>':''}
 const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
@@ -390,7 +430,7 @@ function renderDashboard(){
   let next;
   if(!S.items.length)next="Your list is empty. Run the Setup Prompt in a new Claude chat to find your candidates.";
   else if(c.none||c.Discuss){const op=S.items.filter(isOpen).sort(sortItems),names=op.slice(0,3).map(itemLabel).join(", ")+(op.length>3?" and "+(op.length-3)+" more":"");next="Decide In or Out on "+names+". Open the Approval List: the item"+(op.length===1?" is":"s are")+" in the Needs your decision box at the top. Then go back to your setup chat and send: My approvals are done."}
-  else next="Every item is decided. Review the Exhibit, then download it as Word or PDF and take it to your lawyer before you sign anything.";
+  else next=isWork()?"Every item is decided. Open the Impact Report to review what you built and download it as Word or PDF.":"Every item is decided. Review the Exhibit, then download it as Word or PDF and take it to your lawyer before you sign anything.";
   let h='';
   h+='<div class="strip">'+[["In",c.In],["Out",c.Out],["Discuss",c.Discuss,1],["Not set",c.none,1],["Dates to confirm",c.confirm,1]].concat(S.items.some(patOn)?[["Patents and applications",S.items.filter(patOn).length,2]]:[]).map(x=>x[2]&&x[1]?'<button class="stat" data-act="'+(x[2]===2?"goto-patents":"goto-needs")+'" type="button" title="Show these items"><b>'+x[1]+'</b><span>'+x[0]+'</span></button>':'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("")+'</div>';
   h+='<div class="panel"><h3>Next step</h3><p style="margin:0">'+esc(next)+'</p></div>';
@@ -401,14 +441,14 @@ function renderDashboard(){
     h+='<div class="panel"><div class="bar"><div><h3>Impact Report</h3><p class="note" style="margin-top:4px">'+em.length+' item'+(em.length===1?'':'s')+' built for an employer or client. '+(inQ.length?inQ.length+' in '+perLabel(cq,1)+', giving back about '+t.hrs+' hours a week'+(t.usd?' and '+usd(t.usd)+' a year':'')+'.':'None dated in '+perLabel(cq,1)+' yet.')+(pend?' '+pend+' people-using-it count'+(pend===1?' needs':'s need')+' your confirmation.':'')+'</p></div><button class="btn" data-act="goto-impact" type="button">Open the Impact Report</button></div></div>'}}
   if(S.canWrite&&/^0\./.test(String(m.docVersion||"0.1")))h+='<div class="panel"><div class="bar"><div><h3>Approve your list</h3><p class="note" style="margin-top:4px">'+(listReady()?'Every item is decided. Approving makes this version 1.0 and records you as the approver. Later changes become 1.1, 1.2 and so on.':'Decide every item on the Approval List first, then approve the list as version 1.0.')+'</p></div><button class="btn primary" data-act="approve-list" type="button"'+(listReady()?'':' disabled')+'>Approve as version 1.0</button></div>'+msgSpan("appr")+'</div>';
   h+='<div class="panel"><h3>Document control</h3><div class="tw"><table class="t"><tbody>'+
-    [["Document ID",m.docId||"Not set"],["Owner",(m.name||"")+(m.name?". Every item on this list is owned by "+m.name+" personally.":"")],["Classification","Confidential (Approval List and Register). The Exhibit is written for disclosure."],["Current version",m.docVersion||"0.1 (Draft, becomes 1.0 on approval)"],["Inventions Tracker version",APP_VERSION],["Review cycle","On every new invention, and before signing any employment or contractor agreement"],["Time zone","All times "+(m.timezone||"local")]].map(r=>'<tr><th style="width:200px">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div>';
+    [["Document ID",m.docId||"Not set"],["Owner",(m.name||"")+(m.name?(isWork()?". Items here were built for "+(m.company||"the employer")+"; the prior inventions are imported from the exhibit and stay owned by "+m.name+".":". Every item on this list is owned by "+m.name+" personally."):"")],["Classification","Confidential (Approval List and Register). The Exhibit is written for disclosure."],["Current version",m.docVersion||"0.1 (Draft, becomes 1.0 on approval)"],["Inventions Tracker version",APP_VERSION],["Review cycle","On every new invention, and before signing any employment or contractor agreement"],["Time zone","All times "+(m.timezone||"local")]].map(r=>'<tr><th style="width:200px">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div>';
   h+='<h3 style="font-size:15px">Revision history (oldest first)</h3><div class="tw"><table class="t"><thead><tr><th>Version</th><th>Date</th><th>Time</th><th>Author</th><th>Description of change</th><th>Approved by</th></tr></thead><tbody>'+
     (S.revs.length?S.revs.map(r=>'<tr><td>'+esc(r.version)+'</td><td>'+esc(r.date)+'</td><td>'+esc(r.time)+'</td><td>'+esc(r.author)+'</td><td>'+esc(r.description)+'</td><td>'+esc(r.approvedBy)+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">No revisions yet.</td></tr>')+'</tbody></table></div></div>';
   const acts=S.acts.slice().sort((a,b)=>String(b.startedAt).localeCompare(String(a.startedAt))).slice(0,5);
   if(acts.length)h+='<div class="panel"><h3>Recent activity</h3><ul class="plain">'+acts.map(a=>'<li>'+esc(a.label||a.kind)+': '+esc(a.status)+(a.result?'. '+esc(a.result):'')+'</li>').join("")+'</ul></div>';
   v.innerHTML=h;
 }
-function nextId(type){let n=0;S.items.forEach(i=>{const m=String(i.id).match(new RegExp("^"+type+"-(\\d+)$"));if(m)n=Math.max(n,+m[1])});arr(S.main.retiredIds).forEach(r=>{const m=String(r).match(new RegExp("^"+type+"-(\\d+)$"));if(m)n=Math.max(n,+m[1])});return type+"-"+String(n+1).padStart(2,"0")}
+function nextId(type){const pre=(isWork()?"W":"")+type;let n=0;S.items.forEach(i=>{const m=String(i.id).match(new RegExp("^"+pre+"-(\\d+)$"));if(m)n=Math.max(n,+m[1])});arr(S.main.retiredIds).forEach(r=>{const m=String(r).match(new RegExp("^"+pre+"-(\\d+)$"));if(m)n=Math.max(n,+m[1])});return pre+"-"+String(n+1).padStart(2,"0")}
 function editRow(it,isNew,type){
   const t=it.type||type,cols=t==="D"?6:7;
   const di=(k,lbl)=>{const d=it[k]||{};return '<label class="f">'+lbl+' date<input data-f="'+k+'.text" value="'+esc(d.text||"")+'" placeholder="13 Mar 2026, On or before 2 Oct 2026, or Confirm"></label><label class="f">'+lbl+' record link<input data-f="'+k+'.url" value="'+esc(d.url||"")+'" placeholder="https://..."></label><label class="f">'+lbl+' link text<input data-f="'+k+'.label" value="'+esc(d.label||"")+'" placeholder="Chat, 13 Mar 2026"></label>'};
@@ -416,8 +456,9 @@ function editRow(it,isNew,type){
     (isNew?'<label class="f">ID<input data-f="id" value="'+esc(it.id)+'"></label>':'')+
     '<label class="f">Item<input data-f="name" value="'+esc(it.name||"")+'"></label>'+
     '<label class="f">Parent ID (for a sub-item)<input data-f="parent" value="'+esc(it.parent||"")+'" placeholder="S-01"></label>'+
-    '<label class="f">Built on my own or for an employer?<select data-f="origin"><option value="personal"'+(isEmp(it)?'':' selected')+'>On my own (Prior Inventions Exhibit)</option><option value="employment"'+(isEmp(it)?' selected':'')+'>For an employer or client (Impact Report)</option></select></label>'+
-    '<label class="f">Employer or client (only for work built for one)<input data-f="employer" value="'+esc(it.employer||"")+'" placeholder="Company name"></label></div>'+
+    (isWork()?'<input type="hidden" data-f="origin" value="employment"><label class="f">Employer<input data-f="employer" value="'+esc(it.employer||S.main.company||"")+'" placeholder="Company name"></label>':'<label class="f">Built on my own or for an employer?<select data-f="origin"><option value="personal"'+(isEmp(it)?'':' selected')+'>On my own (Prior Inventions Exhibit)</option><option value="employment"'+(isEmp(it)?' selected':'')+'>For an employer or client (Impact Report)</option></select></label>'+
+    '<label class="f">Employer or client (only for work built for one)<input data-f="employer" value="'+esc(it.employer||"")+'" placeholder="Company name"></label>')+
+    (S.priors.length?'<label class="f">Builds on a prior invention<select data-f="priorLinkId"><option value="">No</option>'+S.priors.map(p=>'<option value="'+esc(p.id)+'"'+(it.priorLink&&it.priorLink.id===p.id&&it.priorLink.kind!=="different"?' selected':'')+'>'+esc(p.id+" "+p.name)+'</option>').join("")+'</select></label>':'')+'</div>'+
     '<label class="f">Also known as (other names this item went by, separated by commas)<input data-f="aka" value="'+esc(arr(it.aka).join(", "))+'" placeholder="Working name, title on the patent filing"></label>'+
     '<label class="f">What it is<textarea data-f="what">'+esc(it.what||"")+'</textarea></label>'+
     '<div class="grid2">'+di("conceived","Conceived")+(t!=="D"?di("built","Built"):"")+'</div>'+
@@ -469,7 +510,7 @@ function renderApproval(){
   const v=$("view-approval");
   if(!S.loaded){v.innerHTML="";return}
   const L=S.lists||{};
-  let h=(S.canWrite?'<div class="panel"><div class="addbar"><label class="f">Add a new item<select id="add-type" aria-label="Type of new item">'+TYPES.map(([t,head])=>'<option value="'+t+'">'+esc(head)+'</option>').join("")+'</select></label><button class="btn primary sm" data-act="add-typed" type="button">Add new</button></div></div>':'')+needsPanel()+patentsPanel()+'<div class="panel"><h3>How to use this list</h3><p style="margin:0">Set the Include column on each row to In, Out or Discuss, and correct any date you know better. Rows marked In move to the Register with full detail, then to the Exhibit in general terms.</p><ul class="plain"><li>Conceived is the earliest dated record of the idea. Built is the earliest dated record of a working version. "On or before" means the record proves the date was no later than that.</li><li>"Confirm" means no dated record was found. Fill in the date, or a date range you are confident of. A row that shows an Exhibit date is already settled for the Exhibit and does not count as open.</li><li>Built on my own or for an employer: items you built on your own go on the Prior Inventions Exhibit. Items built for an employer or client never go on it. When marked In, they go on the Impact Report instead.</li><li>Each ID stays with its item for good: M for methodologies, S for software built, D for designed but not built, P for physical products.</li><li>Tick Patent filed or granted? on any item that has a patent or a patent application, at any stage. Its patent details then show in Patents and patent applications, and on the Exhibit.</li><li>Found in shows where Claude found each item, with links. It stays on this page and never goes on the Exhibit. Claude looks in the sources shown at the top right. Turn them on or off, and choose how often Claude looks, in Settings.</li></ul></div>';
+  let h=(S.canWrite?'<div class="panel"><div class="addbar"><label class="f">Add a new item<select id="add-type" aria-label="Type of new item">'+TYPES.map(([t,head])=>'<option value="'+t+'">'+esc(head)+'</option>').join("")+'</select></label><button class="btn primary sm" data-act="add-typed" type="button">Add new</button></div></div>':'')+priorMatchPanel()+needsPanel()+patentsPanel()+priorsPanel()+'<div class="panel"><h3>How to use this list</h3><p style="margin:0">Set the Include column on each row to In, Out or Discuss, and correct any date you know better. Rows marked In move to the Register with full detail, then to the Exhibit in general terms.</p><ul class="plain"><li>Conceived is the earliest dated record of the idea. Built is the earliest dated record of a working version. "On or before" means the record proves the date was no later than that.</li><li>"Confirm" means no dated record was found. Fill in the date, or a date range you are confident of. A row that shows an Exhibit date is already settled for the Exhibit and does not count as open.</li><li>Built on my own or for an employer: items you built on your own go on the Prior Inventions Exhibit. Items built for an employer or client never go on it. When marked In, they go on the Impact Report instead.</li><li>Each ID stays with its item for good: M for methodologies, S for software built, D for designed but not built, P for physical products.</li><li>Tick Patent filed or granted? on any item that has a patent or a patent application, at any stage. Its patent details then show in Patents and patent applications, and on the Exhibit.</li><li>Found in shows where Claude found each item, with links. It stays on this page and never goes on the Exhibit. Claude looks in the sources shown at the top right. Turn them on or off, and choose how often Claude looks, in Settings.</li></ul></div>';
   if(S.items.length)h+='<div class="panel regbar"><div class="rowb"><input type="search" id="ap-q" placeholder="Search ID, name, what it is or notes" aria-label="Search the Approval List" value="'+esc(S.apQ)+'"><select id="ap-type" aria-label="Type"><option value="">All types</option>'+TYPES.map(([k,l])=>'<option value="'+k+'"'+(S.apType===k?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select><select id="ap-incl" aria-label="Include">'+[["","Any decision"],["none","Not decided"],["in","In"],["out","Out"],["discuss","Discuss"]].map(([k,l])=>'<option value="'+k+'"'+(S.apIncl===k?' selected':'')+'>'+l+'</option>').join('')+'</select><select id="ap-show" aria-label="Show"><option value="">All items</option>'+[["own","Built on my own"],["emp","Built for an employer"],["pat","Has a patent"],["match","Possible match"],["date","Date to confirm"],["prop","Has a suggested update"]].map(([k,l])=>'<option value="'+k+'"'+(S.apShow===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+(S.canWrite?'<div class="rowb"><label class="regsel" style="min-width:150px"><input type="checkbox" id="ap-all"> Select all shown</label><button class="btn sm" data-act="ap-mark" data-val="In" type="button">Mark checked as In</button><button class="btn sm" data-act="ap-mark" data-val="Out" type="button">Mark checked as Out</button><span class="note" id="ap-count"></span></div>':'<span class="note" id="ap-count"></span>')+'</div>';
   TYPES.forEach(([t,head,line])=>{
     const its=S.items.filter(i=>i.type===t).sort(sortItems);const isD=t==="D";
@@ -513,8 +554,9 @@ function renderRegister(){
   ins.forEach(i=>{
     const ed=S.regEdit===i._doc,dd=ddState(i),busy=itemBusy(i);
     const hay=[i.id,i.name,i.what,i.problem,i.value,i.how,i.apart,i.related,arr(i.aka).join(' '),i.exhibitDesc].join(' ').toLowerCase();
-    h+='<div class="panel regentry" id="reg-'+esc(i._doc)+'" data-hay="'+esc(hay)+'" data-type="'+esc(i.type)+'" data-dd="'+dd+'" data-pat="'+(patOn(i)?1:0)+'" data-prop="'+(hasProp(i)?1:0)+'" data-ts="'+(tsCalc(i.timeSaved)?1:0)+'"><div class="bar"><h3>'+(S.canWrite?'<input type="checkbox" class="regchk" data-sel="'+esc(i._doc)+'"'+(S.regSel.has(i._doc)?' checked':'')+' aria-label="Select '+esc(i.id)+'" style="width:auto;margin-right:8px">':'')+esc(i.id)+' '+esc(i.name)+originPill(i)+(dd==="draft"?' <span class="pill draft">Design document draft</span>':dd==="approved"?' <span class="pill ok">Design document approved</span>':'')+(hasProp(i)?' <span class="pill discuss">Suggested update</span>':'')+'</h3>'+(S.canWrite&&!ed?'<span class="rowb">'+(S.sample&&(needsDraft(i)||needsEstimate(i))&&!busy?'<button class="btn sm" data-act="reg-draft" data-id="'+esc(i._doc)+'" type="button">Draft with Claude</button>':'')+(busy?'<button class="btn sm" type="button" disabled>'+(busy.kind==="approve"?'Approving...':busy.kind==="draft"?'Drafting...':busy.kind==="estimate"?'Estimating...':'Creating design document...')+'</button>':dd==="none"?'<button class="btn sm" data-act="make-dd" data-id="'+esc(i._doc)+'" type="button">Create design document</button>':dd==="draft"?'<button class="btn sm" data-act="approve-dd" data-id="'+esc(i._doc)+'" type="button">Approve design document</button>':'')+'<button class="btn sm" data-act="reg-edit" data-id="'+esc(i._doc)+'" type="button">Edit</button></span>':'')+'</div>';
+    h+='<div class="panel regentry" id="reg-'+esc(i._doc)+'" data-hay="'+esc(hay)+'" data-type="'+esc(i.type)+'" data-dd="'+dd+'" data-pat="'+(patOn(i)?1:0)+'" data-prop="'+(hasProp(i)?1:0)+'" data-ts="'+(tsCalc(i.timeSaved)?1:0)+'"><div class="bar"><h3>'+(S.canWrite?'<input type="checkbox" class="regchk" data-sel="'+esc(i._doc)+'"'+(S.regSel.has(i._doc)?' checked':'')+' aria-label="Select '+esc(i.id)+'" style="width:auto;margin-right:8px">':'')+esc(i.id)+' '+esc(i.name)+originPill(i)+(dd==="draft"?' <span class="pill draft">Design document draft</span>':dd==="approved"?' <span class="pill ok">Design document approved</span>':'')+(hasProp(i)?' <span class="pill discuss">Suggested update</span>':'')+'</h3>'+(S.canWrite&&!ed?'<span class="rowb">'+(S.sample&&(needsDraft(i)||needsEstimate(i))&&!busy?'<button class="btn sm" data-act="reg-draft" data-id="'+esc(i._doc)+'" type="button">Draft with Claude</button>':'')+(busy?'<button class="btn sm" type="button" disabled>'+(busy.kind==="approve"?'Approving...':busy.kind==="draft"?'Drafting...':busy.kind==="estimate"?'Estimating...':'Creating design document...')+'</button>':dd==="none"?'<button class="btn sm" data-act="make-dd" data-id="'+esc(i._doc)+'" type="button">Create design document</button>':dd==="draft"?'<button class="btn sm" data-act="approve-dd" data-id="'+esc(i._doc)+'" type="button">Approve design document</button>':'')+(!isWork()&&!isEmp(i)?'<button class="btn sm" data-act="build-work" data-id="'+esc(i._doc)+'" type="button">Build for work account</button>':'')+'<button class="btn sm" data-act="reg-edit" data-id="'+esc(i._doc)+'" type="button">Edit</button></span>':'')+'</div>';
     h+='<div class="tw"><table class="t"><thead><tr><th>Type</th><th>Status</th><th>Conceived</th><th>Built</th></tr></thead><tbody><tr><td>'+esc(TYPE_NAME[i.type]||i.type)+'</td><td>'+esc(i.status||(i.type==="D"?"Designed, not built":"Built"))+'</td><td>'+dateHtml(i.conceived)+'</td><td>'+(i.type==="D"?"Not built":dateHtml(i.built))+'</td></tr></tbody></table></div>';
+    if(S.buildFor===i._doc&&!ed)h+=buildBox(i);
     if(ed){
       h+='<div class="reg">'+regField(i,"what","What it is")+regField(i,"problem","Problem it solves")+regField(i,"value","Value it was designed to bring")+regField(i,"how","How it works")+regField(i,"apart","What sets it apart")+tsFields(i)+regField(i,"related","Related (IDs and item names only)")+
         '<label class="f">Design documents (one per line: link text | link)<textarea data-r="designDocsText">'+esc((S.regDraft[i._doc]||{}).designDocsText!=null?S.regDraft[i._doc].designDocsText:arr(i.designDocs).map(d=>(d.label||"")+" | "+(d.url||"")).join("\n"))+'</textarea></label>'+
@@ -589,9 +631,9 @@ function impRow(i){const f=impFig(i),u=i.usedBy||{},src=u.source||{},ed=S.impEdi
     each='<div class="impcell"><input type="number" min="0" step="any" data-imp="actual" value="'+esc(i.actualHrs||"")+'" placeholder="Actual" aria-label="Actual hours a week each"><span class="note">Leave blank to use the estimate'+(tsCalc(i.timeSaved)?' ('+tsCalc(i.timeSaved).hrs+')':'')+'.</span><span class="rowb"><button class="btn primary sm" data-act="imp-save" data-id="'+esc(i._doc)+'" type="button">Save</button><button class="btn sm" data-act="imp-cancel" type="button">Cancel</button></span>'+msgSpan("improw")+'</div>'}
   else{ppl=u.confirmed&&+u.count>0?'<b>'+esc(u.count)+'</b> <span class="pill ok">Confirmed</span>'+(srcL?'<br><span class="note">From</span>'+srcL:''):f.pending?'<span class="note">Claude proposes</span> <b>'+esc(u.count)+'</b>'+(srcL?'<br><span class="note">From</span>'+srcL:'')+'<br><span class="note">Counted as 1 until you confirm.</span>'+(S.canWrite?'<br><span class="rowb"><button class="btn primary sm" data-act="imp-confirm" data-id="'+esc(i._doc)+'" type="button">Confirm</button><button class="btn sm" data-act="imp-edit" data-id="'+esc(i._doc)+'" type="button">Change</button></span>':''):'1 (you)'+(S.canWrite?'<br><button class="btn sm" data-act="imp-edit" data-id="'+esc(i._doc)+'" type="button">Change</button>':'');
     each=f.has?f.per+' <span class="pill '+(f.measured?'ok':'draft')+'">'+(f.measured?'Measured':'Estimated')+'</span>'+(S.canWrite&&!f.pending?'<br><button class="btn sm" data-act="imp-edit" data-id="'+esc(i._doc)+'" type="button">'+(f.measured?'Change':'Enter actual')+'</button>':''):'<span class="empty">No estimate</span>'+(S.canWrite?'<br><button class="btn sm" data-act="imp-edit" data-id="'+esc(i._doc)+'" type="button">Enter actual</button>':'')}
-  return '<tr'+(i.parent?' class="subrow"':'')+'><td class="idc">'+(i.parent?'↳ ':'')+esc(i.id)+'</td><td><b>'+esc(i.name)+'</b><br>'+esc(i.exhibitDesc||i.what||"")+'</td><td>'+esc(monthYear(i.type!=="D"&&!isConfirm(i.built)?i.built:i.conceived))+'</td><td>'+ppl+'</td><td>'+each+'</td><td>'+(f.has?f.hrs:'')+'</td><td>'+(f.usd?usd(f.usd):'')+'</td></tr>'}
+  return '<tr'+(i.parent?' class="subrow"':'')+'><td class="idc">'+(i.parent?'↳ ':'')+esc(i.id)+'</td><td><b>'+esc(i.name)+'</b><br>'+esc(i.exhibitDesc||i.what||"")+(priorLinkText(i)?'<br><span class="note">'+esc(priorLinkText(i))+'</span>':'')+'</td><td>'+esc(monthYear(i.type!=="D"&&!isConfirm(i.built)?i.built:i.conceived))+'</td><td>'+ppl+'</td><td>'+each+'</td><td>'+(f.has?f.hrs:'')+'</td><td>'+(f.usd?usd(f.usd):'')+'</td></tr>'}
 function impFile(){return (S.main.name?S.main.name+" - ":"")+(S.impEmp?S.impEmp+" - ":"")+"Impact Report "+perLabel(S.impPer,1)}
-function impRowsPlain(){return impItems().map(i=>{const f=impFig(i);return [i.id,i.name+(i.exhibitDesc||i.what?"\n"+(i.exhibitDesc||i.what):""),monthYear(i.type!=="D"&&!isConfirm(i.built)?i.built:i.conceived),String(f.ppl),f.has?f.per+(f.measured?" (measured)":" (estimated)"):"",f.has?String(f.hrs):"",f.usd?usd(f.usd):""]})}
+function impRowsPlain(){return impItems().map(i=>{const f=impFig(i);return [i.id,i.name+(i.exhibitDesc||i.what?"\n"+(i.exhibitDesc||i.what):"")+(priorLinkText(i)?"\n"+priorLinkText(i):""),monthYear(i.type!=="D"&&!isConfirm(i.built)?i.built:i.conceived),String(f.ppl),f.has?f.per+(f.measured?" (measured)":" (estimated)"):"",f.has?String(f.hrs):"",f.usd?usd(f.usd):""]})}
 function exhibitPara(){const n=S.main.name||"[Your name]";return "Each item below was conceived, developed or reduced to practice by "+n+" before the employment start date shown above, and is owned by "+n+". Descriptions are general and do not disclose confidential details. Dated records supporting each item are kept separately and are available on request. Item numbers match the owner's internal register. Gaps in the numbering are items that were merged into other items or are not claimed as inventions."}
 
 /* ---------- writes ---------- */
@@ -750,9 +792,12 @@ document.addEventListener("click",async e=>{
     o.aka=String(o.aka||"").split(",").map(x=>x.trim()).filter(Boolean);
     if(o.patent&&o.patent.on){const miss=patMissing(o.patent);if(miss.length){setMsg("row","The patent section still needs: "+miss.join(", ")+".",true);return}}
     o.found=parseFound(o.foundText);delete o.foundText;if(o.origin!=="employment")o.employer="";else if(!String(o.employer||"").trim()){setMsg("row","Name the employer or client this was built for.",true);return}
+    const plv=o.priorLinkId;delete o.priorLinkId;const prevIt=isNew?{}:(S.items.find(i=>i._doc===b.dataset.id)||{});let newLink=null;
+    if(plv!==undefined){const cur=prevIt.priorLink;if(plv){if(!cur||cur.id!==plv||cur.kind==="different"){const p=priorById(plv)||{id:plv,name:""};o.priorLink={id:plv,name:p.name,when:priorWhen(p),kind:"builds",at:nowIso()};newLink=p}}else if(cur&&cur.kind!=="different")o.priorLink=null}
     if(isNew&&!o.found.length)o.found=[{where:"manual",label:"Added by you, "+dmy()}];
     o.files=S.editFiles.filter(f=>f.kind==="upload"||f.url||f.sha256||f.name).map(f=>{const c=Object.assign({},f);delete c.note;return c});
     b.disabled=true;
+    if(newLink){try{await addCounsel("Prior invention used at work",counselForLink({id:isNew?String(o.id||nextId(type)).toUpperCase():prevIt.id,name:o.name,employer:o.employer},newLink))}catch(e){}}
     try{
       if(isNew){
         const id=(o.id||nextId(type)).toUpperCase(),doc=docId(id);
@@ -811,6 +856,26 @@ document.addEventListener("click",async e=>{
     return}
   if(act==="dl-word"){dlWord();return}
   if(act==="dl-pdf"){dlPdf();return}
+  if(act==="build-work"){S.buildFor=b.dataset.id;renderRegister();requestAnimationFrame(()=>{const el=$("buildbox");if(el)el.scrollIntoView({behavior:"smooth",block:"center"})});return}
+  if(act==="build-cancel"){S.buildFor=null;renderRegister();return}
+  if(act==="build-dl"){const it=S.items.find(i=>i._doc===b.dataset.id);if(!it||isWork())return;const emp=$("bw-emp").value.trim();
+    if(!emp){setMsg("build","Name the employer.",true);return}
+    if(!$("bw-ok1").checked||!$("bw-ok2").checked){setMsg("build","Tick both boxes first.",true);return}
+    if(!S.dl){setMsg("build","Download is not available in this view.",true);return}
+    b.disabled=true;
+    try{await S.dl.save({filename:buildName(it),data:new Blob([buildFile(it,emp)],{type:"text/markdown"})});
+      await S.db.doc("items/"+it._doc).update({buildShares:arr(it.buildShares).concat([{employer:emp,at:nowIso()}]),updatedAt:nowIso()});
+      await addCounsel("Prior invention shared with an employer",it.id+" "+it.name+" was shared with "+emp+" as a build file on "+dmy()+", so it can be built in company work. Confirm what the employment agreement says about a prior invention used in company work.");
+      await addRevision("Shared a build file for "+it.id+" "+it.name+" with a work account");
+      S.buildFor=null;renderRegister();toast("Build file downloaded. The date you shared it is saved on "+it.id+".")}
+    catch(e){b.disabled=false;setMsg("build",e&&e.code==="declined"?"Download cancelled.":"Could not download. Try again.",true)}
+    return}
+  if(act==="prior-ans"){const it=S.items.find(i=>i._doc===b.dataset.id);if(!it||!it.possiblePrior)return;const pid=it.possiblePrior.id,p=priorById(pid)||{id:pid,name:it.possiblePrior.name||""},v=b.dataset.val;b.disabled=true;
+    try{await S.db.doc("items/"+it._doc).update({priorLink:{id:pid,name:p.name,when:priorWhen(p),kind:v,at:nowIso()},updatedAt:nowIso()});
+      if(v!=="different")await addCounsel("Prior invention used at work",counselForLink(it,p));
+      await addRevision((v==="different"?"Recorded "+it.id+" as different work from prior invention ":"Linked "+it.id+" to prior invention ")+pid);toast("Saved with today's date.")}
+    catch(err){b.disabled=false;toast("Could not save. Try again.")}
+    return}
   if(act==="imp-word"){impWord();return}
   if(act==="imp-pdf"){impPdf();return}
   if(act==="imp-edit"){S.impEdit=b.dataset.id;renderImpact();return}
@@ -834,7 +899,7 @@ document.addEventListener("click",async e=>{
   if(act==="imp-sum-draft"){
     if(!S.sample)return;const list=impItems();if(!list.length)return;b.disabled=true;b.textContent="Drafting...";
     try{
-      const facts=list.map(i=>{const f=impFig(i);return {id:i.id,name:i.name,what:i.exhibitDesc||i.what,date:monthYear(i.type!=="D"&&!isConfirm(i.built)?i.built:i.conceived),peopleUsingIt:f.ppl,peopleConfirmed:!!(i.usedBy||{}).confirmed,hoursAWeekEach:f.per,hoursMeasured:f.measured,hoursAWeekInAll:f.hrs,dollarsAYear:f.usd}});
+      const facts=list.map(i=>{const f=impFig(i);return {id:i.id,name:i.name,what:i.exhibitDesc||i.what,buildsOn:priorLinkText(i)||undefined,date:monthYear(i.type!=="D"&&!isConfirm(i.built)?i.built:i.conceived),peopleUsingIt:f.ppl,peopleConfirmed:!!(i.usedBy||{}).confirmed,hoursAWeekEach:f.per,hoursMeasured:f.measured,hoursAWeekInAll:f.hrs,dollarsAYear:f.usd}});
       const prompt="Write the summary paragraph for an Impact Report that "+(S.main.name||"the owner")+" will give a manager at "+(S.impEmp||"their employer")+" for "+perLabel(S.impPer)+". Use only the facts below. Two to four plain, connected sentences in the third person: what was built, who uses it, and the time and money it gives back in total, saying which hours are estimated and which are measured. No em dashes, no buzzwords, no praise, no rhetorical questions and no punchy closing line. Do not explain the employer's business back to them. Do not add any figure that is not in the facts.\n\nTotals: "+JSON.stringify(impTotals(list))+"\nItems (JSON):\n"+JSON.stringify(facts)+'\n\nReply with only one JSON object: {"summary": string}';
       const out=await S.sample.json(prompt,{cache:false});const txt=String(out&&out.summary||"").replace(/\s*[—–]\s*/g,", ").trim();if(!txt)throw new Error("empty");
       const r=curRep(),data={employer:S.impEmp||"",period:S.impPer,summary:txt,draftedBy:"claude",reviewed:false,at:nowIso()};
@@ -940,8 +1005,8 @@ async function impPdf(){
 function docs(s){return s.docs.map(d=>Object.assign({},d.data(),{_doc:d.id}))}
 const editing=()=>{const a=document.activeElement;return a&&(a.matches("input,textarea")||(a.tagName==="SELECT"&&!a.dataset.act))};
 let pending=false;
-function safeRender(){if(editing()||S.edit||S.regEdit||S.exhEdit||S.impEdit||S.impSumEdit){pending=true;renderUpdate();renderDashboard();renderSources();return}renderAll()}
-document.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!editing()&&!S.edit&&!S.regEdit&&!S.exhEdit&&!S.impEdit&&!S.impSumEdit){pending=false;renderAll()}},120));
+function safeRender(){if(editing()||S.edit||S.regEdit||S.exhEdit||S.impEdit||S.impSumEdit||S.buildFor){pending=true;renderUpdate();renderDashboard();renderSources();return}renderAll()}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!editing()&&!S.edit&&!S.regEdit&&!S.exhEdit&&!S.impEdit&&!S.impSumEdit&&!S.buildFor){pending=false;renderAll()}},120));
 showTab(location.hash.replace("#",""));
 renderAll();
 (async()=>{
@@ -953,7 +1018,7 @@ renderAll();
   const t=setTimeout(()=>{if(!S.loaded){$("view-dashboard").innerHTML='<div class="panel"><p class="empty">Still loading. If nothing appears, reload the page.</p></div>'}},10000);
   let got=0;const ready=()=>{if(++got>=2){S.loaded=true;clearTimeout(t)}safeRender()};
   const fail=()=>{};
-  d.collection("items").onSnapshot(sn=>{S.items=docs(sn);ready()},fail);
+  d.collection("items").onSnapshot(sn=>{const all=docs(sn);S.priors=all.filter(isPrior).sort(sortItems);S.items=all.filter(i=>!isPrior(i));ready()},fail);
   d.collection("settings").onSnapshot(sn=>{const all={};docs(sn).forEach(x=>all[x._doc]=x);S.main=all.main||{};renderDesk();S.lists=all.lists||{};S.tasks=all.tasks||{};S.upd=all.update||{};ready()},fail);
   d.collection("revisions").onSnapshot(sn=>{S.revs=docs(sn).sort((a,b)=>(a.order||0)-(b.order||0));safeRender()},fail);
   d.collection("activity").onSnapshot(sn=>{S.acts=docs(sn);safeRender()},fail);

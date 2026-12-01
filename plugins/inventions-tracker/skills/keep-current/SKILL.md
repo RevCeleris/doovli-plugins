@@ -1,9 +1,9 @@
 ---
 name: keep-current
-description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, or ask to add something to my Inventions Tracker (my Prior Inventions page).
+description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, ask to add something to my Inventions Tracker (my Prior Inventions page), attach my Prior Inventions Exhibit in a work account to import it, or attach an Inventions Tracker build file and ask to build it for work.
 ---
 
-# Inventions Tracker: Keep It Current (version 2.13.0)
+# Inventions Tracker: Keep It Current (version 2.14.0)
 
 My request: "Keep my Inventions Tracker current as I build new things."
 
@@ -13,6 +13,18 @@ List my artifacts and use the web page whose title ends in "Prior Inventions" or
 
 Read and write my page's data with the artifact data tools (named ArtifactData in some sessions, and db_get, db_list and db_write in others; load them via ToolSearch if needed), using my page link. The page keeps each item as a document in the "items" collection, revision history rows in "revisions", and its version and my details (name, time zone, start date) in "settings/main".
 
+## Personal or work account
+
+settings/main accountType tells you which kind of tracker this is: "work" for a tracker in an employer's Claude account, anything else for a personal one. In a work account, every new item has origin "employment", employer from settings/main company, and an ID that starts with W (WS-01, WM-01, WD-01, WP-01). Items with origin "prior" are my imported prior inventions: they are read-only, so never change them except by importing my exhibit again. When a new work item does the same or similar work as one of them, tell me which one, and ask whether it builds on it or is different work; save my answer as priorLink {id, name, when (its conceived month and year), kind ("builds" or "different"), at (ISO now)}. For "builds", also add a question to settings/lists counsel: label "Prior invention used at work", naming both items, the employer and today's date, and asking what the employment agreement says about a prior invention used in company work.
+
+## Import my prior inventions exhibit (work accounts only)
+
+When I attach my Prior Inventions Exhibit (a Word file or PDF) and ask you to import it: if settings/main accountType is not "work", tell me this is only for a tracker in a work account and stop. Otherwise read the exhibit. For each item it lists, write "items/prior-<ID in lowercase, hyphens for dots>" with origin "prior", id, type (from the heading it is under: Methodologies M, Software S, Designs and concepts D, Physical products P), parent (the parent ID for a sub-item, otherwise ""), name (its title), exhibitDesc (its description), exhibitMonth (its date exactly as shown), conceived {text: that date}, include "In", imported {from: "Imported from the exhibit dated [the exhibit's date of this list].", at: ISO now}, and patent {on: true, status, appNumber or patentNumber, filed, issued, office} when the exhibit's patents list shows it. Use only what the exhibit says. If a prior item already exists, update it. Never import anything else from my personal account. Then add a revision row and tell me how many you imported.
+
+## Build this for work (work accounts only)
+
+When I attach an Inventions Tracker build file and ask you to build it: if settings/main accountType is not "work", tell me in one sentence that a personal tracker never takes in a build file, and stop. Otherwise follow the file's instructions: confirm my employer allows me to build agents, skills or apps here, build a fresh version from the description only, then add it as a work item with priorLink {id, name, when, kind "brought", at} and the counsel question described above. If the prior invention is not yet imported, add it first from the file's ID, name, type, conceived month and exhibit description, with imported.from "Added from a build file, [date]". Never send the file or its contents outside this account.
+
 ## Manual only
 
 Read settings/main on my page first. If its schedule freq is "manual", do not ask me anything or add anything for a build I finished: stop. When I ask you directly to add something to my Inventions Tracker, still do it.
@@ -20,7 +32,7 @@ Read settings/main on my page first. If its schedule freq is "manual", do not as
 ## When this runs
 
 - When I start building or designing something new: do step 1.
-- When I finish a new build or design, or say "add this to my Inventions Tracker" or "add this to my Prior Inventions": do steps 2 to 5.
+- When I finish a new build or design, or say "add this to my Inventions Tracker" or "add this to my Prior Inventions": do steps 2 to 5, following "Personal or work account" above.
 - When I file, receive or mention a patent or patent application: find the item it covers and offer to add the patent details to it (step 3).
 - When I make a material change to something already on my list: do step 1 for the change, then offer to update its Register entry.
 - When I say "Update my Inventions Tracker" or "Update my Prior Inventions page": follow "Updating my page" in the plugin's set-up skill.
@@ -89,4 +101,4 @@ Keep it short: one line saying what you added, with the link to my page, then an
 
 ---
 
-Inventions Tracker, Keep It Current skill, version 2.13.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
+Inventions Tracker, Keep It Current skill, version 2.14.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.

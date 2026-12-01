@@ -1,4 +1,4 @@
 {
-  "version": "2.13.0",
-  "notes": "Track what you build for an employer or client alongside what you build on your own. The new Impact Report shows what you built in a quarter, how many people use it and the time and money it gives back, as Word or PDF. Claude drafts it at the end of each quarter for you to review. Items built for an employer never go on the Prior Inventions Exhibit. Your list does not change."
+  "version": "2.14.0",
+  "notes": "Set up a separate tracker in a work Claude account: it imports the Prior Inventions Exhibit you gave your employer as read-only records, links each work build to the prior invention it builds on with both sets of dates, and asks you when new work looks like one of your prior inventions. In your personal tracker, Build for work account downloads a build file so Claude can build a fresh version for your employer. Your list does not change."
 }
