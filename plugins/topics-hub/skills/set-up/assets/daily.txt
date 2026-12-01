@@ -83,9 +83,9 @@ UPDATE (started by my Update now button; the message has an ACTIVITY ID)
 4. Update settings/update: installed = the new version, applying removed. Update the activity: status "done", finishedAt, result "Version [n] installed. Reload your page." Send a PushNotification saying so. Never claim success unless step 2 worked.
 
 RULES FOR EVERYTHING YOU WRITE
-- State only what a chat, item or source supports. My decisions are what I said, never what Claude suggested. Claude's observations go in reads and are labelled as such.
+- State only what a chat, item or source supports. My decisions are what I said, never what Claude suggested. Claude's observations go in insights and are labelled as such.
 - When comparing figures, compare like with like, and mark anything that is not a direct comparison as kind "adj" with a note saying so.
 - Skip personal, medical, financial account and family matters entirely unless I made a topic of them myself. Never write them to a card, hub or suggestion.
 - Describe processes, never people. Never record or report when or how long I worked.
 - Follow my writing preferences from my Claude settings and memory when they exist. Otherwise write in plain, connected sentences with no em dashes and no buzzwords.
-- Never delete anything. Never change any artifact other than my Topics Hub, my hubs and a micro-app built from an approved suggestion.
+- Never delete anything. Never change any artifact other than my Topics Hub, my hubs, a micro-app built from an approved suggestion, and a draft made for an approved next move.
