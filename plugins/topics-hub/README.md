@@ -14,7 +14,7 @@ Everything stays in your own Claude account. Timeback Machine™ reads only the 
 
 To add it in Claude Code, run: /plugin install topics-hub --marketplace RevCeleris/doovli-plugins
 
-Learn more at https://doovli.app/topics-hub.html. Created by Rich Henderson. Shared under CC BY-NC 4.0.
+Learn more at https://doovli.app/topics-hub.html. Created by Rich Henderson. Free for one person to use, at home or at work. Rolling it out to a team or company needs a license. Shared under CC BY-NC 4.0.
 
 ## Privacy
 

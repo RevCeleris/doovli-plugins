@@ -302,7 +302,7 @@ function render(){
   else h+=gridSection(S.view==="archive"?"Archived":"Unsorted",list.filter(visible));
   $("board").innerHTML=h;
   renderBulk(list);renderDrawer(list);document.body.classList.toggle("selecting",S.sel.size>0);
-  $("foot").textContent="Topics Hub with Timeback Machine™, version "+APP_VERSION+". Free for personal use under CC BY-NC 4.0. Private to you until you share it.";
+  $("foot").textContent="Topics Hub with Timeback Machine™, version "+APP_VERSION+". Free for one person to use, at home or at work. Rolling it out to a team or company needs a license. Private to you until you share it.";
 }
 const UPK={move:["Next move","#8a5a00"],tbm:["Timeback Machine™","var(--ok)"],question:["Open question","var(--acc)"]};
 function upNextHtml(){const u=S.upnext||{},items=(Array.isArray(u.items)?u.items:[]).filter(x=>x&&x.title).slice(0,6);if(!items.length)return "";

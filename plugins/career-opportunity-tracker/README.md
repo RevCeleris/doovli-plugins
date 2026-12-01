@@ -12,7 +12,7 @@ Already using the tracker from the Doovli download? Start a new chat and type "S
 
 To add it in Claude Code, run: /plugin install career-opportunity-tracker --marketplace RevCeleris/doovli-plugins
 
-Learn more at https://doovli.app. Shared under CC BY-NC 4.0. The page uses open-source libraries for reading and saving files; see THIRD-PARTY-NOTICES.md.
+Learn more at https://doovli.app. Free for one person to use, at home or at work. Rolling it out to a team or company needs a license. Shared under CC BY-NC 4.0. The page uses open-source libraries for reading and saving files; see THIRD-PARTY-NOTICES.md.
 
 ## Privacy
 

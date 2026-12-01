@@ -18,7 +18,7 @@ This is not legal advice. Review your list with your own lawyer before you sign 
 
 To add it in Claude Code, run: /plugin install inventions-tracker --marketplace RevCeleris/doovli-plugins
 
-Learn more at https://doovli.app/inventions-tracker.html. Shared under CC BY-NC 4.0. The page uses open-source libraries for its Word and PDF downloads; see THIRD-PARTY-NOTICES.md.
+Learn more at https://doovli.app/inventions-tracker.html. Free for one person to use, at home or at work. Rolling it out to a team or company needs a license. Shared under CC BY-NC 4.0. The page uses open-source libraries for its Word and PDF downloads; see THIRD-PARTY-NOTICES.md.
 
 ## Privacy
 

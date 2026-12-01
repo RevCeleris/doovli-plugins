@@ -18,4 +18,4 @@ In Claude Code:
     /plugin install inventions-tracker --marketplace RevCeleris/doovli-plugins
     /plugin install career-opportunity-tracker --marketplace RevCeleris/doovli-plugins
 
-Learn more at https://doovli.app. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
+Learn more at https://doovli.app. Free for one person to use, at home or at work. Rolling it out to a team or company needs a license. Shared under CC BY-NC 4.0: free to adapt for your own work, with credit. Not for resale or use in a paid product.
