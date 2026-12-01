@@ -1,4 +1,4 @@
 {
-  "version": "2.12.3",
-  "notes": "Add to my desktop now always opens on the one install route that fits your computer, even if you picked a route before. Your list does not change."
+  "version": "2.12.4",
+  "notes": "Fixes the Exhibit: Done editing now saves your company name, employment start date and descriptions instead of clearing them. Your list does not change."
 }

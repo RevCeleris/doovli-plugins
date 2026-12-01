@@ -186,7 +186,7 @@ button.desk{background:#fff;cursor:pointer;font-family:inherit}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2.12.3";
+const APP_VERSION="2.12.4";
 const TYPES=[["M","Methodologies","Methods and frameworks that people apply, with or without software."],["S","Software built","Working apps, AI agents, skills and prompts, at least partly built."],["D","Designed, not built","Conceived and documented, with no working version yet."],["P","Physical products","Devices, tools and other physical items you designed or made, built or not yet built."]];
 const EXH_HEAD={M:"Methodologies",S:"Software",D:"Designs and concepts",P:"Physical products"};
 const TYPE_NAME={M:"Methodology",S:"Software",D:"Design",P:"Physical product"};
@@ -731,13 +731,14 @@ document.addEventListener("click",async e=>{
       S.regEdit=it._doc;renderRegister();setMsg("reg","Draft ready. Review it, then Save.");
     }catch(err){b.disabled=false;b.textContent="Draft with Claude";}
     return}
-  if(act==="exh-edit"){S.exhEdit=!S.exhEdit;renderExhibit();return}
-  if(act==="exh-save"){
+  if(act==="exh-edit"&&!S.exhEdit){S.exhEdit=true;renderExhibit();return}
+  if(act==="exh-save"||act==="exh-edit"){
+    const mk=act==="exh-edit"?"exh":"exh2";b.disabled=true;
     try{
       await S.db.doc("settings/main").update({company:$("ex-company").value.trim(),startDate:$("ex-start").value.trim()});
       const tasks=[];document.querySelectorAll("[data-exd]").forEach(t=>{const it=S.items.find(i=>i._doc===t.dataset.exd);if(it&&(it.exhibitDesc||"")!==t.value.trim())tasks.push(S.db.doc("items/"+it._doc).update({exhibitDesc:t.value.trim(),updatedAt:nowIso()}))});
-      await Promise.all(tasks);S.exhEdit=false;renderExhibit();
-    }catch(err){setMsg("exh2","Could not save. Try again.",true)}
+      await Promise.all(tasks);S.exhEdit=false;renderExhibit();setMsg("exh","Saved.");
+    }catch(err){b.disabled=false;setMsg(mk,"Could not save. Try again.",true)}
     return}
   if(act==="dl-word"){dlWord();return}
   if(act==="dl-pdf"){dlPdf();return}
