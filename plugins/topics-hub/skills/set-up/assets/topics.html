@@ -68,7 +68,7 @@ section.grp{margin-top:32px}
 .prop{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;background:var(--card)}
 .prop.fix{border-left:4px solid var(--ok)}.prop.topic{border-left:4px solid var(--acc)}.prop.pi{border-left:4px solid var(--muted)}
 .prop .k{font-size:12px;font-weight:600;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.prop .tb{color:var(--ok)}
+.prop .tb{color:var(--ok)}.prop .tr{border-radius:999px;padding:1px 8px;background:var(--surf)}.prop .tr-high{color:var(--ok)}.prop .tbx{font-size:13px}.prop .tbx b{color:var(--ink)}.prop .tbact{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);flex-wrap:wrap}.prop .tbact input{width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:inherit}
 .prop h3{font-size:17px}.prop p{margin:0;font-size:14px;color:var(--muted)}
 .prop .ev{display:flex;flex-wrap:wrap;gap:6px}.prop .ev a{font-size:12.5px;background:var(--surf);border-radius:6px;padding:2px 8px;text-decoration:none}
 .prop .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -203,7 +203,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 
 <script>
 {
-const APP_VERSION="1.8.3";
+const APP_VERSION="1.9.0";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -249,7 +249,11 @@ function visible(c){
   if(S.q){const t=(c.title+" "+c.desc+" "+c.topics.join(" ")+" "+c.companies.join(" ")+" "+c.files.join(" ")+" "+c.kind).toLowerCase();return S.q.toLowerCase().split(/\s+/).every(w=>t.includes(w))}
   return true;
 }
-function timeBackFound(){return Object.values(S.props).filter(p=>p&&p.kind==="fix"&&["requested","ready","done"].includes(p.status)).reduce((a,p)=>a+(+p.hoursPerWeek||0),0)}
+function tbHrs(p,useActual){const a=+p.actualHoursPerWeek;return useActual&&p.actualHoursPerWeek!=null&&p.actualHoursPerWeek!==""&&a>=0?a:(+p.hoursPerWeek||0)}
+function tbDollars(p,useActual){const w=+p.wage||0;if(!w)return useActual?0:(+p.dollarsPerYear||0);return Math.round(tbHrs(p,useActual)*w*48)}
+function tbSum(sts,useActual){const ps=Object.values(S.props).filter(p=>p&&p.kind==="fix"&&sts.includes(p.status));return{n:ps.length,hrs:Math.round(ps.reduce((a,p)=>a+tbHrs(p,useActual),0)*10)/10,usd:ps.reduce((a,p)=>a+tbDollars(p,useActual),0)}}
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const TRUST={high:"High",medium:"Medium",low:"Low"},PAT={repetition:"Repetition",waiting:"Waiting",rework:"Rework",handoff:"Handoff"};
 
 function render(){
   const list=all(),live=list.filter(c=>!c.archived),inbox=props(),tl=topicsList(list),first=(S.main.name||"").split(" ")[0];
@@ -267,8 +271,11 @@ function render(){
   $("h1").textContent=S.topic||titles[S.view];
   const s=S.sync||{};
   $("sub").textContent=S.topic?"Everything filed under this topic.":S.view==="scheduled"?"Every scheduled task on your Claude account, read live. Problems are listed first.":S.view==="archive"?"Hidden from every other view. Nothing here is deleted.":S.view==="unsorted"?"Work that has not joined a topic yet.":(s.lastRun?"Timeback Machine™ last checked your work "+s.lastRun+".":"Timeback Machine™ checks your work every day.");
-  const hrs=timeBackFound();
-  $("stats").innerHTML=[["",tl.length,"topics"],["",live.length,"items filed"],["",inbox.length,"waiting for you"],["g",(Math.round(hrs*10)/10)+" hrs","a week given back"]].map(n=>'<div class="stat '+n[0]+'"><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></div>').join("");
+  const tbG=tbSum(["requested","ready","done"],true),tbW=tbSum(["proposed"],false),tbOn=S.main.timeback!==false;
+  const tbStats=[];if(tbG.n)tbStats.push(["g",tbG.hrs+" hrs","a week given back"+(tbG.usd?", about "+money(tbG.usd)+" a year":"")]);
+  if(tbW.n)tbStats.push(["g",tbW.hrs+" hrs","a week ready to approve"+(tbW.usd?", about "+money(tbW.usd)+" a year":"")]);
+  if(!tbStats.length)tbStats.push(["g",tbOn?"Watching":"Off",tbOn?"for process changes to suggest":"Timeback Machine™ is turned off"]);
+  $("stats").innerHTML=[["",tl.length,"topics"],["",live.length,"items filed"],["",inbox.length,"waiting for you"]].concat(tbStats).map(n=>'<div class="stat '+n[0]+'"><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></div>').join("");
   renderUpdate();renderCheck();
   renderDesk();
   let h="";
@@ -284,9 +291,10 @@ function render(){
     const recent=live.filter(visible).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
     h+=gridSection("Recent work",recent,'<button class="lnk" type="button" data-view="all">See all</button>');
   }
-  else if(S.view==="inbox"){const g=[["topic","Suggested hubs","Subjects that keep coming up where you are deciding or building something. A hub keeps each one organized and current."],["fix","Timeback Machine™ suggestions","Work you keep repeating, with the time you would get back."],["pi","Inventions Tracker candidates","Things you built that may belong on your Inventions Tracker list."]];
+  else if(S.view==="inbox"){const g=[["topic","Suggested hubs","Subjects that keep coming up where you are deciding or building something. A hub keeps each one organized and current."],["fix","Process changes","AI-forward changes to how your work gets done, each scored in time, money and customer trust."],["pi","Inventions Tracker candidates","Things you built that may belong on your Inventions Tracker list."]];
     const all2=props();h+=g.map(([k,n,l])=>{const ps=all2.filter(p=>p.kind===k);return ps.length?'<section class="grp"><div class="gh"><h2>'+n+'</h2><p>'+l+'</p></div><div class="props">'+ps.map(propHtml).join("")+'</div></section>':""}).join("")||'<section class="grp"><div class="empty">Nothing waiting. Timeback Machine™ adds suggestions here after its daily check.</div></section>';
-    const ready=props(["ready","requested"]);if(ready.length)h+='<section class="grp"><div class="gh"><h2>Approved</h2><p>Being built, or ready for you to finish.</p></div><div class="props">'+ready.map(propHtml).join("")+'</div></section>';}
+    const ready=props(["ready","requested"]);if(ready.length)h+='<section class="grp"><div class="gh"><h2>Approved</h2><p>Being built, or ready for you to finish.</p></div><div class="props">'+ready.map(propHtml).join("")+'</div></section>';
+    const inuse=props(["done"]).filter(p=>p.kind==="fix");if(inuse.length)h+='<section class="grp"><div class="gh"><h2>In use</h2><p>Process changes you set up. Enter the hours a week each one actually gives back, and the totals use your number in place of the estimate.</p></div><div class="props">'+inuse.map(propHtml).join("")+'</div></section>';}
   else if(S.view==="scheduled"){h+=schedHtml()}
   else if(S.view==="all"){tl.forEach(([t])=>{const cs=list.filter(c=>c.topics.includes(t)&&visible(c));if(cs.length)h+=gridSection(t,cs,'<button class="lnk" type="button" data-topic="'+esc(t)+'">Open topic</button>')});
     const un=list.filter(c=>!c.topics.length&&visible(c));if(un.length)h+=gridSection("Unsorted",un);if(!h)h='<section class="grp"><div class="empty">Nothing matches.</div></section>'}
@@ -298,10 +306,16 @@ function render(){
 function hubsHtml(tl){const hs=Object.entries(S.hubs).map(([id,x])=>Object.assign({id},x)).filter(x=>safeUrl(x.url));
   return '<section class="grp"><div class="gh"><h2>Topic hubs</h2><p>One page per subject, kept current by Timeback Machine™.</p></div>'+(hs.length?'<div class="hubs">'+hs.map(x=>'<a class="hub" href="'+esc(x.url)+'" target="_blank" rel="noopener"><small>'+esc(x.topic||"Topic hub")+(x.lastRefreshed?" · updated "+esc(x.lastRefreshed):"")+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||"")+'</p></a>').join("")+'</div>':'<div class="empty">No hubs yet. When a subject keeps coming up, Timeback Machine™ suggests one in your Suggestions.</div>')+'</section>'}
 function gridSection(title,cs,extra){cs=cs.slice().sort((a,b)=>b.date.localeCompare(a.date));return '<section class="grp"><div class="gh"><h2>'+esc(title)+' <span class="status">'+cs.length+'</span></h2>'+(extra||"")+'</div>'+(cs.length?'<div class="grid">'+cs.map(card).join("")+'</div>':'<div class="empty">Nothing here.</div>')+'</section>'}
+function tbBasis(p){let t="";
+  if(p.trustWhy)t+='<p class="tbx"><b>Customer trust.</b> '+esc(p.trustWhy)+'</p>';
+  if(+p.wage&&+p.hoursPerWeek){const ws=p.wageSource||{};t+='<p class="tbx"><b>Money.</b> '+esc(p.hoursPerWeek)+(+p.hoursPerWeek===1?' hour':' hours')+' a week for a '+esc(p.role||"typical person in the role")+' at $'+esc((+p.wage).toFixed(2))+' an hour'+(safeUrl(ws.url)?' (<a href="'+esc(ws.url)+'" target="_blank" rel="noopener">'+esc(ws.label||"wage source")+'</a>)':'')+', over 48 working weeks. Base wage only.</p>'}
+  if(p.status==="done"){const v=p.actualHoursPerWeek!=null&&p.actualHoursPerWeek!==""?String(p.actualHoursPerWeek):"";t+='<label class="tbact">Actual hours a week since you started using it <input type="number" min="0" step="0.1" inputmode="decimal" data-actual="'+esc(p.id)+'" value="'+esc(v)+'" placeholder="'+esc(p.hoursPerWeek||"")+'"></label>'}
+  return t}
 function propHtml(p){
   const ev=(Array.isArray(p.evidence)?p.evidence:[]).filter(e=>e&&safeUrl(e.url)).slice(0,6);
   const kind={topic:"Suggested hub",fix:"Timeback Machine™",pi:"Inventions Tracker"}[p.kind]||"Suggestion";
-  let h='<div class="prop '+esc(p.kind)+'"><div class="k"><span>'+kind+'</span>'+(p.kind==="fix"&&p.hoursPerWeek?'<span class="tb">About '+esc(p.hoursPerWeek)+' hrs a week back</span>':'')+(p.form&&FORM[p.form]?'<span>'+FORM[p.form]+'</span>':'')+(p.topic&&p.kind!=="topic"?'<span>'+esc(p.topic)+'</span>':'')+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.why||"")+'</p>';
+  let h='<div class="prop '+esc(p.kind)+'"><div class="k"><span>'+kind+'</span>'+(p.kind==="fix"&&p.pattern&&PAT[p.pattern]?'<span>'+PAT[p.pattern]+'</span>':'')+(p.kind==="fix"&&p.hoursPerWeek?'<span class="tb">About '+esc(p.hoursPerWeek)+' hrs a week back</span>':'')+(p.kind==="fix"&&tbDollars(p,false)?'<span class="tb">About '+money(tbDollars(p,false))+' a year</span>':'')+(p.kind==="fix"&&TRUST[p.trust]?'<span class="tr tr-'+esc(p.trust)+'">Customer trust: '+TRUST[p.trust]+'</span>':'')+(p.form&&FORM[p.form]?'<span>'+FORM[p.form]+'</span>':'')+(p.topic&&p.kind!=="topic"?'<span>'+esc(p.topic)+'</span>':'')+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.why||"")+'</p>';
+  if(p.kind==="fix")h+=tbBasis(p);
   const pt=Array.isArray(S.main.piTypes)?S.main.piTypes.filter(x=>x&&x.code):[];
   if(p.kind==="pi"&&p.status==="proposed"&&pt.length)h+='<label class="pit">Add as <select data-pitype="'+esc(p.id)+'">'+(p.piType?'':'<option value="">Choose a type</option>')+pt.map(x=>'<option value="'+esc(x.code)+'"'+(x.code===p.piType?" selected":"")+'>'+esc(x.label||x.code)+'</option>').join("")+'</select></label>';
   else if(p.kind==="pi"&&p.piType){const m=pt.find(x=>x.code===p.piType);h+='<p class="status">Type: '+esc(m?m.label:p.piType)+'</p>'}
@@ -343,7 +357,7 @@ function renderBulk(list){
 }
 function renderCheck(){
   const el=$("dchk");if(!S.loaded||!S.main.name){el.innerHTML="";return}
-  if(S.tasks.daily){const tb=S.main.timeback!==false;el.innerHTML='<div class="chk on"><span class="dot d-act"></span><span>Your daily check is on. It runs every day at '+esc(S.main.dailyTime||"3 PM")+(S.main.timezone?" ("+esc(S.main.timezone)+")":"")+'.</span><button type="button" class="sw" id="tbsw" role="switch" aria-checked="'+tb+'"><span class="knob"></span>Timeback Machine™ '+(tb?"on":"off")+'</button><p class="swnote">'+(tb?"Timeback Machine™ looks for work you repeat and suggests ways to automate it. Turn it off and the daily check still files your work and keeps your hubs current.":"Timeback Machine™ is off. The daily check still files your work and keeps your hubs current, without suggesting ways to automate repeated work.")+'</p></div>';return}
+  if(S.tasks.daily){const tb=S.main.timeback!==false;el.innerHTML='<div class="chk on"><span class="dot d-act"></span><span>Your daily check is on. It runs every day at '+esc(S.main.dailyTime||"3 PM")+(S.main.timezone?" ("+esc(S.main.timezone)+")":"")+'.</span><button type="button" class="sw" id="tbsw" role="switch" aria-checked="'+tb+'"><span class="knob"></span>Timeback Machine™ '+(tb?"on":"off")+'</button><p class="swnote">'+(tb?"Timeback Machine™ reads the trail your daily work leaves and recommends AI-forward process changes, each scored in time, money and customer trust. Turn it off and the daily check still files your work and keeps your hubs current.":"Timeback Machine™ is off. The daily check still files your work and keeps your hubs current, without recommending process changes.")+'</p></div>';return}
   el.innerHTML='<div class="chk off" role="status"><div><b>Your Timeback Machine™ daily check is currently off.</b><span>Until it is on, nothing new gets filed, your hubs do not update, and the Yes buttons on this page wait. Turning it on takes one message in a new Claude chat.</span></div><div class="chkb"><a class="btn pri" id="chkon" href="https://claude.ai/new" target="_blank" rel="noopener">Turn it on</a></div><p class="chkmsg" id="chkmsg"></p><textarea id="chktxt" readonly aria-label="Message to paste" hidden></textarea></div>';
 }
 function checkMsg(){return "Turn on the Timeback Machine daily check for my Topics Hub, the artifact titled \""+document.title+"\". Use the Topics Hub plugin's set-up skill and do only the part titled Turn on the daily check."}
@@ -501,6 +515,7 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target;
+  const ac=t.closest&&t.closest("[data-actual]");if(ac){const id=ac.dataset.actual,raw=String(ac.value).trim(),v=raw===""?null:Math.max(0,Math.round(parseFloat(raw)*10)/10);if(raw!==""&&!isFinite(v))return;const p=Object.assign({},S.props[id]||{});if(v===null)delete p.actualHoursPerWeek;else p.actualHoursPerWeek=v;p.actualAt=new Date().toISOString();S.props[id]=p;render();put("proposals/"+id,p);return}
   const pk=t.closest("[data-pick]");if(pk){pk.checked?S.sel.add(pk.dataset.pick):S.sel.delete(pk.dataset.pick);render();return}
   if(t.id==="btopic"&&t.value){const add=v=>{const codes=[...S.sel];S.sel.clear();saveMany(codes,(o,c)=>{const ts=topicsOf(c);if(!ts.includes(v))ts.push(v);o.topics=ts;return o})};if(t.value==="__new")newTopicFlow(t,add);else add(t.value);return}
   const pty=t.closest("[data-pitype]");if(pty){const id=pty.dataset.pitype,np=Object.assign({},S.props[id]||{},{piType:pty.value});S.props[id]=np;render();put("proposals/"+id,np);return}

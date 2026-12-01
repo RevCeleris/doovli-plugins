@@ -1,8 +1,8 @@
 {
   "name": "topics-hub",
   "displayName": "Topics Hub with Timeback Machine™",
-  "description": "Topics Hub with Timeback Machine™. Files your Claude chats and everything you've made under the subjects you keep coming back to, builds a self-updating hub page for each one, and checks your work daily for time it can give back. Nothing happens until you approve it.",
-  "version": "1.8.3",
+  "description": "Topics Hub with Timeback Machine™. Files your Claude chats and everything you've made under the subjects you keep coming back to, builds a self-updating hub page for each one, and every day reads the trail your work leaves to recommend AI-forward process changes, each scored in time, money and customer trust. Nothing happens until you approve it.",
+  "version": "1.9.0",
   "author": {
     "name": "Rich Henderson",
     "url": "https://www.linkedin.com/in/rich-h-henderson/"
