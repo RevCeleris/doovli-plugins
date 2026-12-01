@@ -79,7 +79,7 @@ section.grp{margin-top:32px}
 .btn:focus-visible,.nav button:focus-visible,.pill:focus-visible,.card:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
 .hubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .hub{border-radius:16px;padding:18px;background:var(--acc);color:#fff;display:flex;flex-direction:column;gap:6px;min-height:140px;text-decoration:none;transition:transform .15s}
-.hub:hover{transform:translateY(-2px)}.hub small{opacity:.85;font-size:12.5px}.hub h3{font-size:21px}.hub p{margin:0;font-size:13.5px;opacity:.92}
+.hub:hover{transform:translateY(-2px)}.hcounts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}.hcounts span{background:#ffffff26;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.upn{display:grid;gap:8px}.upi{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;text-decoration:none;color:inherit}a.upi:hover{border-color:var(--acc)}.upr{font:800 22px "Inter Tight",Inter,sans-serif;color:var(--muted);min-width:22px}.upb{display:grid;gap:2px}.upb small{font-size:12.5px;color:var(--muted)}.upb span{font-size:13.5px;color:var(--muted)}.hub small{opacity:.85;font-size:12.5px}.hub h3{font-size:21px}.hub p{margin:0;font-size:13.5px;opacity:.92}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;display:grid;gap:5px;transition:box-shadow .15s,transform .15s,opacity .15s;align-content:start}
 .card:hover{box-shadow:0 6px 18px -8px #0f111540;transform:translateY(-1px)}
@@ -203,7 +203,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 
 <script>
 {
-const APP_VERSION="1.9.0";
+const APP_VERSION="1.10.0";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -285,6 +285,7 @@ function render(){
     h+='<section class="grp">'+(S.db?(S.renaming?'<div class="renbar"><label class="status" for="rentxt">New name</label><input id="rentxt" maxlength="60" value="'+esc(S.topic)+'"><button class="btn pri sm" type="button" id="rengo">Rename</button><button class="btn sm" type="button" id="renno">Cancel</button></div>':'<div class="renbar"><button class="btn sm" type="button" id="renopen">Rename topic</button></div>'):'')+quickLinks(S.topic,list)+(hb?'<div class="hubs"><a class="hub" href="'+esc(hb.url)+'" target="_blank" rel="noopener"><small>Topic hub'+(hb.lastRefreshed?" · updated "+esc(hb.lastRefreshed):"")+'</small><h3>'+esc(hb.title||S.topic)+'</h3><p>'+esc(hb.summary||"")+'</p></a></div>':'<p class="status">No hub for this topic yet. Timeback Machine™ suggests one when the topic keeps coming up.</p>')+'</section>';
     h+=gridSection("Filed here",list.filter(visible),'<div class="types" role="group" aria-label="Show">'+TYPES.map(([k,n])=>'<button type="button" class="pill2" data-type="'+k+'" aria-pressed="'+(S.type===k)+'">'+n+'</button>').join("")+'</div>');}
   else if(S.view==="home"){
+    h+=upNextHtml();
     if(inbox.length)h+='<section class="grp"><div class="gh"><h2>Waiting for you</h2><button class="lnk" type="button" data-view="inbox">See all '+inbox.length+'</button></div><div class="props">'+inbox.slice(0,3).map(propHtml).join("")+'</div></section>';
     const ready=props(["ready"]);if(ready.length)h+='<section class="grp"><div class="gh"><h2>Ready to set up</h2><p>Approved suggestions with the steps to finish them.</p></div><div class="props">'+ready.map(propHtml).join("")+'</div></section>';
     h+=hubsHtml(tl);
@@ -303,8 +304,13 @@ function render(){
   renderBulk(list);renderDrawer(list);document.body.classList.toggle("selecting",S.sel.size>0);
   $("foot").textContent="Topics Hub with Timeback Machine™, version "+APP_VERSION+". Free for personal use under CC BY-NC 4.0. Private to you until you share it.";
 }
+const UPK={move:["Next move","#8a5a00"],tbm:["Timeback Machine™","var(--ok)"],question:["Open question","var(--acc)"]};
+function upNextHtml(){const u=S.upnext||{},items=(Array.isArray(u.items)?u.items:[]).filter(x=>x&&x.title).slice(0,6);if(!items.length)return "";
+  return '<section class="grp"><div class="gh"><h2>Up next</h2><p>What to work on next across all your hubs, ranked by Timeback Machine™'+(u.at?", "+esc(u.at):"")+'.</p></div><div class="upn">'+items.map((x,i)=>{const k=UPK[x.kind]||["Next","var(--acc)"];const url=safeUrl(x.url)?x.url:"";
+    return (url?'<a class="upi" href="'+esc(url)+'" target="_blank" rel="noopener">':'<div class="upi">')+'<span class="upr">'+(i+1)+'</span><span class="upb"><small><b style="color:'+k[1]+'">'+esc(k[0])+'</b>'+(x.hub?' · '+esc(x.hub):'')+'</small><b>'+esc(x.title)+'</b>'+(x.why?'<span>'+esc(x.why)+'</span>':'')+'</span>'+(url?'</a>':'</div>')}).join("")+'</div></section>'}
+function hubCounts(x){const c=x.counts||{},out=[];if(c.moves)out.push(c.moves+(c.moves===1?" next move":" next moves"));if(c.tbmHrs)out.push(c.tbmHrs+" hrs a week ready to approve");if(c.questions)out.push(c.questions+(c.questions===1?" open question":" open questions"));if(c.decisions)out.push(c.decisions+" decisions");return out.length?'<div class="hcounts">'+out.map(t=>'<span>'+esc(t)+'</span>').join("")+'</div>':''}
 function hubsHtml(tl){const hs=Object.entries(S.hubs).map(([id,x])=>Object.assign({id},x)).filter(x=>safeUrl(x.url));
-  return '<section class="grp"><div class="gh"><h2>Topic hubs</h2><p>One page per subject, kept current by Timeback Machine™.</p></div>'+(hs.length?'<div class="hubs">'+hs.map(x=>'<a class="hub" href="'+esc(x.url)+'" target="_blank" rel="noopener"><small>'+esc(x.topic||"Topic hub")+(x.lastRefreshed?" · updated "+esc(x.lastRefreshed):"")+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||"")+'</p></a>').join("")+'</div>':'<div class="empty">No hubs yet. When a subject keeps coming up, Timeback Machine™ suggests one in your Suggestions.</div>')+'</section>'}
+  return '<section class="grp"><div class="gh"><h2>Topic hubs</h2><p>One page per subject, kept current by Timeback Machine™.</p></div>'+(hs.length?'<div class="hubs">'+hs.map(x=>'<a class="hub" href="'+esc(x.url)+'" target="_blank" rel="noopener"><small>'+esc(x.topic||"Topic hub")+(x.lastRefreshed?" · updated "+esc(x.lastRefreshed):"")+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||"")+'</p>'+hubCounts(x)+'</a>').join("")+'</div>':'<div class="empty">No hubs yet. When a subject keeps coming up, Timeback Machine™ suggests one in your Suggestions.</div>')+'</section>'}
 function gridSection(title,cs,extra){cs=cs.slice().sort((a,b)=>b.date.localeCompare(a.date));return '<section class="grp"><div class="gh"><h2>'+esc(title)+' <span class="status">'+cs.length+'</span></h2>'+(extra||"")+'</div>'+(cs.length?'<div class="grid">'+cs.map(card).join("")+'</div>':'<div class="empty">Nothing here.</div>')+'</section>'}
 function tbBasis(p){let t="";
   if(p.trustWhy)t+='<p class="tbx"><b>Customer trust.</b> '+esc(p.trustWhy)+'</p>';
@@ -473,6 +479,7 @@ async function decide(id,status){
   const p=Object.assign({},S.props[id]||{},{status,decidedAt:new Date().toISOString()});S.props[id]=p;render();
   if(!await put("proposals/"+id,p))return;
   if(status==="requested"){const ok=await fire("MODE: APPROVED\nPROPOSAL ID: "+id);setStatus(ok?"Claude is on it. You will get a notification when it is ready.":"Approved. Claude finishes it on the next daily run.")}
+  if(p.kind==="fix"&&p.topic&&status!=="requested"){const hb=hubFor(p.topic);if(hb&&hb.slug)fire("MODE: SYNC HUB\nHUB SLUG: "+hb.slug)}
   if(status==="later")setStatus("Snoozed. It comes back only if it keeps coming up.");
   if(status==="never")setStatus("Got it. Timeback Machine™ will not suggest this again.");
 }
@@ -588,7 +595,7 @@ render();
   sub("hubs",o=>S.hubs=o);
   sub("links",o=>S.links=o);
   sub("proposals",o=>S.props=o);
-  sub("meta",o=>S.sync=o.sync||{});
+  sub("meta",o=>{S.sync=o.sync||{};S.upnext=o.upnext||{}});
 })();
 }
 </script>
