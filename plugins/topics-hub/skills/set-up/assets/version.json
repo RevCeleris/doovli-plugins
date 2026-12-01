@@ -1,4 +1,4 @@
 {
-  "version": "1.10.0",
-  "notes": "Each topic hub is now a workspace: a left menu with Overview, Next moves, Timeback Machine\u2122, Open questions, Decisions made, Timeline and Sources. Ask this hub and every open question open a saved conversation that ends in an answer or decision you can keep. Questions carry permanent IDs, next moves can be handed to Claude, and your Topics Hub shows an Up next list across all hubs. Your topics, hubs and answers carry over."
+  "version": "1.11.0",
+  "notes": "Each topic hub now has a Related inventions section: the inventions on your Inventions Tracker that come from that topic, and builds that could be added with one click. Without the Inventions Tracker, the hub offers it. Your topics, hubs and answers carry over."
 }

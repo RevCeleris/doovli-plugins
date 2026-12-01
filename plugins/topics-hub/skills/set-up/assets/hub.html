@@ -100,8 +100,8 @@ footer{padding:20px 28px 40px;color:var(--muted);font-size:13px}
 <footer id="foot"></footer>
 <script>
 {
-const APP="2.0";
-const S={hub:null,set:{},answers:{},decisions:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
+const APP="2.1";
+const S={hub:null,set:{},prefs:{},piState:{},answers:{},decisions:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ok=u=>/^https:\/\//.test(u||"");
@@ -132,6 +132,10 @@ function decisions(){
   arr(S.hub&&S.hub.decisions).forEach((d,i)=>{if(d.qid&&seen.has(d.qid))return;out.push({id:"h-"+i,qid:d.qid||"",question:d.question||"",decision:d.decision||"",at:d.date||"",convoId:"",url:d.url||""})});
   return out.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
+function invs(){return arr(S.hub&&S.hub.inventions)}
+function cands(){return arr(S.hub&&S.hub.inventionCandidates)}
+function piOn(){return !!(S.hub&&S.hub.piAvailable)}
+function invCount(){return piOn()?invs().length:cands().length}
 function convList(){return Object.entries(S.convos).map(([id,c])=>Object.assign({id},c)).sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")))}
 
 /* ---------- rendering ---------- */
@@ -149,7 +153,7 @@ function render(){
 }
 function renderNav(){
   const tb=tbSum(["proposed"],false);
-  const items=[["overview","Overview",""],["moves","Next moves",openMoves().length],["tbm","Timeback Machine™",tb.n],["questions","Open questions",openQs().length],["decisions","Decisions made",decisions().length],["timeline","Timeline",""],["sources","Sources",arr(S.hub.sources).length]];
+  const items=[["overview","Overview",""],["moves","Next moves",openMoves().length],["tbm","Timeback Machine™",tb.n],["questions","Open questions",openQs().length],["decisions","Decisions made",decisions().length],["timeline","Timeline",""],["inventions","Related inventions",invCount()],["sources","Sources",arr(S.hub.sources).length]];
   const cl=convList();
   $("nav").innerHTML='<div class="nh">THIS HUB</div>'+items.map(([k,l,c])=>'<button class="ni'+(S.view===k?" on":"")+'" type="button" data-view="'+k+'"><span>'+l+'</span>'+(c!==""&&c!=null?'<span class="ct">'+c+'</span>':'')+'</button>').join("")+
     '<div class="sep"></div><button class="btn gold" type="button" data-newconvo="1">+ New conversation</button>'+
@@ -167,6 +171,7 @@ function renderMain(){
   else if(v==="decisions")m.innerHTML=viewDecisions();
   else if(v==="timeline")m.innerHTML=viewTimeline();
   else if(v==="sources")m.innerHTML=viewSources();
+  else if(v==="inventions")m.innerHTML=viewInventions();
   else if(v==="convo")m.innerHTML=convoHtml(S.convo,true);
   const box=m.querySelector(".msgs");if(box)box.scrollTop=box.scrollHeight;
   const s=$("dsearch");if(s){s.value=S.q;s.addEventListener("input",()=>{S.q=s.value;const c=s.selectionStart;renderMain();const n=$("dsearch");if(n){n.focus();n.setSelectionRange(c,c)}})}
@@ -263,6 +268,18 @@ function viewDecisions(){
   return o+'<p class="note">The Timeline shows the same decisions in date order with everything else that happened.</p>';
 }
 function viewTimeline(){return vh("Timeline","Every decision and event on this topic, oldest first.")+'<div class="card"><ol class="tl">'+(arr(S.hub.timeline).map(t=>'<li><div class="d">'+esc(t.date)+'</div><div>'+esc(t.text)+(t.url?' '+link(t.url,"Open"):'')+'</div></li>').join("")||'<li class="empty">Nothing yet.</li>')+'</ol></div>'}
+const PITYPE={M:"Method or framework",S:"Software",D:"Designed, not built",P:"Physical product"};
+function viewInventions(){
+  const iv=invs(),cs=cands();
+  let o=vh("Related inventions",piOn()?"Inventions on your Inventions Tracker that come from this topic, and builds here that could be added.":"Builds in this topic that look like your own inventions or creative work.");
+  if(!piOn()){
+    const hid=S.prefs.piOfferHiddenAt&&(Date.now()-Date.parse(S.prefs.piOfferHiddenAt))<30*864e5;
+    if(!hid)o+='<section class="card" style="border:2px solid var(--gold);display:grid;gap:10px"><h3 style="font-size:19px">You are building something good here.</h3><p style="margin:0;color:var(--muted)">The Inventions Tracker plugin from Doovli documents your inventions and creative builds, dated from your own records, and keeps an exhibit ready for any employment agreement. Want to get it and add this work to it?</p><div class="acts"><a class="btn gold" href="https://doovli.app/inventions-tracker.html" target="_blank" rel="noopener">Get the Inventions Tracker</a><button class="btn" type="button" data-pioffer="later">Not now</button></div><p class="note" style="margin:0">Free for personal use. Once it is set up, the next refresh lists your inventions here.</p></section>';
+    o+=cs.length?'<section style="display:grid;gap:10px"><h3 style="font-size:18px">Builds here that could be documented</h3>'+cs.map(c=>'<article class="card"><b>'+esc(c.title)+'</b>'+(c.why?'<p class="note" style="margin:4px 0 0">'+esc(c.why)+'</p>':'')+'</article>').join("")+'</section>':'<p class="empty">Nothing in this topic looks like an invention yet.</p>';
+    return o}
+  o+=iv.length?'<div class="tbl"><table><thead><tr><th class="lab" style="width:90px">ID</th><th class="lab">Invention</th><th class="lab" style="width:180px">Type</th><th class="lab" style="width:110px">On the exhibit</th></tr></thead><tbody>'+iv.map(x=>'<tr><td><span class="tag t-id">'+esc(x.id)+'</span></td><td>'+(ok(x.url)?link(x.url,x.name):esc(x.name))+'</td><td>'+esc(PITYPE[x.type]||x.type||"")+'</td><td>'+(x.include==="In"?'<span class="tag t-ok">In</span>':x.include==="Out"?'<span class="tag t-info">Out</span>':'<span class="tag t-warn">To review</span>')+'</td></tr>').join("")+'</tbody></table></div>':'<p class="empty">None of your recorded inventions come from this topic yet.</p>';
+  if(cs.length)o+='<section style="display:grid;gap:10px"><h3 style="font-size:18px">Not on your tracker yet</h3>'+cs.map(c=>{const st=c.proposalId&&S.piState[c.proposalId];return '<article class="card move"><b>'+esc(c.title)+'</b>'+(c.why?'<p>'+esc(c.why)+'</p>':'')+'<div class="acts">'+(st?'<span class="tag t-ok">Adding. Approve it on your Inventions Tracker when it appears.</span>':c.proposalId?'<button class="btn pri" type="button" data-addpi="'+esc(c.proposalId)+'">Add to Inventions Tracker</button>':'<span class="note">Timeback Machine™ suggests it on your Topics Hub on its next run.</span>')+'</div></article>'}).join("")+'</section>';
+  return o}
 function viewSources(){const g=arr(S.hub.sources),grp=[["chat","Chats"],["artifact","Artifacts"],["web","Web"]];return vh("Sources","The chats, files and pages this hub was built from.")+'<div class="srcs">'+grp.map(([k,n])=>'<div class="card"><h3 style="font-size:16px">'+n+'</h3><ul>'+(g.filter(s=>s.kind===k).map(s=>'<li>'+link(s.url,s.label)+(s.date?' <small>'+esc(s.date)+'</small>':'')+(s.note?'<br><small>'+esc(s.note)+'</small>':'')+'</li>').join("")||'<li class="empty">None</li>')+'</ul></div>').join("")+'</div>'}
 function panel(p){
   const lo=p.min,hi=p.max,pct=v=>((v-lo)/(hi-lo)*100),fmt=v=>p.unit==="k"?"$"+(Math.round(v*10)/10)+"K":p.unit==="$"?"$"+v:String(v);
@@ -352,6 +369,9 @@ document.addEventListener("click",async e=>{
   if(d.proposedecision){send(d.proposedecision,"Please propose the decision this conversation points to.");return}
   if(d.discussmove){const m=moves().find(x=>x.id===d.discussmove);if(m)newConvo({title:"About: "+m.title.slice(0,60),messages:[{role:"you",text:"Let's talk about this next move: "+m.title,at:now()}]}).then(id=>send(id,""));return}
   if(d.discusstbm){const p=tbm().find(x=>x.id===d.discusstbm);if(p)newConvo({title:"About: "+p.title.slice(0,60),messages:[{role:"you",text:"Let's talk about this process change: "+p.title,at:now()}]}).then(id=>send(id,""));return}
+  if(d.pioffer){S.prefs=Object.assign({},S.prefs,{piOfferHiddenAt:now()});S.force=true;render();try{await put("prefs/main",S.prefs)}catch(err){}return}
+  if(d.addpi){const id=d.addpi;S.piState[id]={status:"requested",at:now()};S.force=true;render();try{await put("piState/"+id,S.piState[id])}catch(err){msg("Could not save. Sign in and try again.");return}
+    fire("MODE: APPROVED\nPROPOSAL ID: "+id+"\nHUB SLUG: "+(S.set.hubSlug||""),"Claude is adding it. Approve it on your Inventions Tracker when it appears.");return}
   if(d.move){const id=d.id,st=d.move;S.moveState[id]={status:st,at:now()};render();
     try{await put("moveState/"+id,S.moveState[id])}catch(err){msg("Could not save. Sign in and try again.");return}
     if(st==="setup")fire("MODE: APPROVED MOVE\nHUB SLUG: "+(S.set.hubSlug||"")+"\nMOVE ID: "+id,"Claude is setting it up. You will get a notification when it is ready.");else scheduleSync();return}
@@ -377,7 +397,7 @@ $("refresh").addEventListener("click",async()=>{const b=$("refresh");b.disabled=
   const col=(name,fn)=>d.collection(name).onSnapshot(sn=>{const o={};sn.docs.forEach(x=>o[x.id]=x.data());fn(o);render()},()=>{});
   d.collection("hub").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");if(x){S.hub=x.data();clearTimeout(t);render()}else{$("title").textContent="This hub is empty. Claude fills it on the first refresh."}},()=>{});
   d.collection("settings").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");S.set=x?x.data():{};render()},()=>{});
-  col("answers",o=>S.answers=o);col("decisions",o=>S.decisions=o);col("moveState",o=>S.moveState=o);col("tbmState",o=>S.tbmState=o);
+  col("answers",o=>S.answers=o);col("piState",o=>S.piState=o);d.collection("prefs").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");S.prefs=x?x.data():{};render()},()=>{});col("decisions",o=>S.decisions=o);col("moveState",o=>S.moveState=o);col("tbmState",o=>S.tbmState=o);
   col("convos",o=>{if(S.busy&&S.convo&&S.convos[S.convo])o[S.convo]=S.convos[S.convo];S.convos=o});
 })();
 }
