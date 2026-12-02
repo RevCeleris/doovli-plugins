@@ -1,4 +1,4 @@
 {
-  "version": "1.13.0",
-  "notes": "Ready for a work Claude account: setup asks whether this is your own account or your employer's. In a work account, when the daily check finds something that looks like an invention, it first checks the prior inventions you imported into your Inventions Tracker, and if one is similar it asks whether to bring it here, link the new work to it, or record it as different work. Your topics, hubs and answers carry over."
+  "version": "1.14.0",
+  "notes": "Hubs can now be high priority. Press the star on a hub card to keep it at the top of your hubs and your topics list, and Up next puts that hub's work first. Press the star again to set it back to normal."
 }
