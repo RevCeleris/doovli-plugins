@@ -1,4 +1,4 @@
 {
-  "version": "1.14.0",
-  "notes": "Hubs can now be high priority. Press the star on a hub card to keep it at the top of your hubs and your topics list, and Up next puts that hub's work first. Press the star again to set it back to normal."
+  "version": "1.14.1",
+  "notes": "Quick links now sit at the top of each hub's overview, just above What this hub sees, so a hub's main pages are one click away."
 }

@@ -100,7 +100,7 @@ footer{padding:20px 28px 40px;color:var(--muted);font-size:13px}
 <footer id="foot"></footer>
 <script>
 {
-const APP="2.3";
+const APP="2.4";
 const S={hub:null,set:{},prefs:{},piState:{},answers:{},decisions:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -186,6 +186,8 @@ function viewOverview(){
     tile("tbm","Timeback Machine™",tb.n?tb.hrs+" hrs":tg.n?tg.hrs+" hrs":"0",tb.n?"a week ready to approve"+(tb.usd?", about "+money(tb.usd)+" a year":""):tg.n?"a week given back":"Watching this topic for process changes","var(--you)")+
     tile("questions","Open questions",oq.length,oq[0]?oq[0].id+" "+oq[0].text:"None open","var(--acc)")+
     tile("decisions","Decisions made",ds.length,last?"Latest: "+last.decision:"None yet","var(--mkt)")+'</div>';
+  const ls=arr(h.links).filter(x=>x&&ok(x.url));
+  if(ls.length)o+='<section class="card ql"><span class="lab" style="margin-right:6px">Quick links</span>'+ls.slice(0,8).map(x=>'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label||x.url)+'</a>').join("")+'</section>';
   const ins=insights();
   o+='<section style="display:grid;gap:12px">'+vh("What this hub sees","Claude's insight from everything on this topic, each with its reasoning.")+
     (ins.map(x=>'<div class="card ins"><span class="tag '+(TONE[x.tone]||"t-info")+'">'+esc(x.label||"Insight")+'</span><div><b>'+esc(x.text)+'</b>'+(x.why?'<p>'+esc(x.why)+'</p>':'')+'</div></div>').join("")||'<p class="empty">The next refresh adds insights.</p>')+'</section>';
@@ -195,8 +197,6 @@ function viewOverview(){
   const ps=arr(h.panels);
   if(ps.length){const L=Object.assign({you:"Yours",offer:"Options on the table",market:"Outside data",adj:"Context only"},h.legend||{});
     o+='<section style="display:grid;gap:12px">'+vh(esc(h.panelsTitle||"Side by side"),esc(h.rulerLede||""))+ps.map(panel).join("")+'<div class="note">'+["you","offer","market","adj"].map(k=>'<span style="margin-right:14px"><i class="k-'+k+'" style="display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px"></i>'+esc(L[k])+'</span>').join("")+'</div></section>'}
-  const ls=arr(h.links).filter(x=>x&&ok(x.url));
-  if(ls.length)o+='<section class="card ql"><span class="lab" style="margin-right:6px">Quick links</span>'+ls.slice(0,8).map(x=>'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label||x.url)+'</a>').join("")+'</section>';
   return o;
 }
 function readyHtml(r){let h='<div style="background:var(--okbg);border-radius:10px;padding:10px 12px;display:grid;gap:6px">';
