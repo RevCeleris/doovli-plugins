@@ -11,6 +11,12 @@ Topics Hub runs entirely inside your own Claude account. It has no servers, no a
 - Your Claude chats, projects, artifacts and the files made or attached in your chats, going back as far as you choose during setup.
 - Only the connectors you allow during setup. You can change this later.
 
+## What it never does
+
+- It never tracks you. It does not watch your keyboard, screen, camera, microphone, browsing or time at your computer.
+- It never measures or scores your productivity. Timeback Machine™ scores the process changes it suggests, never the person.
+- In a work account, your company's usual Claude policies still apply.
+
 ## What it stores, and where
 
 Everything is stored in your own Claude account, on the database of your Topics Hub page:

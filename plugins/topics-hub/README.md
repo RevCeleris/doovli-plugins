@@ -10,7 +10,7 @@ After you add the plugin, start a new chat and type "Set up my Topics Hub." Clau
 
 ## Your data
 
-Everything stays in your own Claude account. Timeback Machine™ reads only the sources you allow, skips personal matters, never deletes anything, and waits for your approval on every suggestion.
+Everything stays in your own Claude account. Timeback Machine™ reads only the sources you allow, skips personal matters, never deletes anything, and waits for your approval on every suggestion. It never tracks you: it does not watch your keyboard, screen, camera, microphone, browsing or time at your computer, and it never measures or scores your productivity.
 
 To add it in Claude Code, run: /plugin install topics-hub --marketplace RevCeleris/doovli-plugins
 
