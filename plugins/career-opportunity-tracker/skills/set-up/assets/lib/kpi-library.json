@@ -1,0 +1,1887 @@
+{
+ "name": "Doovli Value Engine KPI library",
+ "version": "1.1.1",
+ "updated": "2026-12-03",
+ "types": {
+  "time": "Time back",
+  "revenue": "Revenue gained",
+  "retention": "Revenue kept",
+  "cost": "Cost saved",
+  "experience": "Customer and employee experience",
+  "profit": "Profit and cash"
+ },
+ "benchmarks": "No published benchmarks are stored yet. A benchmark is added only after its figure is read on the source page itself.",
+ "kpis": [
+  {
+   "id": "arr",
+   "abbr": "ARR",
+   "name": "Annual Recurring Revenue",
+   "area": "Customer Success",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Sum of annualized recurring contract value",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support",
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "arr",
+   "def": "Yearly value of recurring subscription contracts.",
+   "why": "It is the main measure of a subscription company's size, and most growth targets and valuations are set against it."
+  },
+  {
+   "id": "nrr",
+   "abbr": "NRR / NDR",
+   "name": "Net Revenue Retention",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "up",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "(Starting ARR + expansion - churn - downgrades) / starting ARR",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "group": "retention",
+   "vol": {
+    "label": "ARR at the start of the year",
+    "unit": "$",
+    "money": true
+   },
+   "out": "recurring revenue kept or added",
+   "def": "Share of last year's recurring revenue kept, including expansion, after churn and downgrades.",
+   "over100": true,
+   "why": "Above 100% means existing customers grow on their own, so the company grows before it wins a single new customer."
+  },
+  {
+   "id": "grr",
+   "abbr": "GRR",
+   "name": "Gross Revenue Retention",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "up",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "(Starting ARR - churn - downgrades) / starting ARR",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "group": "retention",
+   "vol": {
+    "label": "ARR at the start of the year",
+    "unit": "$",
+    "money": true
+   },
+   "out": "recurring revenue kept",
+   "def": "Share of last year's recurring revenue kept, before any expansion.",
+   "why": "It shows how much revenue the company keeps without help from upsells, so it exposes churn that expansion can hide."
+  },
+  {
+   "id": "exp_arr",
+   "abbr": "Expansion ARR",
+   "name": "Expansion Annual Recurring Revenue",
+   "area": "Customer Success",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Sum of added ARR from existing customers",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support",
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "expansion",
+   "def": "New recurring revenue from existing customers through upsell and cross-sell.",
+   "why": "Selling more to existing customers usually costs far less than winning new ones."
+  },
+  {
+   "id": "logo_churn",
+   "abbr": "Logo Churn",
+   "name": "Customer Churn Rate (Logo Churn)",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "down",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "Customers lost / customers at the start",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "group": "retention",
+   "vol": {
+    "label": "Customers at the start of the year",
+    "unit": "customers"
+   },
+   "out": "customers kept",
+   "money": {
+    "label": "Average yearly revenue per customer"
+   },
+   "def": "Share of customers lost in a period.",
+   "why": "Every lost customer takes future revenue and a possible reference with them, and replacing them costs a full sale."
+  },
+  {
+   "id": "rev_churn",
+   "abbr": "Revenue Churn",
+   "name": "Revenue Churn (Gross / Net Dollar Churn)",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "down",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "Revenue lost / starting recurring revenue",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "group": "retention",
+   "vol": {
+    "label": "ARR at the start of the year",
+    "unit": "$",
+    "money": true
+   },
+   "out": "recurring revenue kept",
+   "def": "Share of recurring revenue lost to cancellations and downgrades.",
+   "why": "It shows the dollar impact of losses, which matters more than the customer count when large accounts leave."
+  },
+  {
+   "id": "ltv",
+   "abbr": "LTV / CLV",
+   "name": "Customer Lifetime Value",
+   "area": "Customer Success",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Average yearly revenue per customer x average customer lifetime in years",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support",
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "retention",
+   "vol": {
+    "label": "New customers a year",
+    "unit": "customers"
+   },
+   "def": "Total revenue expected from a customer over the relationship.",
+   "why": "It tells the company how much it can afford to spend to win and keep a customer."
+  },
+  {
+   "id": "ttv",
+   "abbr": "TTV",
+   "name": "Time to Value",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "down",
+   "unit": "days",
+   "calc": "duration",
+   "formula": "Date of first value - contract start date",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "def": "Time from signing until the customer gets the first meaningful result.",
+   "why": "Customers who see results sooner are more likely to renew and expand, and less likely to stall during onboarding."
+  },
+  {
+   "id": "active_users",
+   "abbr": "DAU / WAU / MAU",
+   "name": "Daily / Weekly / Monthly Active Users",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "up",
+   "unit": "count",
+   "calc": "count",
+   "formula": "Count of unique active users in the period",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support",
+    "product"
+   ],
+   "def": "Unique users active in the product in a day, week or month.",
+   "why": "It shows whether people actually use what was bought, which gives early warning before a renewal."
+  },
+  {
+   "id": "par",
+   "abbr": "PAR",
+   "name": "Product / Feature Adoption Rate",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Users of the feature / total users",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support",
+    "product"
+   ],
+   "def": "Share of users or accounts using a product or feature.",
+   "why": "Features nobody uses add no value for the customer, and low adoption often comes before a downgrade."
+  },
+  {
+   "id": "seat_util",
+   "abbr": "Seat Utilization",
+   "name": "License Utilization Rate",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Active licenses / purchased licenses",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "def": "Share of purchased licenses in active use.",
+   "why": "Unused licenses are the first thing a customer cuts at renewal."
+  },
+  {
+   "id": "qbr_rate",
+   "abbr": "Business Review Rate",
+   "name": "Business Review Completion Rate (EBR / QBR)",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Reviews held / reviews due",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "def": "Share of eligible accounts that held a business review on schedule.",
+   "why": "Regular reviews with executives keep the value visible to the people who decide on the renewal."
+  },
+  {
+   "id": "nps",
+   "abbr": "NPS",
+   "name": "Net Promoter Score",
+   "area": "Customer Success",
+   "type": "experience",
+   "dir": "up",
+   "unit": "score",
+   "calc": "score",
+   "formula": "% promoters - % detractors",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support",
+    "marketing",
+    "product"
+   ],
+   "def": "Likelihood to recommend, from -100 to 100.",
+   "why": "It is a widely used signal of loyalty and of how likely customers are to refer others."
+  },
+  {
+   "id": "csat",
+   "abbr": "CSAT",
+   "name": "Customer Satisfaction Score",
+   "area": "Customer Success",
+   "type": "experience",
+   "dir": "up",
+   "unit": "%",
+   "calc": "score",
+   "formula": "Satisfied responses / total responses",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "def": "Share of customers rating an interaction or service as satisfied.",
+   "why": "It measures satisfaction with a specific interaction, so it points to what to fix."
+  },
+  {
+   "id": "ces",
+   "abbr": "CES",
+   "name": "Customer Effort Score",
+   "area": "Customer Success",
+   "type": "experience",
+   "dir": "down",
+   "unit": "score",
+   "calc": "score",
+   "formula": "Average effort rating",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "def": "How easy customers say it was to get something done.",
+   "why": "When things are hard to get done, customers leave even when they like the product."
+  },
+  {
+   "id": "chi",
+   "abbr": "Health Score",
+   "name": "Customer Health Score",
+   "area": "Customer Success",
+   "type": "retention",
+   "dir": "up",
+   "unit": "score",
+   "calc": "score",
+   "formula": "Weighted score defined by the company",
+   "owners": [
+    "customer success",
+    "account management",
+    "renewals",
+    "support"
+   ],
+   "def": "A combined score of usage, support, sentiment and payment signals that shows how likely an account is to renew.",
+   "why": "It flags accounts at risk early enough for the team to act before the renewal."
+  },
+  {
+   "id": "mrr",
+   "abbr": "MRR",
+   "name": "Monthly Recurring Revenue",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Sum of monthly recurring contract value",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "arr",
+   "def": "Monthly value of recurring subscription contracts.",
+   "why": "It shows recurring revenue month by month, so growth and losses show up sooner than in annual figures."
+  },
+  {
+   "id": "acv",
+   "abbr": "ACV",
+   "name": "Annual Contract Value",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Total contract value / contract years",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "dealsize",
+   "vol": {
+    "label": "New contracts a year",
+    "unit": "contracts"
+   },
+   "def": "Average yearly value of a contract.",
+   "why": "Larger contracts mean each sale returns more for the same sales effort."
+  },
+  {
+   "id": "tcv",
+   "abbr": "TCV",
+   "name": "Total Contract Value",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Recurring value x term + one-time fees",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "dealsize",
+   "vol": {
+    "label": "New contracts a year",
+    "unit": "contracts"
+   },
+   "def": "Full value of a contract over its whole term.",
+   "why": "It shows the full commitment a customer makes, including multi-year terms and one-time fees."
+  },
+  {
+   "id": "aov",
+   "abbr": "AOV",
+   "name": "Average Order Value",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Revenue / number of orders",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "dealsize",
+   "vol": {
+    "label": "Orders a year",
+    "unit": "orders"
+   },
+   "def": "Average value of a single order.",
+   "why": "Raising the value of each order grows revenue without needing more customers."
+  },
+  {
+   "id": "asp",
+   "abbr": "ASP",
+   "name": "Average Selling Price",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Revenue from the product / units sold",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "dealsize",
+   "vol": {
+    "label": "Units sold a year",
+    "unit": "units"
+   },
+   "def": "Average price a product or plan sells for.",
+   "why": "It shows pricing power and how much discounting is reducing revenue."
+  },
+  {
+   "id": "sql",
+   "abbr": "SQL",
+   "name": "Sales Qualified Leads",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "count",
+   "calc": "count",
+   "formula": "Count of SQLs in the period",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops",
+    "marketing",
+    "demand generation"
+   ],
+   "group": "pipeline",
+   "out": "more qualified leads a year",
+   "money": {
+    "label": "Average value of one qualified lead"
+   },
+   "per": "month",
+   "def": "Leads that sales has accepted as worth pursuing.",
+   "why": "It counts the leads sales has judged worth working, which is where the pipeline starts."
+  },
+  {
+   "id": "cac",
+   "abbr": "CAC",
+   "name": "Customer Acquisition Cost",
+   "area": "Sales",
+   "type": "cost",
+   "dir": "down",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Sales and marketing spend / new customers",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops",
+    "marketing",
+    "demand generation",
+    "finance"
+   ],
+   "vol": {
+    "label": "New customers a year",
+    "unit": "customers"
+   },
+   "def": "Average sales and marketing cost to win one customer.",
+   "why": "It shows what growth costs, and whether the company can afford to grow at its current pace."
+  },
+  {
+   "id": "win_rate",
+   "abbr": "Win Rate",
+   "name": "Win Rate (Opportunity-to-Close Rate)",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "Opportunities won / opportunities decided",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops",
+    "proposal",
+    "rfp",
+    "bid",
+    "response",
+    "presales",
+    "solutions consulting"
+   ],
+   "group": "pipeline",
+   "vol": {
+    "label": "Opportunities decided a year",
+    "unit": "opportunities"
+   },
+   "out": "more deals won",
+   "money": {
+    "label": "Average first-year deal value"
+   },
+   "def": "Share of decided opportunities that are won.",
+   "why": "A higher win rate turns the same pipeline into more revenue without more selling effort."
+  },
+  {
+   "id": "pipe_cov",
+   "abbr": "Pipeline Coverage",
+   "name": "Pipeline Coverage Ratio",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "ratio",
+   "calc": "ratio",
+   "formula": "Open pipeline value / quota or target",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "pipeline",
+   "def": "Open pipeline compared with the target it has to cover.",
+   "why": "It shows early whether there is enough pipeline to hit the number, while there is still time to build more."
+  },
+  {
+   "id": "cycle",
+   "abbr": "Sales Cycle Length",
+   "name": "Sales Cycle Length",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "down",
+   "unit": "days",
+   "calc": "duration",
+   "formula": "Sum of days to close / deals closed",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops",
+    "proposal",
+    "rfp",
+    "bid",
+    "response",
+    "presales",
+    "solutions consulting",
+    "security",
+    "compliance",
+    "grc",
+    "trust",
+    "legal"
+   ],
+   "def": "Average days from opportunity creation to close.",
+   "why": "Shorter cycles bring revenue in sooner and free sellers to work more deals."
+  },
+  {
+   "id": "quota",
+   "abbr": "Quota Attainment",
+   "name": "Quota Attainment",
+   "area": "Sales",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Bookings / quota",
+   "owners": [
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "def": "Share of quota a seller or team achieves.",
+   "over100": true,
+   "why": "It shows whether the sales team is delivering the plan the company budgets against."
+  },
+  {
+   "id": "rfp_win",
+   "abbr": "RFP Win Rate",
+   "name": "RFP and Proposal Win Rate",
+   "area": "Proposals",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "Proposals won / proposals decided",
+   "owners": [
+    "proposal",
+    "rfp",
+    "bid",
+    "response",
+    "presales",
+    "solutions consulting"
+   ],
+   "group": "pipeline",
+   "vol": {
+    "label": "Proposals decided a year",
+    "unit": "proposals"
+   },
+   "out": "more proposals won",
+   "money": {
+    "label": "Average first-year deal value"
+   },
+   "def": "Share of submitted RFPs and proposals that are won.",
+   "why": "Each RFP takes real time to answer, so a higher win rate means more revenue from the same effort."
+  },
+  {
+   "id": "on_time",
+   "abbr": "On-Time Submission",
+   "name": "On-Time Submission Rate",
+   "area": "Proposals",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "On-time submissions / total submissions",
+   "owners": [
+    "proposal",
+    "rfp",
+    "bid",
+    "response",
+    "presales",
+    "solutions consulting"
+   ],
+   "def": "Share of responses submitted by the deadline.",
+   "why": "A late submission is usually rejected without being read, so every miss is a lost chance at the deal."
+  },
+  {
+   "id": "hrs_resp",
+   "abbr": "Hours per Response",
+   "name": "Hours per Response",
+   "area": "Proposals",
+   "type": "time",
+   "dir": "down",
+   "unit": "hours",
+   "calc": "duration",
+   "formula": "Total hours / responses completed",
+   "owners": [
+    "proposal",
+    "rfp",
+    "bid",
+    "response",
+    "presales",
+    "solutions consulting"
+   ],
+   "vol": {
+    "label": "Responses a year",
+    "unit": "responses"
+   },
+   "out": "hours back",
+   "money": {
+    "label": "Loaded cost per hour"
+   },
+   "def": "Average total hours across all contributors to complete one response.",
+   "why": "Fewer hours per response lets the team answer more opportunities, or the same ones better, without adding people."
+  },
+  {
+   "id": "nobid",
+   "abbr": "No-Bid Rate",
+   "name": "No-Bid Rate",
+   "area": "Proposals",
+   "type": "time",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Opportunities declined / opportunities reviewed",
+   "owners": [
+    "proposal",
+    "rfp",
+    "bid",
+    "response",
+    "presales",
+    "solutions consulting"
+   ],
+   "def": "Share of opportunities declined at the qualification step.",
+   "why": "Declining poor-fit opportunities early saves the effort for deals the company can win, which usually lifts the win rate."
+  },
+  {
+   "id": "reuse",
+   "abbr": "Content Reuse Rate",
+   "name": "Content Reuse Rate",
+   "area": "Proposals",
+   "type": "time",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Reused answers / total answers",
+   "owners": [
+    "proposal",
+    "rfp",
+    "bid",
+    "response",
+    "presales",
+    "solutions consulting"
+   ],
+   "def": "Share of each response drawn from approved content.",
+   "why": "Answers drawn from approved content are faster to produce and less likely to contain errors or outdated claims."
+  },
+  {
+   "id": "sme_hrs",
+   "abbr": "SME Hours",
+   "name": "SME Hours per Response",
+   "area": "Proposals",
+   "type": "time",
+   "dir": "down",
+   "unit": "hours",
+   "calc": "duration",
+   "formula": "Expert hours / responses",
+   "owners": [
+    "proposal",
+    "rfp",
+    "bid",
+    "response",
+    "presales",
+    "solutions consulting",
+    "security",
+    "compliance",
+    "grc",
+    "trust",
+    "legal"
+   ],
+   "vol": {
+    "label": "Responses a year",
+    "unit": "responses"
+   },
+   "out": "expert hours back",
+   "money": {
+    "label": "Loaded cost per hour"
+   },
+   "def": "Hours experts outside the proposal team spend on each response.",
+   "why": "Experts pulled into responses are taken away from their own work, so cutting their hours returns time to engineering, security and legal."
+  },
+  {
+   "id": "sq_turn",
+   "abbr": "Questionnaire Turnaround",
+   "name": "Security Questionnaire Turnaround Time",
+   "area": "Security and Trust",
+   "type": "revenue",
+   "dir": "down",
+   "unit": "days",
+   "calc": "duration",
+   "formula": "Sum of days to return / questionnaires returned",
+   "owners": [
+    "security",
+    "compliance",
+    "grc",
+    "trust",
+    "legal",
+    "proposal",
+    "rfp",
+    "bid",
+    "response",
+    "presales",
+    "solutions consulting"
+   ],
+   "def": "Days from receiving a security questionnaire to returning it.",
+   "why": "Deals often cannot close until the security questionnaire is back, so faster turnaround shortens the sales cycle."
+  },
+  {
+   "id": "sec_hrs",
+   "abbr": "Security Hours",
+   "name": "Security Team Hours on Questionnaires",
+   "area": "Security and Trust",
+   "type": "time",
+   "dir": "down",
+   "unit": "hours",
+   "calc": "duration",
+   "formula": "Monthly hours on customer assurance",
+   "owners": [
+    "security",
+    "compliance",
+    "grc",
+    "trust",
+    "legal"
+   ],
+   "vol": {
+    "label": "Months a year",
+    "unit": "months",
+    "fixed": 12
+   },
+   "out": "security hours back",
+   "money": {
+    "label": "Loaded cost per hour"
+   },
+   "per": "month",
+   "def": "Hours the security team spends each month on customer questionnaires, due diligence and security calls.",
+   "why": "Hours spent answering customers are hours the security team is not spending on protecting the company."
+  },
+  {
+   "id": "sec_days",
+   "abbr": "Security Review Days",
+   "name": "Security Review Cycle Time",
+   "area": "Security and Trust",
+   "type": "revenue",
+   "dir": "down",
+   "unit": "days",
+   "calc": "duration",
+   "formula": "Sum of review days / deals reviewed",
+   "owners": [
+    "security",
+    "compliance",
+    "grc",
+    "trust",
+    "legal",
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "def": "Average days a deal waits on security or due diligence review.",
+   "why": "Days a deal waits in security review delay the revenue and give competitors time to catch up."
+  },
+  {
+   "id": "sec_delay",
+   "abbr": "Deals Delayed",
+   "name": "Deals Delayed by Security Review",
+   "area": "Security and Trust",
+   "type": "revenue",
+   "dir": "down",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "Deals delayed / deals reviewed",
+   "owners": [
+    "security",
+    "compliance",
+    "grc",
+    "trust",
+    "legal",
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "pipeline",
+   "vol": {
+    "label": "Deals reviewed a year",
+    "unit": "deals"
+   },
+   "out": "fewer delayed deals",
+   "money": {
+    "label": "Average first-year deal value"
+   },
+   "def": "Share of deals whose close date slips because of security review.",
+   "why": "Each slipped deal moves revenue into a later quarter and makes the forecast less reliable."
+  },
+  {
+   "id": "contract_cycle",
+   "abbr": "Contract Cycle Time",
+   "name": "Contract Cycle Time",
+   "area": "Legal",
+   "type": "revenue",
+   "dir": "down",
+   "unit": "days",
+   "calc": "duration",
+   "formula": "Sum of days to signature / contracts signed",
+   "owners": [
+    "legal",
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "def": "Days from first contract draft to signature.",
+   "why": "Contracts waiting on legal delay revenue, and long negotiations can lose deals at the last step."
+  },
+  {
+   "id": "forecast_acc",
+   "abbr": "Forecast Accuracy",
+   "name": "Forecast Accuracy",
+   "area": "Revenue Operations",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "1 - |actual - forecast| / actual",
+   "owners": [
+    "revops",
+    "sales leadership",
+    "finance"
+   ],
+   "def": "How close the forecast lands to actual bookings.",
+   "why": "Leaders plan hiring and spending on the forecast, so misses affect the whole business."
+  },
+  {
+   "id": "slippage",
+   "abbr": "Deal Slippage",
+   "name": "Deal Slippage Rate",
+   "area": "Revenue Operations",
+   "type": "revenue",
+   "dir": "down",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Deals pushed / deals forecast to close",
+   "owners": [
+    "revops",
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "def": "Share of forecast deals that push past their close date.",
+   "why": "Deals that keep moving their close date make the forecast unreliable and often signal a stalled deal."
+  },
+  {
+   "id": "mql",
+   "abbr": "MQL",
+   "name": "Marketing Qualified Leads",
+   "area": "Marketing",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "count",
+   "calc": "count",
+   "formula": "Count of MQLs in the period",
+   "owners": [
+    "marketing",
+    "demand generation"
+   ],
+   "group": "pipeline",
+   "out": "more marketing qualified leads a year",
+   "per": "month",
+   "def": "Leads that meet marketing's qualification bar.",
+   "why": "It counts the leads marketing hands to sales, the first measure of marketing's contribution to pipeline."
+  },
+  {
+   "id": "aiql",
+   "abbr": "AQL",
+   "name": "Agent Qualified Leads",
+   "area": "Marketing",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "count",
+   "calc": "count",
+   "formula": "Count of AQLs in the period",
+   "owners": [
+    "marketing",
+    "demand generation",
+    "sales development",
+    "revops",
+    "sales"
+   ],
+   "group": "pipeline",
+   "out": "more agent qualified leads a year",
+   "per": "month",
+   "def": "Leads that an AI agent has qualified in a live conversation, where the buyer confirmed their need and next step before a person takes over.",
+   "why": "Every inbound lead can be qualified the moment it arrives, so sellers spend their time on buyers who have already stated a need."
+  },
+  {
+   "id": "cpl",
+   "abbr": "CPL",
+   "name": "Cost Per Lead",
+   "area": "Marketing",
+   "type": "cost",
+   "dir": "down",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Campaign spend / leads",
+   "owners": [
+    "marketing",
+    "demand generation"
+   ],
+   "vol": {
+    "label": "Leads a year",
+    "unit": "leads"
+   },
+   "def": "Average spend to generate one lead.",
+   "why": "It shows how efficiently marketing spend turns into interest."
+  },
+  {
+   "id": "cpa",
+   "abbr": "CPA",
+   "name": "Cost Per Acquisition",
+   "area": "Marketing",
+   "type": "cost",
+   "dir": "down",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Spend / acquisitions",
+   "owners": [
+    "marketing",
+    "demand generation"
+   ],
+   "vol": {
+    "label": "Acquisitions a year",
+    "unit": "acquisitions"
+   },
+   "def": "Average spend to gain one customer or conversion.",
+   "why": "It shows the cost of each result that counts, such as a sign-up or a customer, beyond the cost of a lead."
+  },
+  {
+   "id": "roas",
+   "abbr": "ROAS",
+   "name": "Return on Ad Spend",
+   "area": "Marketing",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "ratio",
+   "calc": "ratio",
+   "formula": "Revenue from ads / ad spend",
+   "owners": [
+    "marketing",
+    "demand generation"
+   ],
+   "def": "Revenue earned for each dollar of advertising.",
+   "why": "It shows which advertising pays for itself."
+  },
+  {
+   "id": "roi",
+   "abbr": "ROI",
+   "name": "Return on Investment",
+   "area": "Marketing",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "(Gain - cost) / cost",
+   "owners": [
+    "marketing",
+    "demand generation",
+    "finance"
+   ],
+   "def": "Gain from an investment compared with its cost.",
+   "over100": true,
+   "why": "It shows whether an investment returned more than it cost, in terms any executive can compare."
+  },
+  {
+   "id": "ctr",
+   "abbr": "CTR",
+   "name": "Click-Through Rate",
+   "area": "Marketing",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Clicks / impressions",
+   "owners": [
+    "marketing",
+    "demand generation"
+   ],
+   "def": "Share of people who see an ad, email or link and click it.",
+   "why": "It shows whether a message is relevant enough to make people act."
+  },
+  {
+   "id": "cvr",
+   "abbr": "CVR",
+   "name": "Conversion Rate",
+   "area": "Marketing",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "Conversions / visitors or leads",
+   "owners": [
+    "marketing",
+    "demand generation",
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "pipeline",
+   "vol": {
+    "label": "Visitors or leads a year",
+    "unit": "visitors or leads"
+   },
+   "out": "more conversions",
+   "money": {
+    "label": "Average value of one conversion"
+   },
+   "def": "Share of visitors or leads that take the target action.",
+   "why": "It shows how well each step turns interest into action, which often has more room to improve than traffic does."
+  },
+  {
+   "id": "cac_payback",
+   "abbr": "CAC Payback",
+   "name": "CAC Payback Period",
+   "area": "Marketing",
+   "type": "cost",
+   "dir": "down",
+   "unit": "months",
+   "calc": "duration",
+   "formula": "CAC / (monthly revenue per customer x gross margin)",
+   "owners": [
+    "marketing",
+    "demand generation",
+    "finance"
+   ],
+   "def": "Months of gross margin needed to recover the cost of winning a customer.",
+   "why": "A shorter payback brings cash back sooner to fund more growth."
+  },
+  {
+   "id": "sov",
+   "abbr": "SOV / SSoV",
+   "name": "Share of Voice / Social Share of Voice",
+   "area": "Marketing",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Brand mentions / total category mentions",
+   "owners": [
+    "marketing",
+    "demand generation"
+   ],
+   "def": "Brand's share of mentions or ad presence compared with competitors.",
+   "why": "A larger share of the conversation tends to come before a larger share of the market."
+  },
+  {
+   "id": "frt",
+   "abbr": "FRT",
+   "name": "First Response Time",
+   "area": "Customer Support",
+   "type": "experience",
+   "dir": "down",
+   "unit": "hours",
+   "calc": "duration",
+   "formula": "Average time to first reply",
+   "owners": [
+    "support"
+   ],
+   "def": "Time from a customer's request to the first reply.",
+   "why": "Customers judge responsiveness by how fast someone first replies."
+  },
+  {
+   "id": "fcr",
+   "abbr": "FCR",
+   "name": "First Contact Resolution",
+   "area": "Customer Support",
+   "type": "experience",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Issues resolved on first contact / total issues",
+   "owners": [
+    "support"
+   ],
+   "def": "Share of issues resolved in the first contact.",
+   "why": "Issues solved on the first contact cost less to handle and leave customers happier."
+  },
+  {
+   "id": "art",
+   "abbr": "ART",
+   "name": "Average Resolution Time",
+   "area": "Customer Support",
+   "type": "experience",
+   "dir": "down",
+   "unit": "hours",
+   "calc": "duration",
+   "formula": "Total resolution time / tickets resolved",
+   "owners": [
+    "support"
+   ],
+   "def": "Average time to fully resolve a ticket.",
+   "why": "Long resolutions keep customers blocked and raise the risk that they leave."
+  },
+  {
+   "id": "aht",
+   "abbr": "AHT",
+   "name": "Average Handle Time",
+   "area": "Customer Support",
+   "type": "cost",
+   "dir": "down",
+   "unit": "minutes",
+   "calc": "duration",
+   "formula": "Total handle time / contacts",
+   "owners": [
+    "support"
+   ],
+   "vol": {
+    "label": "Contacts a year",
+    "unit": "contacts"
+   },
+   "out": "agent hours back",
+   "money": {
+    "label": "Loaded cost per hour"
+   },
+   "def": "Average agent time spent per contact.",
+   "why": "Lower handle time lets the same team help more customers, as long as quality holds."
+  },
+  {
+   "id": "sla",
+   "abbr": "SLA Compliance",
+   "name": "Service Level Agreement Compliance",
+   "area": "Customer Support",
+   "type": "experience",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Tickets within SLA / total tickets",
+   "owners": [
+    "support"
+   ],
+   "def": "Share of tickets handled within agreed service levels.",
+   "why": "Missed service levels can trigger contract penalties and cost customer trust."
+  },
+  {
+   "id": "reopen",
+   "abbr": "Reopen Rate",
+   "name": "Ticket Reopen Rate",
+   "area": "Customer Support",
+   "type": "experience",
+   "dir": "down",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Reopened tickets / resolved tickets",
+   "owners": [
+    "support"
+   ],
+   "def": "Share of resolved tickets that are reopened.",
+   "why": "A reopened ticket means the first fix did not hold, which costs the team twice and frustrates the customer."
+  },
+  {
+   "id": "pql",
+   "abbr": "PQL",
+   "name": "Product Qualified Leads",
+   "area": "Product and Engineering",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "count",
+   "calc": "count",
+   "formula": "Count of PQLs in the period",
+   "owners": [
+    "product",
+    "sales",
+    "account executive",
+    "sales leadership",
+    "revops"
+   ],
+   "group": "pipeline",
+   "out": "more product qualified leads a year",
+   "per": "month",
+   "def": "Users whose product usage shows buying intent.",
+   "why": "Users who already get value from the product buy at higher rates than cold leads."
+  },
+  {
+   "id": "stickiness",
+   "abbr": "Stickiness",
+   "name": "Stickiness Ratio (DAU/MAU)",
+   "area": "Product and Engineering",
+   "type": "retention",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "DAU / MAU",
+   "owners": [
+    "product"
+   ],
+   "def": "How often monthly users return daily.",
+   "why": "It shows whether the product is part of users' daily work, which predicts retention."
+  },
+  {
+   "id": "deploy_freq",
+   "abbr": "Deployment Frequency",
+   "name": "Deployment Frequency",
+   "area": "Product and Engineering",
+   "type": "experience",
+   "dir": "up",
+   "unit": "count",
+   "calc": "ratio",
+   "formula": "Deployments per period",
+   "owners": [
+    "engineering"
+   ],
+   "def": "How often code is released to production.",
+   "why": "Teams that release often get fixes and features to customers sooner, in smaller and safer changes."
+  },
+  {
+   "id": "lead_time",
+   "abbr": "Lead Time for Changes",
+   "name": "Lead Time for Changes",
+   "area": "Product and Engineering",
+   "type": "experience",
+   "dir": "down",
+   "unit": "days",
+   "calc": "duration",
+   "formula": "Average commit-to-production time",
+   "owners": [
+    "engineering"
+   ],
+   "def": "Time from code commit to running in production.",
+   "why": "Shorter lead time gets customer requests and fixes into production sooner."
+  },
+  {
+   "id": "cfr",
+   "abbr": "CFR",
+   "name": "Change Failure Rate",
+   "area": "Product and Engineering",
+   "type": "experience",
+   "dir": "down",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Failed changes / total changes",
+   "owners": [
+    "engineering"
+   ],
+   "def": "Share of releases that cause a failure in production.",
+   "why": "Fewer failed releases mean less downtime and less time spent on emergency fixes."
+  },
+  {
+   "id": "mttr",
+   "abbr": "MTTR",
+   "name": "Mean Time to Recovery / Resolution",
+   "area": "Product and Engineering",
+   "type": "experience",
+   "dir": "down",
+   "unit": "hours",
+   "calc": "duration",
+   "formula": "Total downtime / incidents",
+   "owners": [
+    "engineering",
+    "support"
+   ],
+   "def": "Average time to restore service after a failure.",
+   "why": "Faster recovery limits how long customers are affected when something breaks."
+  },
+  {
+   "id": "mtbf",
+   "abbr": "MTBF",
+   "name": "Mean Time Between Failures",
+   "area": "Product and Engineering",
+   "type": "experience",
+   "dir": "up",
+   "unit": "hours",
+   "calc": "duration",
+   "formula": "Total uptime / failures",
+   "owners": [
+    "engineering",
+    "operations"
+   ],
+   "def": "Average running time between failures.",
+   "why": "Longer stretches between failures mean more reliable service and fewer interruptions."
+  },
+  {
+   "id": "uptime",
+   "abbr": "Uptime",
+   "name": "System Uptime / SLA Availability",
+   "area": "Product and Engineering",
+   "type": "experience",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Available time / total time",
+   "owners": [
+    "engineering"
+   ],
+   "def": "Share of time a system is available.",
+   "why": "Downtime stops customers from working and can trigger service level penalties."
+  },
+  {
+   "id": "ebitda",
+   "abbr": "EBITDA",
+   "name": "Earnings Before Interest, Taxes, Depreciation, and Amortization",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Net income + interest + taxes + depreciation + amortization",
+   "owners": [
+    "finance",
+    "executive"
+   ],
+   "def": "Operating earnings before financing and non-cash charges.",
+   "why": "Lenders and buyers use it to compare operating profit and to value the company."
+  },
+  {
+   "id": "gpm",
+   "abbr": "Gross Margin",
+   "name": "Gross Profit Margin",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "(Revenue - cost of goods sold) / revenue",
+   "owners": [
+    "finance",
+    "executive"
+   ],
+   "def": "Share of revenue left after the direct cost of delivery.",
+   "why": "It shows how much of each sale is left to fund the rest of the business."
+  },
+  {
+   "id": "opm",
+   "abbr": "Operating Margin",
+   "name": "Operating Profit Margin",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Operating income / revenue",
+   "owners": [
+    "finance",
+    "executive"
+   ],
+   "def": "Share of revenue left after operating costs.",
+   "why": "It shows how efficiently the company runs once all operating costs are counted."
+  },
+  {
+   "id": "npm",
+   "abbr": "Net Margin",
+   "name": "Net Profit Margin",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Net income / revenue",
+   "owners": [
+    "finance",
+    "executive"
+   ],
+   "def": "Share of revenue left as profit.",
+   "why": "It is the share of each dollar of revenue the company keeps as profit."
+  },
+  {
+   "id": "ocf",
+   "abbr": "OCF",
+   "name": "Operating Cash Flow",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Net income adjusted for non-cash items and working capital",
+   "owners": [
+    "finance"
+   ],
+   "def": "Cash generated by normal operations.",
+   "why": "It shows whether day-to-day operations produce the cash to fund the company."
+  },
+  {
+   "id": "fcf",
+   "abbr": "FCF",
+   "name": "Free Cash Flow",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Operating cash flow - capital expenditure",
+   "owners": [
+    "finance",
+    "executive"
+   ],
+   "def": "Cash left after capital spending.",
+   "why": "It is the cash available to invest, pay down debt or return to owners."
+  },
+  {
+   "id": "burn",
+   "abbr": "Burn Rate",
+   "name": "Burn Rate and Cash Runway",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "down",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Monthly net cash outflow; runway = cash / burn",
+   "owners": [
+    "finance",
+    "executive"
+   ],
+   "per": "month",
+   "def": "Net cash spent each month, and how many months the cash lasts.",
+   "why": "It tells leaders how long the company can operate before it needs new funding or profits."
+  },
+  {
+   "id": "rule40",
+   "abbr": "Rule of 40",
+   "name": "Rule of 40",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Revenue growth % + profit margin %",
+   "owners": [
+    "finance",
+    "executive"
+   ],
+   "def": "Revenue growth rate plus profit margin. A total of 40% or more is the usual target for software companies.",
+   "over100": true,
+   "why": "Investors use it to judge whether a software company is balancing growth and profit well."
+  },
+  {
+   "id": "dso",
+   "abbr": "DSO",
+   "name": "Days Sales Outstanding",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "down",
+   "unit": "days",
+   "calc": "duration",
+   "formula": "Accounts receivable / revenue x days",
+   "owners": [
+    "finance"
+   ],
+   "def": "Average days to collect payment after invoicing.",
+   "why": "Faster collection puts cash in the bank sooner and lowers the need to borrow."
+  },
+  {
+   "id": "ar_turn",
+   "abbr": "AR / AP Turnover",
+   "name": "Accounts Receivable / Payable Turnover",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "ratio",
+   "calc": "ratio",
+   "formula": "Revenue / average receivables",
+   "owners": [
+    "finance"
+   ],
+   "def": "How many times a year receivables are collected or payables are paid.",
+   "why": "It shows how quickly invoices turn into cash, and how the company manages paying its own bills."
+  },
+  {
+   "id": "current_ratio",
+   "abbr": "Current Ratio",
+   "name": "Working Capital Ratio / Current Ratio",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "ratio",
+   "calc": "ratio",
+   "formula": "Current assets / current liabilities",
+   "owners": [
+    "finance"
+   ],
+   "def": "Short-term assets compared with short-term liabilities.",
+   "why": "It shows whether the company can cover the bills due in the next year."
+  },
+  {
+   "id": "roe",
+   "abbr": "ROE / ROA",
+   "name": "Return on Equity / Return on Assets",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Net income / equity (or assets)",
+   "owners": [
+    "finance",
+    "executive"
+   ],
+   "def": "Profit earned on shareholder equity or on total assets.",
+   "over100": true,
+   "why": "It shows how well the company turns its owners' money, or its assets, into profit."
+  },
+  {
+   "id": "eps",
+   "abbr": "EPS",
+   "name": "Earnings Per Share",
+   "area": "Finance and Executive",
+   "type": "profit",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Net income / shares outstanding",
+   "owners": [
+    "finance",
+    "executive"
+   ],
+   "def": "Profit for each share of stock.",
+   "why": "Public company investors watch it closely, and it moves the share price."
+  },
+  {
+   "id": "enps",
+   "abbr": "eNPS",
+   "name": "Employee Net Promoter Score",
+   "area": "HR and People",
+   "type": "experience",
+   "dir": "up",
+   "unit": "score",
+   "calc": "score",
+   "formula": "% promoters - % detractors",
+   "owners": [
+    "hr"
+   ],
+   "def": "Likelihood employees would recommend the company as a place to work.",
+   "why": "Engaged employees stay longer and serve customers better."
+  },
+  {
+   "id": "turnover",
+   "abbr": "Attrition Rate",
+   "name": "Employee Turnover / Attrition Rate",
+   "area": "HR and People",
+   "type": "cost",
+   "dir": "down",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "Leavers / average headcount",
+   "owners": [
+    "hr"
+   ],
+   "group": "people",
+   "vol": {
+    "label": "Headcount",
+    "unit": "employees"
+   },
+   "out": "fewer departures",
+   "money": {
+    "label": "Average cost to replace one employee"
+   },
+   "def": "Share of employees who leave in a period.",
+   "why": "Each departure costs recruiting, training and lost productivity."
+  },
+  {
+   "id": "retention_emp",
+   "abbr": "Employee Retention",
+   "name": "Employee Retention Rate",
+   "area": "HR and People",
+   "type": "cost",
+   "dir": "up",
+   "unit": "%",
+   "calc": "rate",
+   "formula": "Employees retained / employees at the start",
+   "owners": [
+    "hr"
+   ],
+   "group": "people",
+   "vol": {
+    "label": "Headcount",
+    "unit": "employees"
+   },
+   "out": "more employees retained",
+   "money": {
+    "label": "Average cost to replace one employee"
+   },
+   "def": "Share of employees who stay through a period.",
+   "why": "Keeping people keeps their knowledge and customer relationships in the company."
+  },
+  {
+   "id": "time_hire",
+   "abbr": "Time to Hire",
+   "name": "Time to Hire / Time to Fill",
+   "area": "HR and People",
+   "type": "cost",
+   "dir": "down",
+   "unit": "days",
+   "calc": "duration",
+   "formula": "Sum of days to fill / roles filled",
+   "owners": [
+    "hr"
+   ],
+   "def": "Days from opening a role to an accepted offer.",
+   "why": "Open roles leave work undone, and slow hiring loses strong candidates to faster employers."
+  },
+  {
+   "id": "cost_hire",
+   "abbr": "Cost per Hire",
+   "name": "Cost per Hire",
+   "area": "HR and People",
+   "type": "cost",
+   "dir": "down",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Recruiting spend / hires",
+   "owners": [
+    "hr"
+   ],
+   "vol": {
+    "label": "Hires a year",
+    "unit": "hires"
+   },
+   "def": "Average recruiting cost for one hire.",
+   "why": "It shows what each new hire costs to bring in, which matters most when hiring at scale."
+  },
+  {
+   "id": "rev_fte",
+   "abbr": "Revenue per FTE",
+   "name": "Revenue per Full-Time Equivalent",
+   "area": "HR and People",
+   "type": "revenue",
+   "dir": "up",
+   "unit": "money",
+   "calc": "money",
+   "formula": "Revenue / full-time equivalents",
+   "owners": [
+    "hr",
+    "finance",
+    "executive"
+   ],
+   "def": "Revenue generated per full-time employee.",
+   "why": "It shows how productive the company is per person, and how well it grows without adding headcount."
+  },
+  {
+   "id": "absent",
+   "abbr": "Absenteeism",
+   "name": "Absenteeism Rate",
+   "area": "HR and People",
+   "type": "cost",
+   "dir": "down",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Days absent / scheduled days",
+   "owners": [
+    "hr"
+   ],
+   "def": "Share of scheduled work time lost to unplanned absence.",
+   "why": "Unplanned absence leaves work uncovered and is often an early sign of low engagement."
+  },
+  {
+   "id": "otd",
+   "abbr": "OTD",
+   "name": "On-Time Delivery",
+   "area": "Operations and Supply Chain",
+   "type": "experience",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "On-time deliveries / total deliveries",
+   "owners": [
+    "operations"
+   ],
+   "def": "Share of orders delivered by the promised date.",
+   "why": "Late deliveries hurt customer trust and can trigger penalties."
+  },
+  {
+   "id": "otif",
+   "abbr": "DIFOT / OTIF",
+   "name": "Delivery In Full, On Time",
+   "area": "Operations and Supply Chain",
+   "type": "experience",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Orders in full and on time / total orders",
+   "owners": [
+    "operations"
+   ],
+   "def": "Share of orders delivered complete and on time.",
+   "why": "A partial delivery can stop a customer's work as much as a late one does."
+  },
+  {
+   "id": "oee",
+   "abbr": "OEE",
+   "name": "Overall Equipment Effectiveness",
+   "area": "Operations and Supply Chain",
+   "type": "cost",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Availability x performance x quality",
+   "owners": [
+    "operations"
+   ],
+   "def": "How much of planned production time is truly productive, combining uptime, speed and quality.",
+   "why": "It shows how much more the same equipment could produce before the company buys more."
+  },
+  {
+   "id": "fpy",
+   "abbr": "FPY",
+   "name": "First Pass Yield",
+   "area": "Operations and Supply Chain",
+   "type": "cost",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Good units first time / units started",
+   "owners": [
+    "operations"
+   ],
+   "def": "Share of units made right the first time.",
+   "why": "Units made right the first time avoid the cost of rework and scrap."
+  },
+  {
+   "id": "cycle_time",
+   "abbr": "Cycle Time",
+   "name": "Cycle Time",
+   "area": "Operations and Supply Chain",
+   "type": "time",
+   "dir": "down",
+   "unit": "hours",
+   "calc": "duration",
+   "formula": "Total process time / units completed",
+   "owners": [
+    "operations"
+   ],
+   "def": "Time to complete one unit of work from start to finish.",
+   "why": "Shorter cycle time means more output from the same team and equipment, and faster delivery."
+  },
+  {
+   "id": "capacity",
+   "abbr": "Capacity Utilization",
+   "name": "Capacity Utilization Rate",
+   "area": "Operations and Supply Chain",
+   "type": "cost",
+   "dir": "up",
+   "unit": "%",
+   "calc": "ratio",
+   "formula": "Actual output / potential output",
+   "owners": [
+    "operations"
+   ],
+   "def": "Share of available capacity in use.",
+   "why": "It shows how much more the operation can take on, or whether capacity is going unused."
+  },
+  {
+   "id": "inv_turn",
+   "abbr": "Inventory Turnover",
+   "name": "Inventory Turnover",
+   "area": "Operations and Supply Chain",
+   "type": "cost",
+   "dir": "up",
+   "unit": "ratio",
+   "calc": "ratio",
+   "formula": "Cost of goods sold / average inventory",
+   "owners": [
+    "operations",
+    "finance"
+   ],
+   "def": "How many times inventory is sold and replaced in a year.",
+   "why": "Faster turnover ties up less cash in stock and lowers the risk of unsold inventory."
+  }
+ ]
+}
