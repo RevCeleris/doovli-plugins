@@ -1,6 +1,6 @@
 # Third-party notices
 
-The Career Opportunity Tracker page loads these open-source libraries from its own lib folder to read resumes, make Word files, zip downloads and Excel exports. Each is used unchanged, under its own license, reproduced below.
+The Career Opportunity Tracker page loads these open-source libraries from its own lib folder to read resumes and source files, make Word files, zip downloads and Excel exports. Each is used unchanged, under its own license, reproduced below.
 
 ## mammoth 1.8.0
 
@@ -925,4 +925,24 @@ Apache License
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+```
+
+## PDF.js 3.11.174
+
+Source: https://github.com/mozilla/pdf.js
+
+```
+Copyright 2023 Mozilla Foundation
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
 ```

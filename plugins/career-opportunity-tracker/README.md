@@ -4,7 +4,7 @@ A free tracker that runs in Claude. Twice a week it finds jobs that match your r
 
 ## How to use it
 
-After you add the plugin, start a new chat and type "Set up my Career Opportunity Tracker." Claude asks four short questions, publishes your tracker, sets up the scheduled searches and gives you the link. You need a paid Claude plan, because the searches run as scheduled tasks. Gmail, HubSpot and Claude in Chrome are optional.
+After you add the plugin, start a new chat and type "Set up my Career Opportunity Tracker." Claude asks five short questions, publishes your tracker, sets up the scheduled searches and gives you the link. You need a paid Claude plan, because the searches run as scheduled tasks. Gmail, HubSpot and Claude in Chrome are optional.
 
 The plugin also includes Apply to a job: with a posting open in Claude in Chrome, say "Add this job to my tracker and tailor my resume," and Claude adds the job, tailors both documents, checks them against your real resume and saves the files.
 

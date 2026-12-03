@@ -1,4 +1,4 @@
 {
-  "version": "1.14.1",
-  "notes": "Quick links now sit at the top of each hub's overview, just above What this hub sees, so a hub's main pages are one click away."
+  "version": "1.15.0",
+  "notes": "Create a hub from the Career Opportunity Tracker: one button on an opportunity builds a hub from everything on its record, or links the hub you already have, and the daily check keeps it current as the record changes."
 }

@@ -1,6 +1,6 @@
 {
-  "version": "4.8.3",
-  "notes": "Add to my desktop now always opens on the one install route that fits your computer, even if you picked a route before. Your records does not change.",
+  "version": "4.16.0",
+  "notes": "Build an ICP from a description. Describe the client you want and click Build it, or create one by hand, and set standing instructions that apply to every ICP, such as company size. Your records do not change.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -54,6 +54,38 @@
     {
       "version": "4.8.3",
       "notes": "Add to my desktop now always opens on the one install route that fits your computer, even if you picked a route before. Your records does not change."
+    },
+    {
+      "version": "4.9.0",
+      "notes": "Timeback ROI Estimator. On any job or prospect, click Generate Timeback ROI Estimate to build a short set of questions from everything on the record, show the buyer the time your work gives back to each of their teams, present it full screen and download a Word summary. Your records do not change."
+    },
+    {
+      "version": "4.10.0",
+      "notes": "Timeback ROI starting values now come from published sources where one exists, such as RFP hours by company size, and say which values are estimates. The estimate unlocks after the Go/No-Go check for prospects, or once the full job description is saved for jobs. Your records do not change."
+    },
+    {
+      "version": "4.11.0",
+      "notes": "Save any estimator question as a standard to reuse on other opportunities, and Claude learns from your edits to the questions. You can clear what it has learned at any time. Your records do not change."
+    },
+    {
+      "version": "4.12.0",
+      "notes": "Create Topic Hub. One button on an opportunity builds a Topics Hub page from its record, or links the hub you already have. Your records do not change."
+    },
+    {
+      "version": "4.13.0",
+      "notes": "Timeback ROI questions now ask for exact numbers: how many people work in each role and how many hours each spends a month, so the same time is never counted twice. Answers already known from the record are filled in for you. Your records do not change."
+    },
+    {
+      "version": "4.14.0",
+      "notes": "Sources. Drop in Word, PDF or text files, or a zip, and add your website. Claude reads them with your resume into one digest, drafts your offering and ICPs from it, and can suggest a Timeback ROI model that fits your services. Outreach never names a vendor or partner. Your records do not change."
+    },
+    {
+      "version": "4.15.0",
+      "notes": "Your setup. Settings are now one page with a menu of sections and a status next to each, so you can see what is done and what needs you. Changes save on their own, and activity shows at the bottom of the screen. Your records do not change."
+    },
+    {
+      "version": "4.16.0",
+      "notes": "Build an ICP from a description. Describe the client you want and click Build it, or create one by hand, and set standing instructions that apply to every ICP, such as company size. Your records do not change."
     }
   ]
 }
