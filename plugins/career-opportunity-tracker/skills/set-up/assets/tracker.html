@@ -408,7 +408,7 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.19.1";
+const APP_VERSION="4.19.2";
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
 const JMAP=Object.fromEntries(JSTAT.map(s=>[s[0],s])),JDONE=["rejected","not_pursuing","withdrawn","inactive"];
@@ -1874,7 +1874,7 @@ ${eContext(t,r)}
 
 /* ----- Value Engine: business results from the KPI library ----- */
 let KPI=null,kpiErr="";
-async function loadKpi(){try{const r=await fetch("lib/kpi-library.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!j||!Array.isArray(j.kpis))throw 0;KPI=j}catch(_){kpiErr="The KPI library did not load, so business results are off on this page. Reload to try again."}try{if(estOpen){eRender();vAuto()}safeRender()}catch(_){}}
+async function loadKpi(){try{const r=await fetch("lib/kpi-library.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!j||!Array.isArray(j.kpis))throw 0;KPI=j}catch(_){kpiErr="The KPI library did not load, so business results are off on this page. Reload to try again."}try{if(estOpen){vPrune(estOpen);eRender();vAuto()}safeRender()}catch(_){}}
 loadKpi();
 const kpiBy=id=>KPI?(KPI.kpis||[]).find(x=>x.id===id)||null:null;
 const VTYPE={time:"Time back",revenue:"Revenue gained",retention:"Revenue kept",cost:"Cost saved",profit:"Profit and cash",experience:"Experience"};
@@ -1972,6 +1972,11 @@ async function vSuggest(c,auto){const {t,r,k}=c;let e=estimates[k];if(!e||vBusy[
   e=estimates[k];if(!e)return;const fresh=v.lev.filter(q=>!vSkipSet(e).has(q.measure.kpi)).slice(0,vRoom(e));
   e.vPend=[...vPend(e),...fresh];e.vNote=fresh.length?"":auto&&!/could not/i.test(v.note)?"Checked the new information on this opportunity. No more business results fit.":v.note;e.vDiag=v.diag;e.vCtx=vFp(t,r,e);
   eSave(k);if(estOpen===k)eRender()}
+function vPrune(k){const e=estimates[k];if(!e||!KPI||!canWrite)return;const gone=(e.questions||[]).filter(q=>q.measure&&q.measure.kind==="kpi"&&!kpiBy(q.measure.kpi));const pg=vPend(e).filter(q=>!kpiBy(q.measure.kpi));if(!gone.length&&!pg.length)return;
+  const ids=new Set(gone.map(q=>q.measure.kpi));e.questions=e.questions.filter(q=>!gone.includes(q));e.vPend=vPend(e).filter(q=>kpiBy(q.measure.kpi));
+  Object.keys(e.answers||{}).forEach(x=>{const m=x.match(/^lv:([^:]+):/);if(m&&ids.has(m[1]))delete e.answers[x]});
+  if(gone.length)e.vNote="Removed because "+(gone.length===1?"it was":"they were")+" retired from the KPI library: "+gone.map(q=>q.short||q.text).join(", ")+".";
+  if(typeof estQ==="number"&&estQ>(e.questions||[]).length)estQ=(e.questions||[]).length;eSave(k)}
 function vAuto(){const c=eCur();if(!c||!canWrite||!sample||!KPI||estMode!=="prep"||vBusy[c.k]||estBusy[c.k]||!c.e.generatedAt)return;
   const fp=vFp(c.t,c.r,c.e);if(!c.e.vCtx){c.e.vCtx=fp;eSave(c.k);return}if(c.e.vCtx===fp||!vRoom(c.e))return;vSuggest(c,true)}
 function kpiFind(v){if(!KPI)return null;const s=String(v||"").trim(),n=s.toLowerCase().replace(/[^a-z0-9]+/g,"");if(!n)return null;return kpiBy(s)||KPI.kpis.find(k=>[k.id,k.abbr,k.name].some(x=>String(x||"").toLowerCase().replace(/[^a-z0-9]+/g,"")===n))||null}
@@ -2025,7 +2030,7 @@ function vClaims(e){return vTotals(e).cs.map(c=>({kpi:c.k.id,name:vName(c.k),typ
 /* ----- overlay ----- */
 function eCur(){if(!estOpen)return null;const i=estOpen.indexOf("-"),t=estOpen.slice(0,i),id=estOpen.slice(i+1),r=findRec(t,id),e=estimates[estOpen];return r&&e?{t,id,r,e,k:estOpen}:null}
 const eSumChk=new Set();
-function eOpenOv(k,mode){estOpen=k;estMode=mode||"prep";{const e0=estimates[k];if(e0&&canWrite&&!(+e0.vMax>0)&&vQs(e0).length>4){e0.vMax=vCap(e0);eSave(k)}}if(estMode==="present"){const c=eCur();if(c){const i=(c.e.questions||[]).findIndex(q=>!eQDone(c.e,q));estQ=i<0?(c.e.questions||[]).length:i}}eRender();vAuto()}
+function eOpenOv(k,mode){estOpen=k;estMode=mode||"prep";vPrune(k);{const e0=estimates[k];if(e0&&canWrite&&!(+e0.vMax>0)&&vQs(e0).length>4){e0.vMax=vCap(e0);eSave(k)}}if(estMode==="present"){const c=eCur();if(c){const i=(c.e.questions||[]).findIndex(q=>!eQDone(c.e,q));estQ=i<0?(c.e.questions||[]).length:i}}eRender();vAuto()}
 function eClose(){estOpen=null;const ov=$("xov");ov.hidden=true;ov.innerHTML="";document.body.style.overflow="";safeRender()}
 function eRender(){
   const ov=$("xov"),c=eCur();if(!c){if(estOpen&&!estimates[estOpen]&&!estBusy[estOpen]){eClose()}return}
