@@ -51,7 +51,7 @@ Create these scheduled tasks from the task texts in Step 0. In each text, replac
 |---|---|---|
 | Career Tracker Job Search | Mondays and Thursdays, early morning | jobs.txt |
 | Career Tracker Prospect Search | Mondays and Thursdays, about 20 minutes after the job search | frac.txt |
-| Career Tracker Assistant | No schedule. The page starts it when I ask a research question, request a deep check, add my website or ask for a Value Engine time-back model. | assist.txt |
+| Career Tracker Assistant | No schedule. The page starts it when I ask a research question, request a deep check, add my website or ask for a Value Lens time-back model. | assist.txt |
 | Career Tracker Email Check | Weekdays, once mid-morning and once early afternoon. Create it only if I said yes to the email check. | email.txt |
 | Career Tracker Update Check | The 1st of each month, mid-morning | update.txt |
 

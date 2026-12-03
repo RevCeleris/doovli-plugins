@@ -318,7 +318,7 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
       <button type="button" class="snav" data-sec="offering" data-for="frac"><span class="sdot"></span><span class="snum"></span>Offering and ICPs</button>
       <button type="button" class="snav" data-sec="jobs" data-for="jobs"><span class="sdot"></span><span class="snum"></span>IEPs and job search</button>
       <button type="button" class="snav" data-sec="searches" data-for="frac"><span class="sdot"></span><span class="snum"></span>Prospect search and outreach</button>
-      <button type="button" class="snav" data-sec="roi" data-for="both"><span class="sdot"></span><span class="snum"></span>Value Engine</button>
+      <button type="button" class="snav" data-sec="roi" data-for="both"><span class="sdot"></span><span class="snum"></span>Value Lens</button>
       <p class="note setleg"><span class="sdot ok"></span>Done <span class="sdot wait"></span>Waiting for you <span class="sdot none"></span>Not started</p>
       <p class="note setleg">Changes save on their own when you leave a field.</p>
     </nav>
@@ -376,8 +376,8 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
     </form>
     </div>
     <div class="setsec" data-sec="roi" data-for="both" hidden>
-      <div class="sethead"><h2>Value Engine</h2><p class="note">What every Value Estimate uses. The basics come first; advanced settings are folded below.</p></div>
-    <div class="profhead jobs"><div><h3>Value Engine</h3><p class="note" style="margin:4px 0 0;max-width:72ch">What every estimate uses: how buyers see you, your track record, what each partner tool gives back, and standing rules. Each opportunity builds its own questions, and its own instructions win over these rules where they conflict.</p></div><button class="btn" id="es-resume" type="button">Fill from my sources</button></div>
+      <div class="sethead"><h2>Value Lens</h2><p class="note">What every Value Estimate uses. The basics come first; advanced settings are folded below.</p></div>
+    <div class="profhead jobs"><div><h3>Value Lens</h3><p class="note" style="margin:4px 0 0;max-width:72ch">What every estimate uses: how buyers see you, your track record, what each partner tool gives back, and standing rules. Each opportunity builds its own questions, and its own instructions win over these rules where they conflict.</p></div><button class="btn" id="es-resume" type="button">Fill from my sources</button></div>
     <form class="panel" id="est-form">
       <div class="row2"><label for="es-name">Name shown to buyers<input id="es-name"></label><label for="es-line">Line under your name<input id="es-line" placeholder="e.g. RFP and security response programs"></label></div>
       <div class="rowb"><label for="es-logo" style="text-transform:none;letter-spacing:0">Your logo (optional, under 150 KB)<input type="file" id="es-logo" accept="image/png,image/jpeg,image/webp"></label><span id="es-logo-prev"></span></div>
@@ -392,7 +392,7 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
         <h5 style="margin:14px 0 4px">What Claude has learned</h5><p class="note" style="margin:0 0 6px">Your last 30 edits, removals and added questions. Claude reads these as examples when it builds a question set.</p><div id="es-learn"></div></details>
       <details class="out"><summary>Starting hours per item</summary><p class="note" style="margin:8px 0">Hours each team spends on one item before you take it over. Used until a buyer answers. Leave a box blank to keep the default shown in grey. Shown in grey are the mid-market defaults. On each opportunity, RFP hours follow company size (27, 33 or 39 hours in total, from Loopio's 2026 RFP Trends and Benchmarks Report) and security questionnaire hours follow whether the company keeps an answer library (4 or 12 hours in total, from vendor claims). The other defaults are estimates with no published source. Anything you enter here replaces the default for every opportunity.</p><div id="es-hours" style="overflow-x:auto"></div></details>
       <details class="out"><summary>Roles and the working year</summary><div id="es-roles" style="display:grid;gap:8px;margin-top:8px"></div><div class="row2"><label for="es-fte">Hours one person works in a year<input type="number" id="es-fte" min="1"></label><label for="es-wks">Working weeks in a year<input type="number" id="es-wks" min="1"></label></div></details>
-      <div class="rowb"><button class="btn primary" type="submit">Save Value Engine settings</button><span class="saved" id="es-msg"></span></div>
+      <div class="rowb"><button class="btn primary" type="submit">Save Value Lens settings</button><span class="saved" id="es-msg"></span></div>
     </form>
     </div>
     </div>
@@ -1872,7 +1872,7 @@ ${eContext(t,r)}
   estBusy[k]=false;if(estOpen)eRender();safeRender();
 }
 
-/* ----- Value Engine: business results from the KPI library ----- */
+/* ----- Value Lens: business results from the KPI library ----- */
 let KPI=null,kpiErr="";
 async function loadKpi(){try{const r=await fetch("lib/kpi-library.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!j||!Array.isArray(j.kpis))throw 0;KPI=j}catch(_){kpiErr="The KPI library did not load, so business results are off on this page. Reload to try again."}try{if(estOpen){vPrune(estOpen);eRender();vAuto()}safeRender()}catch(_){}}
 loadKpi();
@@ -2049,7 +2049,7 @@ function ePrep({t,r,e,k}){
   <div class="dbar"><a class="dbrand" href="https://doovli.app" target="_blank" rel="noopener"><img src="${esc(DOOVLI_LOGO)}" alt="Doovli" width="137" height="40"><span class="dtag">Helping people, one Claude Plugin at a time</span></a><span class="dver">v${APP_VERSION}</span></div>
   <div class="xband"><div><div class="lab">Value Estimate · ${t==="j"?"Job":"Fractional"} · ${esc(t==="j"?((iepFor(r)||{}).name||"No IEP set"):icpLabel(r))}</div><h2>${esc(r.company)}${t==="j"&&r.title?": "+esc(r.title):""}</h2></div>
     <div class="rowb"><button class="btn primary" type="button" data-xa="present">Present to buyer</button><button class="btn" type="button" data-xa="docx"${dl?"":" hidden"}>Download Word summary</button><button class="xlnk" type="button" data-xa="close">Back to the tracker</button></div></div>
-  ${R.noProof?`<div class="xfill">Add your track record under Your setup, Value Engine, so the estimate can show hours returned.</div>`:""}
+  ${R.noProof?`<div class="xfill">Add your track record under Your setup, Value Lens, so the estimate can show hours returned.</div>`:""}
   <div class="xcols"><div class="xmain">
     <div class="xcard"><div class="xtot">${R.back>0?`<div><b>${r10(R.back)}</b> <span>hours a year back</span></div><span class="note">About ${n1(R.back/fte)} full-time people</span><span class="note">Range ${r10(R.back*(1-R.spread))} to ${r10(R.back*(1+R.spread))}</span>`:`<div><b>0</b> <span>hours so far</span></div><span class="note">Answer a volume question, or fill from call notes, to start.</span>`}<span class="note" id="xsave"></span></div></div>
     ${vCard(e,k)}
@@ -2244,7 +2244,7 @@ async function eDocx({t,r,e},b){
   bd+=wtable(["Question","Answer","Basis","Note"],ans,[3200,1700,1500,2960]);
   const pr=(S.proof||[]).filter(p=>p.label&&p.value!==""&&p.value!=null);
   if(pr.length){bd+=wpara("Track record used",{st:"Heading1"});bd+=wtable(["Result","Value"],pr.map(p=>[p.label,String(p.value)+(p.unit==="%"?"%":"")]),[6860,2500],[1])}
-  bd+=wpara(`Value Engine, Career Opportunity Tracker v${APP_VERSION}`,{c:"8A93A8",sz:18});
+  bd+=wpara(`Value Lens, Career Opportunity Tracker v${APP_VERSION}`,{c:"8A93A8",sz:18});
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bd}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1260" w:right="1440" w:bottom="1260" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="80"/></w:pPr><w:rPr><w:b/><w:color w:val="14213D"/><w:sz w:val="40"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="280" w:after="100"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="2A4F9E"/><w:sz w:val="28"/></w:rPr></w:style></w:styles>`;
   const z=new JSZip();
@@ -2267,7 +2267,7 @@ function renderEstSet(){
   $("es-take").value=pv("take");$("es-sec").value=pv("sec");
   $("es-proof").value=(S.proof||[]).filter(p=>!["take","sec"].includes(p.id)).map(p=>p.label+" | "+p.value+(p.unit==="%"?"%":"")).join("\n");
   $("es-logo-prev").innerHTML=S.logo&&/^data:image\//.test(S.logo)?`<img src="${esc(S.logo)}" alt="Your logo" style="height:40px;width:auto"> <button class="btn sm" type="button" id="es-logo-x">Remove logo</button>`:"";
-  $("es-tools").innerHTML=PARTNERS.length?PARTNERS.map(p=>{const g=(S.tools||{})[p.name]||{};return `<div class="out"><h5>${esc(p.name)}</h5><div class="grid3"><label>Shown to buyers as<input data-est="label" data-tool="${esc(p.name)}" value="${esc(g.label||"")}" placeholder="e.g. Improved response workflow"></label>${EGIVES.map(([k,l])=>`<label>${l} (%)<input type="number" min="0" max="100" step="any" data-est="${k}" data-tool="${esc(p.name)}" value="${g[k]??""}" placeholder="Not this tool"></label>`).join("")}</div></div>`}).join(""):`<p class="note">Add partner tools under Your offering first. Each one then gets its Value Engine settings here.</p>`;
+  $("es-tools").innerHTML=PARTNERS.length?PARTNERS.map(p=>{const g=(S.tools||{})[p.name]||{};return `<div class="out"><h5>${esc(p.name)}</h5><div class="grid3"><label>Shown to buyers as<input data-est="label" data-tool="${esc(p.name)}" value="${esc(g.label||"")}" placeholder="e.g. Improved response workflow"></label>${EGIVES.map(([k,l])=>`<label>${l} (%)<input type="number" min="0" max="100" step="any" data-est="${k}" data-tool="${esc(p.name)}" value="${g[k]??""}" placeholder="Not this tool"></label>`).join("")}</div></div>`}).join(""):`<p class="note">Add partner tools under Your offering first. Each one then gets its Value Lens settings here.</p>`;
   $("es-roles").innerHTML=eRoles().map(r=>`<div class="grid3"><label>Role<input data-role="${esc(r.id)}" data-rk="label" value="${esc(r.label)}"></label><label>Shown as<input data-role="${esc(r.id)}" data-rk="unit" value="${esc(r.unit)}"></label><label>Hours per one of those<input type="number" min="0.1" step="any" data-role="${esc(r.id)}" data-rk="per" value="${esc(r.per)}"></label></div>`).join("");
   $("es-fte").value=S.fte||1800;$("es-wks").value=S.wks||48;renderModel();
   const lib=eLib(),ck=(id,typ,on,label)=>`<label class="check" style="margin:0;text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" data-libsc="${esc(id)}" data-sct="${typ}" value="${esc(on)}"${(((lib.find(x=>x.id===id)||{}).scope||{})[typ]||[]).includes(on)?" checked":""}><span>${esc(label)}</span></label>`;

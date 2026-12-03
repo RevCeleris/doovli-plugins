@@ -1,6 +1,6 @@
 {
   "version": "4.19.2",
-  "notes": "Value Engine: value estimates now show the business results a buyer is measured on. Claude suggests results for you to accept or skip, and an info icon explains each one.",
+  "notes": "Value Lens: value estimates now show the business results a buyer is measured on. Claude suggests results for you to accept or skip, and an info icon explains each one.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -89,7 +89,7 @@
     },
     {
       "version": "4.17.0",
-      "notes": "Value Engine. Value estimates now show the business results a buyer is measured on, such as win rate, renewal rate or days in security review, as today's value, the target and the change. Dollars appear only from the buyer's own figures, and you can hide them."
+      "notes": "Value Lens. Value estimates now show the business results a buyer is measured on, such as win rate, renewal rate or days in security review, as today's value, the target and the change. Dollars appear only from the buyer's own figures, and you can hide them."
     },
     {
       "version": "4.17.1",
