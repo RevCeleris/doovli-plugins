@@ -1,4 +1,4 @@
 {
-  "version": "1.15.0",
-  "notes": "Create a hub from the Career Opportunity Tracker: one button on an opportunity builds a hub from everything on its record, or links the hub you already have, and the daily check keeps it current as the record changes."
+  "version": "1.16.0",
+  "notes": "The daily check now reads your Claude memory notes, including work done inside projects, and your scheduled tasks, so new work is filed even when chat search is not available to the daily run. Updating also catches up on the last 30 days."
 }
