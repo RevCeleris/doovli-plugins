@@ -3,7 +3,7 @@ name: keep-current
 description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, ask to add something to my Inventions Tracker (my Prior Inventions page), attach my Prior Inventions Exhibit in a work account to import it, or attach an Inventions Tracker build file and ask to build it for work.
 ---
 
-# Inventions Tracker: Keep It Current (version 2.14.0)
+# Inventions Tracker: Keep It Current (version 2.15.0)
 
 My request: "Keep my Inventions Tracker current as I build new things."
 
@@ -101,4 +101,4 @@ Keep it short: one line saying what you added, with the link to my page, then an
 
 ---
 
-Inventions Tracker, Keep It Current skill, version 2.14.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
+Inventions Tracker, Keep It Current skill, version 2.15.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
