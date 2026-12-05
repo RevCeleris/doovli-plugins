@@ -1,4 +1,4 @@
 {
-  "version": "1.17.3",
-  "notes": "Hub conversations work like a normal Claude chat for that hub: Claude answers on the page, and if it does not answer, the conversation says so and offers Try again. You can delete a conversation. Each hub has a Back to Topics Hub button at the top, and the labels on its insight cards no longer cover their titles. Your topics, hubs and answers carry over."
+  "version": "1.18.0",
+  "notes": "A Check now button runs your daily check right away. Each topic now shows the same quick links as its hub, and pages linked from a hub are filed under that topic. Hub dates read as plain dates. Hub conversations work like a normal Claude chat, each hub has a Back to Topics Hub button, and you can delete a conversation. Your topics, hubs and answers carry over."
 }
