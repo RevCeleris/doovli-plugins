@@ -1,4 +1,4 @@
 {
-  "version": "1.17.0",
-  "notes": "Hub conversations always get an answer: when Claude cannot answer on the page, or does not answer within a minute, your Timeback Machine task writes the reply into the conversation within a few minutes. You can also delete a conversation. Your topics, hubs and answers carry over."
+  "version": "1.17.1",
+  "notes": "Hub conversations work like a normal Claude chat for that hub: Claude answers on the page, and if it does not answer, the conversation says so and offers Try again. You can delete a conversation. Your topics, hubs and answers carry over."
 }

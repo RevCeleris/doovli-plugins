@@ -203,7 +203,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 
 <script>
 {
-const APP_VERSION="1.17.0";
+const APP_VERSION="1.17.1";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -595,7 +595,7 @@ render();
   S.db=d;
   const timer=setTimeout(()=>{if(!S.loaded)setStatus("Still loading. If nothing appears, reload the page.")},10000);
   let got=0;const ready=()=>{if(++got>=2&&!S.loaded){S.loaded=true;clearTimeout(timer);setStatus("Changes save automatically")}render()};
-  const sub=(c,fn,counts)=>d.collection(c).onSnapshot(sn=>{const o={};sn.docs.forEach(x=>o[x.id]=x.data());fn(o);counts?ready():render()},()=>{});
+  const sub=(c,fn,counts)=>d.collection(c).onSnapshot(sn=>{const o={};sn.docs.forEach(x=>{const v=x.data();try{o[x.id]=JSON.parse(JSON.stringify(v))}catch(e){o[x.id]=v}});fn(o);counts?ready():render()},()=>{});
   sub("cards",o=>S.cards=o,true);
   sub("settings",o=>{S.main=o.main||{};S.tasks=o.tasks||{};S.upd=o.update||{}},true);
   sub("state",o=>S.over=o);

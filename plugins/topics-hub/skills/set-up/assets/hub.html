@@ -101,7 +101,7 @@ footer{padding:20px 28px 40px;color:var(--muted);font-size:13px}
 <footer id="foot"></footer>
 <script>
 {
-const APP="2.5";
+const APP="2.5.2";
 const S={hub:null,set:{},prefs:{},piState:{},answers:{},decisions:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -151,7 +151,10 @@ function render(){
   if(ok(S.set.topicsUrl)){$("maplink").href=S.set.topicsUrl;$("maplink").hidden=false}
   renderNav();
   const ae=document.activeElement;if(ae&&$("main").contains(ae)&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)&&ae.id!=="dsearch"&&!S.force){S.pending=true;return}
-  S.force=false;S.pending=false;renderMain();
+  S.force=false;S.pending=false;
+  const ci0=$("cin"),keep=ci0&&ci0.value?{v:ci0.value,id:(ci0.closest("[data-send]")||{dataset:{}}).dataset.send}:null;
+  renderMain();
+  if(keep){const t=$("cin"),f=t&&t.closest("[data-send]");if(t&&f&&f.dataset.send===keep.id&&!t.value)t.value=keep.v}
   $("foot").textContent="Topic Hub version "+APP+(h.updated?". Content updated "+h.updated:"")+". Kept current by Timeback Machine™ every day and whenever you press Refresh now. Part of Topics Hub with Timeback Machine™. Free for one person to use, at home or at work. Rolling it out to a team or company needs a license. Private to you until you share it.";
 }
 function renderNav(){
@@ -257,7 +260,7 @@ function convoHtml(id,full){
   if(!ms.length)h+='<p class="note">'+(c.qid?"Claude will lay out the options and ask what it needs to narrow them down.":"Ask anything about this topic. Claude answers from this hub, your decisions and your saved answers, and keeps the whole conversation in mind.")+'</p>';
   h+=ms.map(m=>'<div class="m '+(m.role==="you"?"u":"c")+'"><b>'+(m.role==="you"?"YOU":"CLAUDE")+'</b>'+esc(m.text)+'</div>').join("");
   if(S.busy)h+='<div class="m c"><b>CLAUDE</b>Thinking...</div>';
-  else if(c.waiting)h+='<div class="m c"><b>CLAUDE</b>Answering through your Timeback Machine task. The reply appears here in a few minutes, and you can leave this page.</div>';
+  else if(c.failed&&ms.length&&ms[ms.length-1].role==="you")h+='<div class="m c"><b>CLAUDE</b>Claude did not answer. <button class="btn" type="button" data-answer="'+esc(id)+'">Try again</button></div>';
   if(c.proposed&&!c.savedAs){const isQ=!!c.qid;h+='<div class="prop"><div class="lab" style="color:var(--ok)">'+(isQ?"Proposed answer for "+esc(c.qid):"Proposed decision")+'</div>'+(S.editing===id?'<label class="sr" for="pedit">Edit the proposed text</label><textarea id="pedit" style="width:100%;min-height:70px;margin:8px 0;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:15px Inter,sans-serif;background:var(--card);color:var(--ink)">'+esc(c.proposed)+'</textarea>':'<p>'+esc(c.proposed)+'</p>')+'<div class="acts"><button class="btn ok" type="button" data-accept="'+esc(id)+'">'+(isQ?"Use this as my answer":"Save as a decision")+'</button><button class="btn" type="button" data-editprop="'+esc(id)+'">'+(S.editing===id?"Save edited version":"Edit first")+'</button><button class="btn" type="button" data-dismissprop="'+esc(id)+'">Keep talking</button></div></div>'}
   if(c.savedAs)h+='<div class="prop"><div class="lab" style="color:var(--ok)">Saved</div><p>'+esc(c.savedAs)+'</p><button class="btn" type="button" data-view="decisions">See it in Decisions made</button></div>';
   if(!c.qid&&!c.proposed&&!c.savedAs&&ms.length>=2)h+='<div class="acts"><button class="btn" type="button" data-proposedecision="'+esc(id)+'">Turn this into a decision</button></div>';
@@ -320,16 +323,12 @@ function hubContext(){
   const h=S.hub||{};
   return JSON.stringify({title:h.title,summary:h.summary,stance:h.stance,insights:insights(),moves:moves().map(m=>({id:m.id,title:m.title,kind:m.kind,state:m.state,text:m.text})),openQuestions:openQs().map(q=>({id:q.id,text:q.text,context:q.context})),decisions:decisions().map(d=>({qid:d.qid,question:d.question,decision:d.decision,at:d.at})),timeline:h.timeline,panels:h.panels,sources:arr(h.sources).map(s=>({label:s.label,note:s.note,date:s.date})),processChanges:tbm().map(p=>({title:p.title,status:p.status,hoursPerWeek:p.hoursPerWeek}))});
 }
-async function queueReply(id,c){c.waiting={at:now()};c.updatedAt=now();S.busy=false;S.force=true;render();
-  try{await put("convos/"+id,c)}catch(e){cmsg("Could not save this conversation. Sign in and try again.");return}
-  if(!S.mcp||!S.set.dailyTask){cmsg("Saved. Claude replies here on its next daily run.");return}
-  try{await S.mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.set.dailyTask,text:"MODE: CONVO REPLY\nHUB SLUG: "+(S.set.hubSlug||"")+"\nCONVO ID: "+id},{cache:false})}catch(e){cmsg("Saved. Claude replies here on its next daily run.")}}
-function autoAnswer(id){const c=S.convos[id],ms=arr(c&&c.messages);S.tried=S.tried||{};if(!c||S.busy||c.waiting||S.tried[id]||!ms.length||ms[ms.length-1].role!=="you")return;S.tried[id]=true;send(id,"")}
+function autoAnswer(id){const c=S.convos[id],ms=arr(c&&c.messages);S.tried=S.tried||{};if(!c||S.busy||!S.sample||S.tried[id]||!ms.length||ms[ms.length-1].role!=="you")return;S.tried[id]=true;send(id,"")}
 async function send(id,text){
   const c=S.convos[id];if(!c||S.busy)return;
     if(text){c.messages=arr(c.messages).concat([{role:"you",text,at:now()}]);if(c.title==="New conversation")c.title=text.length>60?text.slice(0,57).replace(/\s+\S*$/,"")+"...":text}
-  c.proposed="";delete c.waiting;
-  if(!S.sample||S.sampleBad)return queueReply(id,c);
+  c.proposed="";delete c.waiting;delete c.failed;
+  if(!S.sample){c.failed=true;S.force=true;render();cmsg("Claude cannot answer in this view. Open this hub from your Claude sidebar or from your Topics Hub, then send again.");try{await put("convos/"+id,c)}catch(e){}return}
   S.busy=true;S.force=true;render();
   const q=c.qid?questions().find(x=>x.id===c.qid):null;
   const role=q?"You are helping the page owner settle one open question on this hub: "+q.id+" \""+q.text+"\""+(q.context?" (context: "+q.context+")":"")+". On the first turn, lay out the realistic options with the trade-off of each, drawing on the hub's facts and decisions, then ask the one or two things you need to narrow them down. Recommend an AI-forward option when one genuinely fits. When the conversation has reached a concrete answer, end your reply with a final line that starts exactly with PROPOSED ANSWER: followed by the answer in one or two plain sentences."
@@ -343,7 +342,7 @@ async function send(id,text){
     if(mA){c.proposed=mA[1].trim();t=t.slice(0,mA.index).trim()}
     else if(mD){const parts=mD[1].split(" | ");c.proposedQ=parts.length>1?parts[0].trim():"";c.proposed=(parts.length>1?parts.slice(1).join(" | "):parts[0]).trim();t=t.slice(0,mD.index).trim()}
     if(t)c.messages=arr(c.messages).concat([{role:"claude",text:t,at:now()}]);
-  }catch(err){S.sampleBad=true;return queueReply(id,c)}
+  }catch(err){c.failed=true;cmsg(err&&err.code==="not_granted"?"Claude was not allowed to answer here. Allow it when the page asks, then press Try again.":"Claude did not answer. Press Try again.")}
   c.updatedAt=now();S.busy=false;S.force=true;render();const ci=$("cin");if(ci)ci.focus();
   try{await put("convos/"+id,c)}catch(e){msg("Could not save this conversation. Sign in and try again.")}
 }
@@ -368,6 +367,7 @@ document.addEventListener("click",async e=>{
   if(d.filter){S.filter=d.filter;S.force=true;render();return}
   if(d.newconvo){newConvo();return}
   if(d.openconvo){const c=S.convos[d.openconvo];if(!c)return;S.force=true;S.convo=d.openconvo;S.view=c.qid?"questions":"convo";render();autoAnswer(d.openconvo);return}
+  if(d.answer){send(d.answer,"");return}
   if(d.delask){S.delAsk=d.delask;S.force=true;render();return}
   if(d.delno){S.delAsk=null;S.force=true;render();return}
   if(d.delyes){const id=d.delyes;S.delAsk=null;try{await S.db.doc("convos/"+id).delete()}catch(err){msg("Could not delete. Sign in and try again.");return}delete S.convos[id];if(S.convo===id)S.convo=null;if(S.view==="convo")S.view="overview";S.force=true;render();return}
@@ -395,7 +395,7 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-send]");if(!f)return;e.preventDefault();const ta=f.querySelector("textarea"),v=ta.value.trim();const c=S.convos[f.dataset.send];if(!v&&!(c&&c.qid&&!arr(c.messages).length))return;if(S.busy){cmsg("Claude is still answering. Send this when the reply appears.");return}ta.value="";cmsg("");send(f.dataset.send,v)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&e.target.id==="cin"){e.preventDefault();e.target.closest("form").requestSubmit()}});
-document.addEventListener("focusout",()=>{setTimeout(()=>{if(S.pending){const ae=document.activeElement;if(!(ae&&$("main").contains(ae)&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)))render()}},50)});
+document.addEventListener("focusout",e=>{const rt=e.relatedTarget;if(rt&&rt.tagName==="BUTTON"&&$("main").contains(rt))return;setTimeout(()=>{if(S.pending){const ae=document.activeElement;if(!(ae&&$("main").contains(ae)&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)))render()}},50)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.draft!=null)S.draft[t.dataset.draft]=t.value});
 document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.dataset.actual)return;const id=t.dataset.actual,raw=String(t.value).trim(),v=raw===""?null:Math.max(0,Math.round(parseFloat(raw)*10)/10);if(raw!==""&&!isFinite(v))return;
   const st=Object.assign({},S.tbmState[id]||{},{at:now()});if(v===null)delete st.actualHoursPerWeek;else st.actualHoursPerWeek=v;S.tbmState[id]=st;render();try{await put("tbmState/"+id,st);scheduleSync()}catch(err){msg("Could not save. Sign in and try again.")}});
@@ -408,10 +408,11 @@ $("refresh").addEventListener("click",async()=>{const b=$("refresh");b.disabled=
   if(!d){$("title").textContent="Sign in to see this hub.";return}
   S.db=d;
   const t=setTimeout(()=>{if(!S.hub)$("title").textContent="Still loading. If nothing appears, reload the page."},10000);
-  const col=(name,fn)=>d.collection(name).onSnapshot(sn=>{const o={};sn.docs.forEach(x=>o[x.id]=x.data());fn(o);render()},()=>{});
-  d.collection("hub").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");if(x){S.hub=x.data();clearTimeout(t);render()}else{$("title").textContent="This hub is empty. Claude fills it on the first refresh."}},()=>{});
-  d.collection("settings").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");S.set=x?x.data():{};render()},()=>{});
-  col("answers",o=>S.answers=o);col("piState",o=>S.piState=o);d.collection("prefs").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");S.prefs=x?x.data():{};render()},()=>{});col("decisions",o=>S.decisions=o);col("moveState",o=>S.moveState=o);col("tbmState",o=>S.tbmState=o);
+  const thaw=v=>{try{return JSON.parse(JSON.stringify(v))}catch(e){return v}};
+  const col=(name,fn)=>d.collection(name).onSnapshot(sn=>{const o={};sn.docs.forEach(x=>o[x.id]=thaw(x.data()));fn(o);render()},()=>{});
+  d.collection("hub").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");if(x){S.hub=thaw(x.data());clearTimeout(t);render()}else{$("title").textContent="This hub is empty. Claude fills it on the first refresh."}},()=>{});
+  d.collection("settings").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");S.set=x?thaw(x.data()):{};render()},()=>{});
+  col("answers",o=>S.answers=o);col("piState",o=>S.piState=o);d.collection("prefs").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");S.prefs=x?thaw(x.data()):{};render()},()=>{});col("decisions",o=>S.decisions=o);col("moveState",o=>S.moveState=o);col("tbmState",o=>S.tbmState=o);
   col("convos",o=>{if(S.busy&&S.convo&&S.convos[S.convo])o[S.convo]=S.convos[S.convo];S.convos=o});
 })();
 }
