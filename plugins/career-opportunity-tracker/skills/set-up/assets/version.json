@@ -1,5 +1,5 @@
 {
-  "version": "4.19.5",
+  "version": "4.19.6",
   "notes": "Value Lens: value estimates now show the business results a buyer is measured on. Claude suggests results for you to accept or skip, and an info icon explains each one.",
   "url": "https://www.doovli.app/",
   "history": [
@@ -130,6 +130,10 @@
     {
       "version": "4.19.5",
       "notes": "A search that is still saving its results is no longer reported as ended without a result."
+    },
+    {
+      "version": "4.19.6",
+      "notes": "The job search now runs at least 8 searches per profile, including searches aimed directly at the hiring systems, and each run reports how many candidate roles it looked at for each profile, so a thin search is easy to spot. Approve the scheduled task update on your Dashboard."
     }
   ]
 }
