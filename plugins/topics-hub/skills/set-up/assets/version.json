@@ -1,4 +1,4 @@
 {
-  "version": "1.16.0",
-  "notes": "The daily check now reads your Claude memory notes, including work done inside projects, and your scheduled tasks, so new work is filed even when chat search is not available to the daily run. Updating also catches up on the last 30 days."
+  "version": "1.16.1",
+  "notes": "Fixes hub conversations: when Claude cannot answer in the view you are using, Send now keeps your message and says why instead of clearing it, and a conversation waiting on Claude shows a Get Claude's reply button. Your topics, hubs and answers carry over."
 }
