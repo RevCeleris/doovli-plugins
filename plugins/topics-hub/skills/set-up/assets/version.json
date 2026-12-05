@@ -1,4 +1,4 @@
 {
-  "version": "1.16.2",
-  "notes": "Fixes hub conversations: the message box is full width again, a conversation started from a next move gets Claude's answer on its own when you open it, a reply that never comes back ends after two minutes with a note, and Send keeps your message when Claude cannot answer. Your topics, hubs and answers carry over."
+  "version": "1.17.0",
+  "notes": "Hub conversations always get an answer: when Claude cannot answer on the page, or does not answer within a minute, your Timeback Machine task writes the reply into the conversation within a few minutes. You can also delete a conversation. Your topics, hubs and answers carry over."
 }
