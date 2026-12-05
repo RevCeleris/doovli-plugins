@@ -408,7 +408,7 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.19.4";
+const APP_VERSION="4.19.5";
 const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
@@ -541,7 +541,7 @@ function actState(a){
   const t=trigRuns[a.trigger],started=new Date(a.startedAt).getTime();
   if(t&&t.last_run&&t.last_run.finished_at){
     const fin=new Date(t.last_run.finished_at).getTime(),fired=t.last_fired_at?new Date(t.last_fired_at).getTime():0;
-    if(fin>started+30000&&fired<=fin)return "stale";
+    if(fin>started+30000&&fired<=fin&&Date.now()-fin>10*60000)return "stale";
   }
   if(Date.now()-started>90*60000)return "stale";
   return "running";

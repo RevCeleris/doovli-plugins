@@ -1,5 +1,5 @@
 {
-  "version": "4.19.4",
+  "version": "4.19.5",
   "notes": "Value Lens: value estimates now show the business results a buyer is measured on. Claude suggests results for you to accept or skip, and an info icon explains each one.",
   "url": "https://www.doovli.app/",
   "history": [
@@ -126,6 +126,10 @@
     {
       "version": "4.19.4",
       "notes": "The job and prospect searches now always report how a run ended, with the reason when it stops early, and the job search saves each role as soon as it is verified. Approve the scheduled task updates on your Dashboard."
+    },
+    {
+      "version": "4.19.5",
+      "notes": "A search that is still saving its results is no longer reported as ended without a result."
     }
   ]
 }
