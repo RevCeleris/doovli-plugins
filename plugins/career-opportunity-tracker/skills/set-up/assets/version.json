@@ -1,5 +1,5 @@
 {
-  "version": "4.19.2",
+  "version": "4.19.3",
   "notes": "Value Lens: value estimates now show the business results a buyer is measured on. Claude suggests results for you to accept or skip, and an info icon explains each one.",
   "url": "https://www.doovli.app/",
   "history": [
@@ -118,6 +118,10 @@
     {
       "version": "4.19.2",
       "notes": "A business result that was retired from the KPI library is removed from your estimates the next time you open them, so the buyer is never asked about it."
+    },
+    {
+      "version": "4.19.3",
+      "notes": "Fixes the job search adding no new roles since 4.4.1. When the full job description cannot be copied word for word, the search now saves a labeled summary of the posting instead of skipping the job. The live check and exact pay are unchanged. Approve the scheduled task update on your Dashboard."
     }
   ]
 }

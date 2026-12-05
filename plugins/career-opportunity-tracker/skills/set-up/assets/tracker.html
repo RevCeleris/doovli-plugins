@@ -408,7 +408,8 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.19.2";
+const APP_VERSION="4.19.3";
+const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
 const JMAP=Object.fromEntries(JSTAT.map(s=>[s[0],s])),JDONE=["rejected","not_pursuing","withdrawn","inactive"];
@@ -778,7 +779,7 @@ function jobCard(j){
       ${j.fit?`<p class="fit">${esc(j.fit)}</p>`:""}
       <div class="links">${isUrl(j.url)?`<a href="${esc(j.url)}" target="_blank" rel="noopener">Open the listing</a>`:""}${isUrl(j.contact)?`<a href="${esc(j.contact)}" target="_blank" rel="noopener">Open my application</a>`:""}</div>
       ${docsBlock(j)}
-      <details class="jd"${openJD.has(j.id)?" open":""}><summary>Job description${j.jd?"":" (not saved yet)"}</summary><textarea data-k="jd" aria-label="Job description" placeholder="Paste the full job description here"${dis}>${esc(j.jd||"")}</textarea></details>
+      <details class="jd"${openJD.has(j.id)?" open":""}><summary>Job description${j.jd?(jdIsSum(j)?" (summary only)":""):" (not saved yet)"}</summary>${jdIsSum(j)?`<p class="note" style="margin:6px 0">This is a summary of the posting, because the search could not copy the full text. Paste the full posting here for better tailoring and value estimates. It is filled in for you when you apply with the Chrome skill.</p>`:""}<textarea data-k="jd" aria-label="Job description" placeholder="Paste the full job description here"${dis}>${esc(j.jd||"")}</textarea></details>
       ${tailorBlock(j)}
 
       ${moveBlock("j",j)}
