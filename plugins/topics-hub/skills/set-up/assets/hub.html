@@ -52,7 +52,7 @@ main{flex:999 1 560px;min-width:0;padding:24px 28px 60px;display:flex;flex-direc
 .t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-info{background:var(--infobg);color:var(--info)}.t-id{background:var(--acc);color:#fff}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .tile{text-align:left;cursor:pointer;border-top:4px solid var(--acc)}.tile b{display:block;font:800 32px "Inter Tight",sans-serif;margin:2px 0}.tile span{font-size:13.5px;color:var(--muted)}
-.ins{display:flex;gap:14px;align-items:flex-start}.ins p{margin:5px 0 0;font-size:14.5px;color:var(--muted)}
+.ins{display:flex;gap:14px;align-items:flex-start}.ins .tag{flex:0 0 auto;margin-top:2px}.ins>div{flex:1;min-width:0}.ins p{margin:5px 0 0;font-size:14.5px;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .kv{display:grid;gap:10px;margin-top:10px;font-size:14.5px}.kv .k{font-weight:600;color:var(--ok)}.kv .k.f{color:var(--muted)}.kv small{color:var(--muted)}
 .ql{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -101,7 +101,7 @@ footer{padding:20px 28px 40px;color:var(--muted);font-size:13px}
 <footer id="foot"></footer>
 <script>
 {
-const APP="2.5.2";
+const APP="2.5.3";
 const S={hub:null,set:{},prefs:{},piState:{},answers:{},decisions:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
