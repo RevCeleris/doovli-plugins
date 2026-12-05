@@ -5,8 +5,8 @@ description: "Sets up Topics Hub with Timeback Machine™ for the person: asks f
 
 # Set up Topics Hub with Timeback Machine™
 
-Version 1.16.1. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
-You are setting up Topics Hub with Timeback Machine™, version 1.16.1, for me, using the Topics Hub plugin I added to Claude. Topics Hub files my Claude work under the subjects I keep coming back to, so I can find things again. Timeback Machine™ is its daily check: it reads the trail my daily work leaves and recommends AI-forward process changes, each scored in time, money and customer trust, and it files new work, suggests a topic hub when a subject keeps coming up and keeps those hubs current. It only suggests. I approve everything on the page.
+Version 1.16.2. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
+You are setting up Topics Hub with Timeback Machine™, version 1.16.2, for me, using the Topics Hub plugin I added to Claude. Topics Hub files my Claude work under the subjects I keep coming back to, so I can find things again. Timeback Machine™ is its daily check: it reads the trail my daily work leaves and recommends AI-forward process changes, each scored in time, money and customer trust, and it files new work, suggests a topic hub when a subject keeps coming up and keeps those hubs current. It only suggests. I approve everything on the page.
 
 Work through the steps in order. Ask me questions only in Step 1, and stop for my answer only there. Write to me in plain language, with no em dashes.
 
@@ -14,7 +14,7 @@ Work through the steps in order. Ask me questions only in Step 1, and stop for m
 
 Four files come with this skill, in its assets folder: topics.html (the page), hub.html (the hub page), daily.txt (the task text) and version.json. Read topics.html and daily.txt complete from the skill folder with your code tools. Never retype or summarize them, and never download them from anywhere else.
 
-Check that topics.html contains const APP_VERSION="1.16.1" and that daily.txt contains the heading DAILY. If you cannot read them, tell me in one sentence that the plugin's files are missing and that removing and adding the Topics Hub plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
+Check that topics.html contains const APP_VERSION="1.16.2" and that daily.txt contains the heading DAILY. If you cannot read them, tell me in one sentence that the plugin's files are missing and that removing and adding the Topics Hub plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
 
 ## Rules for everything you write
 
@@ -64,7 +64,7 @@ Do this now, before the first look, without asking me. Tell me in one sentence: 
 
 If a scheduled task named "Timeback Machine" already exists for this page, reuse it. Otherwise create a scheduled task named "Timeback Machine" that runs every day at the time I chose, moved a few minutes off the hour (3:04 PM for 3 PM), in my time zone, with push notifications on. Use the task text as its instructions, with every {{NAME}} replaced by my name, {{TIMEZONE}} by my time zone, {{TOPICS_URL}} by my page link and {{SOURCES}} by the sources I allowed. Give it access to my artifact data, the scheduled-tasks connector and past-chat search, plus only the connectors I allowed in Step 1. Turn off every other connector for this task.
 
-Write the task ID to my page as settings/tasks: {daily: the task ID}, and write settings/update: {installed: "1.16.1"}. My page then shows that the daily check is on.
+Write the task ID to my page as settings/tasks: {daily: the task ID}, and write settings/update: {installed: "1.16.2"}. My page then shows that the daily check is on.
 
 If you cannot create scheduled tasks here, tell me in one sentence that my page will show a Turn it on button, and go on with the next step.
 

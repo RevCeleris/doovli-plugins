@@ -1,4 +1,4 @@
 {
-  "version": "1.16.1",
-  "notes": "Fixes hub conversations: when Claude cannot answer in the view you are using, Send now keeps your message and says why instead of clearing it, and a conversation waiting on Claude shows a Get Claude's reply button. Your topics, hubs and answers carry over."
+  "version": "1.16.2",
+  "notes": "Fixes hub conversations: the message box is full width again, a conversation started from a next move gets Claude's answer on its own when you open it, a reply that never comes back ends after two minutes with a note, and Send keeps your message when Claude cannot answer. Your topics, hubs and answers carry over."
 }
