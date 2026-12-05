@@ -4,7 +4,7 @@ Free Claude plugins from Doovli, a RevCeleris company.
 
 | Plugin | What it does |
 | --- | --- |
-| Topics Hub with Timeback Machine™ | Topics Hub reads your Claude work and builds a page for each subject you keep coming back to, showing where things stand and what to work on next. Every day, Timeback Machine™ recommends AI-forward process changes, each scored in time, money and customer trust. |
+| Topics Hub with Timeback Machine™ | Topics Hub reads your Claude work and builds a page for each subject you keep coming back to, showing where things stand and what to work on next. Every day, Timeback Machine™ recommends process changes Claude can take over, each scored in time, money and customer trust. |
 | Inventions Tracker | Tracks what you build, from software and methods to physical products and their patents, dates each item from a record you can check, and builds the prior inventions list an employment agreement asks for. A separate work setup records what you build for an employer. |
 | Career Opportunity Tracker | Finds jobs and consulting or fractional clients twice a week, drafts tailored resumes, cover letters and outreach, and keeps your weekly work search log ready. |
 

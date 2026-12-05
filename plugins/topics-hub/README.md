@@ -2,7 +2,7 @@
 
 Topics Hub reads your Claude work and builds a page for each subject you keep coming back to, showing where things stand and what to work on next. It reads your chats and everything you have made with Claude, as far back as you choose.
 
-Every day, Timeback Machine™ reads the trail your daily work leaves and recommends AI-forward process changes, each scored in time, money and customer trust. It looks for repetition, waiting, rework and handoffs, and shows the hours a week, the dollars a year and the effect on customer trust for each change. Along the way it files your new work, suggests a topic hub when a subject keeps coming up, keeps each hub current and suggests Inventions Tracker entries. Nothing happens until you approve it.
+Every day, Timeback Machine™ reads the trail your daily work leaves and recommends process changes Claude can take over, each scored in time, money and customer trust. It looks for repetition, waiting, rework and handoffs, and shows the hours a week, the dollars a year and the effect on customer trust for each change. Along the way it files your new work, suggests a topic hub when a subject keeps coming up, keeps each hub current and suggests Inventions Tracker entries. Nothing happens until you approve it.
 
 ## How to use it
 

@@ -204,7 +204,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 
 <script>
 {
-const APP_VERSION="1.18.0";
+const APP_VERSION="1.19.0";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -293,7 +293,7 @@ function render(){
     const recent=live.filter(visible).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
     h+=gridSection("Recent work",recent,'<button class="lnk" type="button" data-view="all">See all</button>');
   }
-  else if(S.view==="inbox"){const g=[["topic","Suggested hubs","Subjects that keep coming up where you are deciding or building something. A hub keeps each one organized and current."],["fix","Process changes","AI-forward changes to how your work gets done, each scored in time, money and customer trust."],["pi","Inventions Tracker candidates","Things you built that may belong on your Inventions Tracker list."]];
+  else if(S.view==="inbox"){const g=[["topic","Suggested hubs","Subjects that keep coming up where you are deciding or building something. A hub keeps each one organized and current."],["fix","Process changes","Changes Claude can take over in how your work gets done, each scored in time, money and customer trust."],["pi","Inventions Tracker candidates","Things you built that may belong on your Inventions Tracker list."]];
     const all2=props();h+=g.map(([k,n,l])=>{const ps=all2.filter(p=>p.kind===k);return ps.length?'<section class="grp"><div class="gh"><h2>'+n+'</h2><p>'+l+'</p></div><div class="props">'+ps.map(propHtml).join("")+'</div></section>':""}).join("")||'<section class="grp"><div class="empty">Nothing waiting. Timeback Machine™ adds suggestions here after its daily check.</div></section>';
     const ready=props(["ready","requested"]);if(ready.length)h+='<section class="grp"><div class="gh"><h2>Approved</h2><p>Being built, or ready for you to finish.</p></div><div class="props">'+ready.map(propHtml).join("")+'</div></section>';
     const inuse=props(["done"]).filter(p=>p.kind==="fix");if(inuse.length)h+='<section class="grp"><div class="gh"><h2>In use</h2><p>Process changes you set up. Enter the hours a week each one actually gives back, and the totals use your number in place of the estimate.</p></div><div class="props">'+inuse.map(propHtml).join("")+'</div></section>';}
@@ -305,9 +305,9 @@ function render(){
   renderBulk(list);renderDrawer(list);document.body.classList.toggle("selecting",S.sel.size>0);
   $("foot").textContent="Topics Hub with Timeback Machine™, version "+APP_VERSION+". Free for one person to use, at home or at work. Rolling it out to a team or company needs a license. Private to you until you share it.";
 }
-const UPK={move:["Next move","#8a5a00"],tbm:["Timeback Machine™","var(--ok)"],question:["Open question","var(--acc)"]};
+const UPK={draft:["Ready for you","var(--ok)"],blocking:["Answer to finish a draft","var(--acc)"],move:["Next move","#8a5a00"],tbm:["Timeback Machine™","var(--ok)"],question:["Open question","var(--acc)"]};
 function upNextHtml(){const u=S.upnext||{},items=(Array.isArray(u.items)?u.items:[]).filter(x=>x&&x.title).slice(0,6);if(!items.length)return "";
-  return '<section class="grp"><div class="gh"><h2>Up next</h2><p>What to work on next across all your hubs, ranked by Timeback Machine™'+(u.at?", "+esc(u.at):"")+'.</p></div><div class="upn">'+items.map((x,i)=>{const k=UPK[x.kind]||["Next","var(--acc)"];const url=safeUrl(x.url)?x.url:"";
+  return '<section class="grp"><div class="gh"><h2>Waiting on you</h2><p>Drafts ready for your approval, questions that hold up a draft, and what to work on next across all your hubs, ranked by Timeback Machine™'+(u.at?", "+esc(u.at):"")+'.</p></div><div class="upn">'+items.map((x,i)=>{const k=UPK[x.kind]||["Next","var(--acc)"];const url=safeUrl(x.url)?x.url:"";
     return (url?'<a class="upi" href="'+esc(url)+'" target="_blank" rel="noopener">':'<div class="upi">')+'<span class="upr">'+(i+1)+'</span><span class="upb"><small><b style="color:'+k[1]+'">'+esc(k[0])+'</b>'+(x.hub?' · '+esc(x.hub):'')+'</small><b>'+esc(x.title)+'</b>'+(x.why?'<span>'+esc(x.why)+'</span>':'')+'</span>'+(url?'</a>':'</div>')}).join("")+'</div></section>'}
 function hubCounts(x){const c=x.counts||{},out=[];if(c.moves)out.push(c.moves+(c.moves===1?" next move":" next moves"));if(c.tbmHrs)out.push(c.tbmHrs+" hrs a week ready to approve");if(c.questions)out.push(c.questions+(c.questions===1?" open question":" open questions"));if(c.decisions)out.push(c.decisions+" decisions");return out.length?'<div class="hcounts">'+out.map(t=>'<span>'+esc(t)+'</span>').join("")+'</div>':''}
 function isHi(h){return!!(h&&h.priority==="high")}
@@ -369,7 +369,7 @@ function renderBulk(list){
 }
 function renderCheck(){
   const el=$("dchk");if(!S.loaded||!S.main.name){el.innerHTML="";return}
-  if(S.tasks.daily){const tb=S.main.timeback!==false;el.innerHTML='<div class="chk on"><span class="dot d-act"></span><span>Your daily check is on. It runs every day at '+esc(S.main.dailyTime||"3 PM")+(S.main.timezone?" ("+esc(S.main.timezone)+")":"")+'.</span><button type="button" class="ckn" id="chknow">Check now</button><button type="button" class="sw" id="tbsw" role="switch" aria-checked="'+tb+'"><span class="knob"></span>Timeback Machine™ '+(tb?"on":"off")+'</button><p class="swnote">'+(tb?"Timeback Machine™ reads the trail your daily work leaves and recommends AI-forward process changes, each scored in time, money and customer trust. Turn it off and the daily check still files your work and keeps your hubs current.":"Timeback Machine™ is off. The daily check still files your work and keeps your hubs current, without recommending process changes.")+'</p></div>';return}
+  if(S.tasks.daily){const tb=S.main.timeback!==false;el.innerHTML='<div class="chk on"><span class="dot d-act"></span><span>Your daily check is on. It runs every day at '+esc(S.main.dailyTime||"3 PM")+(S.main.timezone?" ("+esc(S.main.timezone)+")":"")+'.</span><button type="button" class="ckn" id="chknow">Check now</button><button type="button" class="sw" id="tbsw" role="switch" aria-checked="'+tb+'"><span class="knob"></span>Timeback Machine™ '+(tb?"on":"off")+'</button><p class="swnote">'+(tb?"Timeback Machine™ reads the trail your daily work leaves and recommends process changes Claude can take over, each scored in time, money and customer trust. Turn it off and the daily check still files your work and keeps your hubs current.":"Timeback Machine™ is off. The daily check still files your work and keeps your hubs current, without recommending process changes.")+'</p></div>';return}
   el.innerHTML='<div class="chk off" role="status"><div><b>Your Timeback Machine™ daily check is currently off.</b><span>Until it is on, nothing new gets filed, your hubs do not update, and the Yes buttons on this page wait. Turning it on takes one message in a new Claude chat.</span></div><div class="chkb"><a class="btn pri" id="chkon" href="https://claude.ai/new" target="_blank" rel="noopener">Turn it on</a></div><p class="chkmsg" id="chkmsg"></p><textarea id="chktxt" readonly aria-label="Message to paste" hidden></textarea></div>';
 }
 function checkMsg(){return "Turn on the Timeback Machine daily check for my Topics Hub, the artifact titled \""+document.title+"\". Use the Topics Hub plugin's set-up skill and do only the part titled Turn on the daily check."}
