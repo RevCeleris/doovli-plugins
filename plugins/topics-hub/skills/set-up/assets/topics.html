@@ -176,7 +176,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){.card,.hub,.drawer,.bulk{transition:none}}
 
 /* Sidebar colors: dark blue bar, gold/amber buttons */
-aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--sidehov:#ffffff1f;--sidecur:#ffc23d}aside .nav button[aria-current=true]{color:#14213d}aside .nav button[aria-current=true] small{color:#14213d}aside .nav .hot small{background:#ffc23d;color:#14213d}aside .nav .tsub .all{color:#ffc23d}aside .nav button.over{outline-color:#ffc23d}aside .qbtn{background:transparent;border-color:#ffc23d;color:#ffffff}aside .qbtn:hover{border-color:#ffc23d;color:#ffc23d}aside .qbtn.pri{background:#ffc23d;border-color:#ffc23d;color:#14213d}aside .qbtn.pri:hover{color:#14213d;filter:brightness(1.06)}aside .pill[aria-pressed=true]{background:#ffc23d;border-color:#ffc23d;color:#14213d}aside .tpri{color:#ffc23d}aside .nav button:focus-visible,aside .pill:focus-visible,aside a:focus-visible,aside .sidehb:focus-visible{outline-color:#ffc23d}.resize:hover::after,.resize:focus-visible::after,body.resizing .resize::after{background:#ffc23d}
+aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--sidehov:#ffffff1f;--sidecur:#ffc23d}aside .nav button[aria-current=true]{color:#14213d}aside .nav button[aria-current=true] small{color:#14213d}aside .nav .hot small{background:#ffc23d;color:#14213d}aside .nav .tsub .all{color:#ffc23d}aside .nav button.over{outline-color:#ffc23d}aside .qbtn{background:transparent;border-color:#ffc23d;color:#ffffff}aside .qbtn:hover{border-color:#ffc23d;color:#ffc23d}aside .qbtn.pri{background:#ffc23d;border-color:#ffc23d;color:#14213d}aside .qbtn.pri:hover{color:#14213d;filter:brightness(1.06)}aside .pill[aria-pressed=true]{background:#ffc23d;border-color:#ffc23d;color:#14213d}aside .tpri{color:#ffc23d}aside .d-ref{background:#9db8ff}aside .nav button:focus-visible,aside .pill:focus-visible,aside a:focus-visible,aside .sidehb:focus-visible{outline-color:#ffc23d}.resize:hover::after,.resize:focus-visible::after,body.resizing .resize::after{background:#ffc23d}
 </style>
 </head>
 <body>
@@ -188,7 +188,7 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
   <div class="quick"><a class="qbtn pri" href="https://claude.ai/new" target="_blank" rel="noopener" title="Start a new Claude chat in a new tab">+ New chat</a><a class="qbtn" href="https://claude.ai/projects" target="_blank" rel="noopener" title="Your Claude projects. New project is at the top right of that page.">Projects</a></div>
   <nav class="nav" id="nav" aria-label="Views"></nav>
   <div class="sidef"><button type="button" class="sidehb" id="tcol" aria-expanded="true" aria-controls="tnav"><span>Your topics</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav class="nav" id="tnav" aria-label="Topics"></nav></div>
-  <div class="sidef"><div class="sideh">Status</div><div class="pills" id="stp"></div></div>
+  <div class="sidef"><div class="sideh">Status filters</div><div class="pills" id="stp"></div></div>
 </aside>
 <main>
   <div id="dchk"></div>
@@ -207,7 +207,7 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
 
 <script>
 {
-const APP_VERSION="1.19.2";
+const APP_VERSION="1.19.3";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};

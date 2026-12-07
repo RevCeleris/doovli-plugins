@@ -1,4 +1,4 @@
 {
-  "version": "1.19.2",
-  "notes": "Clicking an item under Waiting on you now opens its hub at that exact item and highlights it, instead of the hub's front page. The count at the top of your Topics Hub now matches the Waiting on you list, and the Suggestions preview on the home page is labeled Suggestions. Your topics, hubs and answers carry over."
+  "version": "1.19.3",
+  "notes": "The Reference dot in the left menu shows again, and the status buttons there are labeled Status filters. Your topics, hubs and answers carry over."
 }
