@@ -279,7 +279,7 @@ function render(){
   const tbStats=[];if(tbG.n)tbStats.push(["g",tbG.hrs+" hrs","a week given back"+(tbG.usd?", about "+money(tbG.usd)+" a year":"")]);
   if(tbW.n)tbStats.push(["g",tbW.hrs+" hrs","a week ready to approve"+(tbW.usd?", about "+money(tbW.usd)+" a year":"")]);
   if(!tbStats.length)tbStats.push(["g",tbOn?"Watching":"Off",tbOn?"for process changes to suggest":"Timeback Machine™ is turned off"]);
-  $("stats").innerHTML=[["",tl.length,"topics"],["",live.length,"items filed"],["",inbox.length,"waiting for you"]].concat(tbStats).map(n=>'<div class="stat '+n[0]+'"><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></div>').join("");
+  $("stats").innerHTML=[["",tl.length,"topics"],["",live.length,"items filed"],["",(Array.isArray((S.upnext||{}).items)?S.upnext.items.filter(x=>x&&x.title).slice(0,6).length:0),"waiting on you"]].concat(tbStats).map(n=>'<div class="stat '+n[0]+'"><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></div>').join("");
   renderUpdate();renderCheck();
   renderDesk();
   let h="";
@@ -290,7 +290,7 @@ function render(){
     h+=gridSection("Filed here",list.filter(visible),'<div class="types" role="group" aria-label="Show">'+TYPES.map(([k,n])=>'<button type="button" class="pill2" data-type="'+k+'" aria-pressed="'+(S.type===k)+'">'+n+'</button>').join("")+'</div>');}
   else if(S.view==="home"){
     h+=upNextHtml();
-    if(inbox.length)h+='<section class="grp"><div class="gh"><h2>Waiting for you</h2><button class="lnk" type="button" data-view="inbox">See all '+inbox.length+'</button></div><div class="props">'+inbox.slice(0,3).map(propHtml).join("")+'</div></section>';
+    if(inbox.length)h+='<section class="grp"><div class="gh"><h2>Suggestions</h2><button class="lnk" type="button" data-view="inbox">See all '+inbox.length+'</button></div><div class="props">'+inbox.slice(0,3).map(propHtml).join("")+'</div></section>';
     const ready=props(["ready"]);if(ready.length)h+='<section class="grp"><div class="gh"><h2>Ready to set up</h2><p>Approved suggestions with the steps to finish them.</p></div><div class="props">'+ready.map(propHtml).join("")+'</div></section>';
     h+=hubsHtml(tl);
     const recent=live.filter(visible).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
