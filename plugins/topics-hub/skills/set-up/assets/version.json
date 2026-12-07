@@ -1,4 +1,4 @@
 {
-  "version": "1.19.1",
-  "notes": "The menu on the left of your Topics Hub is now dark blue, with gold buttons and a gold highlight on the page you are on. Your topics, hubs and answers carry over."
+  "version": "1.19.2",
+  "notes": "Clicking an item under Waiting on you now opens its hub at that exact item and highlights it, instead of the hub's front page. Your topics, hubs and answers carry over."
 }

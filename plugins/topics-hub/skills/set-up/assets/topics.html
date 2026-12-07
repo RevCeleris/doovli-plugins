@@ -207,7 +207,7 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
 
 <script>
 {
-const APP_VERSION="1.19.1";
+const APP_VERSION="1.19.2";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -310,7 +310,7 @@ function render(){
 }
 const UPK={draft:["Ready for you","var(--ok)"],blocking:["Answer to finish a draft","var(--acc)"],move:["Next move","#8a5a00"],tbm:["Timeback Machine™","var(--ok)"],question:["Open question","var(--acc)"]};
 function upNextHtml(){const u=S.upnext||{},items=(Array.isArray(u.items)?u.items:[]).filter(x=>x&&x.title).slice(0,6);if(!items.length)return "";
-  return '<section class="grp"><div class="gh"><h2>Waiting on you</h2><p>Drafts ready for your approval, questions that hold up a draft, and what to work on next across all your hubs, ranked by Timeback Machine™'+(u.at?", "+esc(u.at):"")+'.</p></div><div class="upn">'+items.map((x,i)=>{const k=UPK[x.kind]||["Next","var(--acc)"];const url=safeUrl(x.url)?x.url:"";
+  return '<section class="grp"><div class="gh"><h2>Waiting on you</h2><p>Drafts ready for your approval, questions that hold up a draft, and what to work on next across all your hubs, ranked by Timeback Machine™'+(u.at?", "+esc(u.at):"")+'.</p></div><div class="upn">'+items.map((x,i)=>{const k=UPK[x.kind]||["Next","var(--acc)"];const tg=/^(move|tbm|q)-[A-Za-z0-9-]+$/.test(String(x.target||""))?"#"+x.target:"";const url=safeUrl(x.url)?String(x.url).split("#")[0]+tg:"";
     return (url?'<a class="upi" href="'+esc(url)+'" target="_blank" rel="noopener">':'<div class="upi">')+'<span class="upr">'+(i+1)+'</span><span class="upb"><small><b style="color:'+k[1]+'">'+esc(k[0])+'</b>'+(x.hub?' · '+esc(x.hub):'')+'</small><b>'+esc(x.title)+'</b>'+(x.why?'<span>'+esc(x.why)+'</span>':'')+'</span>'+(url?'</a>':'</div>')}).join("")+'</div></section>'}
 function hubCounts(x){const c=x.counts||{},out=[];if(c.moves)out.push(c.moves+(c.moves===1?" next move":" next moves"));if(c.tbmHrs)out.push(c.tbmHrs+" hrs a week ready to approve");if(c.questions)out.push(c.questions+(c.questions===1?" open question":" open questions"));if(c.decisions)out.push(c.decisions+" decisions");return out.length?'<div class="hcounts">'+out.map(t=>'<span>'+esc(t)+'</span>').join("")+'</div>':''}
 function isHi(h){return!!(h&&h.priority==="high")}
