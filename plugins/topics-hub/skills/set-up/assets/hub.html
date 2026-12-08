@@ -102,8 +102,8 @@ footer{padding:20px 28px 40px;color:var(--muted);font-size:13px}
 <footer id="foot"></footer>
 <script>
 {
-const APP="2.8.0";
-const S={hub:null,set:{},prefs:{},piState:{},answers:{},decisions:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
+const APP="2.9.0";
+const S={hub:null,set:{},prefs:{},piState:{},answers:{},decisions:{},dismissed:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
 const $=id=>document.getElementById(id);
 const anc=x=>String(x==null?"":x).replace(/[^A-Za-z0-9-]+/g,"-");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -122,7 +122,7 @@ function newChatUrl(){return "https://claude.ai/new?q="+encodeURIComponent(newCh
 /* ---------- data views (old hubs keep working until their first 2.0 refresh) ---------- */
 function questions(){return arr(S.hub&&S.hub.questions).map((q,i)=>{const o=typeof q==="string"?{text:q}:Object.assign({},q);o.id=o.id||("Q-"+String(i+1).padStart(2,"0"));o.legacy="q"+i;return o})}
 function answerFor(q){return S.answers[q.id]||S.answers[q.legacy]||null}
-function openQs(){return questions().filter(q=>!answerFor(q)&&!Object.values(S.decisions).some(d=>d.qid===q.id))}
+function openQs(){return questions().filter(q=>!answerFor(q)&&!S.dismissed[q.id]&&!Object.values(S.decisions).some(d=>d.qid===q.id))}
 function insights(){const h=S.hub||{};const a=arr(h.insights);if(a.length)return a;return arr(h.reads).map(r=>({label:"Claude's read",tone:"note",text:String(r.text||"").replace(/^Claude's read:\s*/,""),why:r.why}))}
 function moves(){return arr(S.hub&&S.hub.moves).map(m=>{const ms=S.moveState[m.id]||{};return Object.assign({},m,{state:ms.status||m.status||"open",ready:ms.ready||m.ready||null})})}
 function openMoves(){return moves().filter(m=>["open","setup","ready","drafted"].includes(m.state))}
@@ -210,7 +210,7 @@ function viewOverview(){
     o+='<section style="display:grid;gap:12px">'+vh(esc(h.panelsTitle||"Side by side"),esc(h.rulerLede||""))+ps.map(panel).join("")+'<div class="note">'+["you","offer","market","adj"].map(k=>'<span style="margin-right:14px"><i class="k-'+k+'" style="display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px"></i>'+esc(L[k])+'</span>').join("")+'</div></section>'}
   return o;
 }
-function moveBlock(m){if(m.kind!=="ai"||!m.needs)return null;if(S.answers[m.needs]||S.decisions[m.needs])return null;return questions().find(x=>x.id===m.needs)||null}
+function moveBlock(m){if(m.kind!=="ai"||!m.needs)return null;if(S.answers[m.needs]||S.decisions[m.needs]||S.dismissed[m.needs])return null;return questions().find(x=>x.id===m.needs)||null}
 function moveQ(m){const q=moveBlock(m);if(!q||!(m.state==="open"||m.state==="drafted"))return "";const ds=arr((S.moveState[m.id]||{}).drafts);
   return '<div class="mq"><b>'+esc(q.id)+': '+esc(q.text)+'</b>'+(ds.length?'<span class="note" style="margin:0">Claude has drafted a version for each answer below. Your answer picks one and it is ready right away.</span>':'<span class="note" style="margin:0">Answer here and Claude drafts this move straight away. Nothing is sent.</span>')+
   (arr(q.options).length?'<div class="opts">'+arr(q.options).map((o,i)=>'<button class="btn" type="button" data-mqans="'+esc(m.id)+'" data-i="'+i+'">'+esc(o)+'</button>').join("")+'</div>':'')+
@@ -263,10 +263,12 @@ function tbCard(p){
 }
 function viewQuestions(){
   const qs=questions(),c=S.convo&&S.convos[S.convo];
-  const left='<div class="l">'+vh("Open questions","Each question keeps its ID, so its conversation and its final answer stay attached to it.")+
+  const uq=S.undoQ&&S.dismissed[S.undoQ]?S.undoQ:null;
+  const left='<div class="l">'+vh("Open questions","Each question keeps its ID, so its conversation and its final answer stay attached to it. Remove a question you do not need to answer; it is not saved as a decision and is not asked again.")+
+    (uq?'<div class="acts" role="status"><span class="note" style="margin:0">Removed '+esc(uq)+'.</span><button class="btn" type="button" data-undoq="'+esc(uq)+'">Undo</button></div>':'')+
     (openQs().map(q=>{const conv=convList().find(x=>x.qid===q.id);const on=c&&c.qid===q.id;
       return '<article class="card q'+(on?" on":"")+'" id="q-'+anc(q.id)+'"><div class="acts"><span class="tag t-id">'+esc(q.id)+'</span>'+(conv?'<span class="tag t-warn">In conversation</span>':'')+'</div><b>'+esc(q.text)+'</b>'+(q.context?'<span class="note">'+esc(q.context)+'</span>':'')+
-      '<div class="acts"><button class="btn pri" type="button" data-workq="'+esc(q.id)+'">'+(conv?"Continue":"Work through it")+'</button><button class="btn" type="button" data-directq="'+esc(q.id)+'">Answer directly</button></div>'+
+      '<div class="acts"><button class="btn pri" type="button" data-workq="'+esc(q.id)+'">'+(conv?"Continue":"Work through it")+'</button><button class="btn" type="button" data-directq="'+esc(q.id)+'">Answer directly</button><button class="btn" type="button" data-rmq="'+esc(q.id)+'">Remove</button></div>'+
       (S.draft[q.id]!=null?'<div class="dl"><label class="sr" for="dq-'+esc(q.id)+'">Your answer to '+esc(q.id)+'</label><textarea id="dq-'+esc(q.id)+'" data-draft="'+esc(q.id)+'">'+esc(S.draft[q.id])+'</textarea><div class="acts" style="margin-top:6px"><button class="btn ok" type="button" data-savedirect="'+esc(q.id)+'">Save answer</button><button class="btn" type="button" data-canceldirect="'+esc(q.id)+'">Cancel</button></div></div>':'')+'</article>'}).join("")||'<p class="empty">No open questions. Answered ones are under Decisions made.</p>')+'</div>';
   const right=c&&c.qid?'<div class="r">'+convoHtml(S.convo,false)+'</div>':'';
   return '<div class="split">'+left+right+'</div>';
@@ -408,6 +410,10 @@ document.addEventListener("click",async e=>{
   if(d.closeconvo){S.convo=null;S.force=true;render();return}
   if(d.workq){const conv=convList().find(x=>x.qid===d.workq);if(conv){S.convo=conv.id;S.view="questions";render()}else{const q=questions().find(x=>x.id===d.workq);newConvo({qid:d.workq,title:q?q.text:d.workq})}return}
   if(d.directq){S.draft[d.directq]="";S.force=true;render();const a=document.getElementById("dq-"+d.directq);if(a)a.focus();return}
+  if(d.rmq){const qid=d.rmq,q=questions().find(x=>x.id===qid)||{},rec={qid,q:q.text||"",at:now()};S.dismissed[qid]=rec;delete S.draft[qid];if(S.convo&&S.convos[S.convo]&&S.convos[S.convo].qid===qid)S.convo=null;S.undoQ=qid;clearTimeout(S.undoT);S.undoT=setTimeout(()=>{S.undoQ=null;S.force=true;render()},15000);S.force=true;render();
+    try{await put("dismissed/"+qid,rec);scheduleSync()}catch(err){delete S.dismissed[qid];S.undoQ=null;S.force=true;render();msg("Could not remove. Sign in and try again.")}return}
+  if(d.undoq){const qid=d.undoq,old=S.dismissed[qid];delete S.dismissed[qid];S.undoQ=null;clearTimeout(S.undoT);S.force=true;render();
+    try{await S.db.doc("dismissed/"+qid).delete();scheduleSync()}catch(err){if(old)S.dismissed[qid]=old;S.force=true;render();msg("Could not undo. Sign in and try again.")}return}
   if(d.canceldirect){delete S.draft[d.canceldirect];S.force=true;render();return}
   if(d.savedirect){const qid=d.savedirect,ta=document.getElementById("dq-"+qid),v=ta?ta.value.trim():"";if(!v)return;const q=questions().find(x=>x.id===qid)||{},at=now();
     try{const n=await answerQ(qid,v,"");delete S.draft[qid];S.force=true;render();if(!n)msg("Saved. The next refresh works it into this hub.");scheduleSync()}catch(err){msg("Could not save. Sign in and try again.")}return}
@@ -449,7 +455,7 @@ $("refresh").addEventListener("click",async()=>{const b=$("refresh");b.disabled=
   const col=(name,fn)=>d.collection(name).onSnapshot(sn=>{const o={};sn.docs.forEach(x=>o[x.id]=thaw(x.data()));fn(o);render()},()=>{});
   d.collection("hub").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");if(x){const first=!S.hub;S.hub=thaw(x.data());clearTimeout(t);render();if(first&&location.hash)setTimeout(goHash,800)}else{$("title").textContent="This hub is empty. Claude fills it on the first refresh."}},()=>{});
   d.collection("settings").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");S.set=x?thaw(x.data()):{};render()},()=>{});
-  col("answers",o=>S.answers=o);col("piState",o=>S.piState=o);d.collection("prefs").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");S.prefs=x?thaw(x.data()):{};render()},()=>{});col("decisions",o=>S.decisions=o);col("moveState",o=>S.moveState=o);col("tbmState",o=>S.tbmState=o);
+  col("answers",o=>S.answers=o);col("piState",o=>S.piState=o);d.collection("prefs").onSnapshot(sn=>{const x=sn.docs.find(y=>y.id==="main");S.prefs=x?thaw(x.data()):{};render()},()=>{});col("decisions",o=>S.decisions=o);col("dismissed",o=>S.dismissed=o);col("moveState",o=>S.moveState=o);col("tbmState",o=>S.tbmState=o);
   col("convos",o=>{if(S.busy&&S.convo&&S.convos[S.convo])o[S.convo]=S.convos[S.convo];S.convos=o});
 })();
 }
