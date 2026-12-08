@@ -1,11 +1,11 @@
 ---
 name: file-chat
-description: "Files the current chat on the person's Topics Hub right away, under an existing topic or a new one, adds it as a source on that topic's hub, and brings the hub up to date at the end of the chat without waiting for the daily check. Use when a message starts with \"Topics Hub: file this chat\" (the New chat buttons on Topics Hub and on each hub start chats this way), when someone asks to file, add or save this chat to their Topics Hub or to a hub, or says \"update the hub\" in a chat. Also offer it once, near the end of a chat on a subject the person keeps coming back to."
+description: "Files the current chat on the person's Topics Hub right away, under an existing topic or a new one, adds it as a source on that topic's hub, and brings the hub up to date at the end of the chat without waiting for the daily check. Use when a message asks to file this chat on Topics Hub or on a hub, such as \"File this chat under [topic] on my Topics Hub\" or \"File this chat on my [topic] hub\" (the New chat buttons on Topics Hub and on each hub start chats this way, as did the older \"Topics Hub: file this chat\"), when someone asks to file, add or save this chat to their Topics Hub or to a hub, or says \"update the hub\" in a chat. Also offer it once, near the end of a chat on a subject the person keeps coming back to."
 ---
 
 # File this chat on Topics Hub
 
-Version 1.21.1. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
+Version 1.22.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
 
 This skill files the chat you are in on my Topics Hub as soon as it starts, so a new subject does not wait for the daily Timeback Machine™ check. It works alongside the daily check and never replaces it. Write to me in plain language, with no em dashes. Keep every message about filing to one or two sentences, then get on with the work I came to do.
 
@@ -20,7 +20,7 @@ If the artifact tools are missing, say in one sentence that this chat cannot rea
 
 ## Step 1. Find my pages
 
-My Topics Hub's link is in the opening message after "My Topics Hub:". If it is not there, list my artifacts and use the one titled "Topics Hub" or "[my name] - Topics Hub". The page's data holds settings/main (my name, timezone and topicsUrl), settings/tasks (daily: the daily task's ID), hubs/<id> (one per hub: title, topic, url, slug, priority) and links/<topic id> (one per topic). A hub's own data lives on the hub page, at its slug.
+If the opening message gives my Topics Hub's link (older versions add it after "My Topics Hub:"), use it. Otherwise list my artifacts and use the one titled "Topics Hub" or "[my name] - Topics Hub". The page's data holds settings/main (my name, timezone and topicsUrl), settings/tasks (daily: the daily task's ID), hubs/<id> (one per hub: title, topic, url, slug, priority) and links/<topic id> (one per topic). A hub's own data lives on the hub page, at its slug.
 
 ## Step 2. Find this chat's link
 
@@ -28,11 +28,17 @@ If this chat has past-chat search, call recent_chats for the few newest chats. T
 
 ## Step 3. Choose the topic
 
-- When the opening message names a hub ("file this chat on my [topic] hub"), use that hub's topic. Ask nothing.
-- Otherwise ask one question first: "Is this for an existing topic or a new one?"
-  - Existing: show my topics with clickable choices when you can, hubs first (high priority first), then my other topics from the links collection. I pick one.
-  - New: suggest a short topic name from what I said I want to work on, let me confirm or change it, then ask "Do you want a hub for it?" with the choices "Yes, build a hub" and "No, just file it".
-- When the opening message has nothing after "What I want to work on:", ask the topic question first, then ask what I want to work on.
+The New chat buttons settle the topic before the chat opens, so when the opening message names it, ask nothing about it:
+- "File this chat under [topic] on my Topics Hub": file it under that topic. If no topic of mine has that name, treat it as a new topic with no hub.
+- "File this chat under a new topic, [name], on my Topics Hub": a new topic with that name and no hub. When it ends "and build a hub for it", I asked for a hub.
+- "File this chat on my [topic] hub": file it under that hub's topic.
+- Whatever follows "I want to work on:" is what I came to do.
+
+Only when the opening message names no topic (for example I just said "file this chat"), ask one question: "Is this for an existing topic or a new one?"
+- Existing: show my topics with clickable choices when you can, hubs first (high priority first), then my other topics from the links collection. I pick one.
+- New: suggest a short topic name from what I said I want to work on, let me confirm or change it, then ask "Do you want a hub for it?" with the choices "Yes, build a hub" and "No, just file it".
+
+When the opening message does not say what I want to work on, file the chat first, then ask what I want to work on.
 
 ## Step 4. File it
 

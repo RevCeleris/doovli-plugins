@@ -1,4 +1,4 @@
 {
-  "version": "1.21.0",
-  "notes": "New chat on your Topics Hub asks whether the chat is for an existing topic or a new one and files it right away, and each hub has its own New chat button that adds the chat to that hub as a source. Say \"update the hub\" at the end of a chat to bring the hub up to date. Updates also arrive on their own now: the daily check gets the latest Topics Hub files itself, so Update now appears and works without you changing anything in Claude. Your topics, hubs and answers carry over."
+  "version": "1.22.0",
+  "notes": "New chat now asks on your Topics Hub which topic the chat is for (an existing one, or a new one with or without a hub) and opens the chat with one plain sentence ready to send. Your topics, hubs and answers carry over."
 }
