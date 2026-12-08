@@ -1,4 +1,4 @@
 {
-  "version": "1.19.3",
-  "notes": "The Reference dot in the left menu shows again, and the status buttons there are labeled Status filters. Your topics, hubs and answers carry over."
+  "version": "1.20.0",
+  "notes": "New chat on your Topics Hub now asks whether the chat is for an existing topic or a new one and files it right away, and each hub has its own New chat button that adds the chat to that hub as a source. Say \"update the hub\" at the end of a chat to bring the hub up to date without waiting for the daily check. Your topics, hubs and answers carry over."
 }

@@ -8,6 +8,8 @@ Every day, Timeback Machine™ reads the trail your daily work leaves and recomm
 
 After you add the plugin, start a new chat and type "Set up my Topics Hub." Claude asks five quick questions, publishes your Topics Hub page, pins it to your sidebar, turns on the daily check, and files your past work. You need a paid Claude plan for the daily check.
 
+To file a new chat right away, start it from New chat on your Topics Hub (Claude asks whether it belongs to an existing topic or a new one) or from New chat on a hub (it is added to that hub as a source). In any other chat, say "file this chat on Topics Hub". At the end, say "update the hub" to bring the hub up to date without waiting for the daily check.
+
 ## Your data
 
 Everything stays in your own Claude account. Timeback Machine™ reads only the sources you allow, skips personal matters, never deletes anything, and waits for your approval on every suggestion. It never tracks you: it does not watch your keyboard, screen, camera, microphone, browsing or time at your computer, and it never measures or scores your productivity.

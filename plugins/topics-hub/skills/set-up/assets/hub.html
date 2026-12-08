@@ -93,7 +93,7 @@ footer{padding:20px 28px 40px;color:var(--muted);font-size:13px}
 <header class="hero">
 <div class="crumb"><span><a id="maplink" class="back" href="#" target="_blank" rel="noopener" hidden>&larr; Back to Topics Hub</a><span id="crumbt"></span></span><span class="chip" id="hver">Version</span></div>
 <div class="hrow"><div><h1 id="title">Loading this hub...</h1><p id="sum"></p></div>
-<div class="hacts"><button class="btn gold" type="button" id="askbtn">Ask this hub</button><button class="btn ghost" type="button" id="refresh">Refresh now</button><span class="hmsg" id="rmsg" role="status"></span></div></div>
+<div class="hacts"><button class="btn gold" type="button" id="askbtn">Ask this hub</button><a class="btn ghost" id="newchat" href="https://claude.ai/new" target="_blank" rel="noopener" title="Start a new Claude chat that is filed on this hub as a source">New chat</a><button class="btn ghost" type="button" id="refresh">Refresh now</button><span class="hmsg" id="rmsg" role="status"></span></div></div>
 </header>
 <div class="wrap">
 <nav class="side" id="nav" aria-label="Hub sections"></nav>
@@ -102,7 +102,7 @@ footer{padding:20px 28px 40px;color:var(--muted);font-size:13px}
 <footer id="foot"></footer>
 <script>
 {
-const APP="2.6.1";
+const APP="2.7.0";
 const S={hub:null,set:{},prefs:{},piState:{},answers:{},decisions:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
 const $=id=>document.getElementById(id);
 const anc=x=>String(x==null?"":x).replace(/[^A-Za-z0-9-]+/g,"-");
@@ -116,6 +116,9 @@ const money=n=>"$"+Math.round(n).toLocaleString("en-US");
 const TRUST={high:"High",medium:"Medium",low:"Low"},PAT={repetition:"Repetition",waiting:"Waiting",rework:"Rework",handoff:"Handoff"};
 const TONE={risk:"t-warn",opening:"t-ok",missing:"t-info",note:"t-info"};
 
+function hubUrl(){const sl=String(S.set.hubSlug||"");return /^[A-Za-z0-9-]+$/.test(sl)?"https://claude.ai/artifact/"+sl:""}
+function newChatText(){const t=String((S.hub&&(S.hub.topic||S.hub.title))||"this topic"),u=hubUrl(),tu=String(S.set.topicsUrl||"");return "Topics Hub: file this chat on my "+t+" hub"+(u?" ("+u+")":"")+" as a source now."+(ok(tu)?" My Topics Hub: "+tu:"")+"\n\nWhat I want to work on: "}
+function newChatUrl(){return "https://claude.ai/new?q="+encodeURIComponent(newChatText())}
 /* ---------- data views (old hubs keep working until their first 2.0 refresh) ---------- */
 function questions(){return arr(S.hub&&S.hub.questions).map((q,i)=>{const o=typeof q==="string"?{text:q}:Object.assign({},q);o.id=o.id||("Q-"+String(i+1).padStart(2,"0"));o.legacy="q"+i;return o})}
 function answerFor(q){return S.answers[q.id]||S.answers[q.legacy]||null}
@@ -148,6 +151,7 @@ function render(){
   const h=S.hub;if(!h)return;
   document.title="Topic Hub - "+(h.title||"");
   $("hver").textContent="Version "+APP;
+  {const nc=$("newchat");if(nc)nc.href=newChatUrl()}
   $("title").textContent=h.title||"";$("sum").textContent=h.summary||"";
   $("crumbt").textContent="";
   if(ok(S.set.topicsUrl)){$("maplink").href=S.set.topicsUrl;$("maplink").hidden=false}
@@ -432,6 +436,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.d
 document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.dataset.actual)return;const id=t.dataset.actual,raw=String(t.value).trim(),v=raw===""?null:Math.max(0,Math.round(parseFloat(raw)*10)/10);if(raw!==""&&!isFinite(v))return;
   const st=Object.assign({},S.tbmState[id]||{},{at:now()});if(v===null)delete st.actualHoursPerWeek;else st.actualHoursPerWeek=v;S.tbmState[id]=st;render();try{await put("tbmState/"+id,st);scheduleSync()}catch(err){msg("Could not save. Sign in and try again.")}});
 $("askbtn").addEventListener("click",()=>newConvo());
+$("newchat").addEventListener("click",()=>{const nc=$("newchat");nc.href=newChatUrl();try{navigator.clipboard.writeText(newChatText()).then(()=>{$("rmsg").textContent="New chat opened. If the first message is not already typed in, paste it from your clipboard."},()=>{})}catch(err){}});
 $("refresh").addEventListener("click",async()=>{const b=$("refresh");b.disabled=true;await fire("MODE: REFRESH\nHUB SLUG: "+(S.set.hubSlug||""),"Refresh started. Claude will update this page in a few minutes.");setTimeout(()=>{b.disabled=false},60000)});
 
 (async()=>{
