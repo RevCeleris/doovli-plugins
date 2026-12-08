@@ -102,7 +102,7 @@ footer{padding:20px 28px 40px;color:var(--muted);font-size:13px}
 <footer id="foot"></footer>
 <script>
 {
-const APP="2.7.0";
+const APP="2.7.1";
 const S={hub:null,set:{},prefs:{},piState:{},answers:{},decisions:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
 const $=id=>document.getElementById(id);
 const anc=x=>String(x==null?"":x).replace(/[^A-Za-z0-9-]+/g,"-");
@@ -117,7 +117,7 @@ const TRUST={high:"High",medium:"Medium",low:"Low"},PAT={repetition:"Repetition"
 const TONE={risk:"t-warn",opening:"t-ok",missing:"t-info",note:"t-info"};
 
 function hubUrl(){const sl=String(S.set.hubSlug||"");return /^[A-Za-z0-9-]+$/.test(sl)?"https://claude.ai/artifact/"+sl:""}
-function newChatText(){const t=String((S.hub&&(S.hub.topic||S.hub.title))||"this topic"),u=hubUrl(),tu=String(S.set.topicsUrl||"");return "Topics Hub: file this chat on my "+t+" hub"+(u?" ("+u+")":"")+" as a source now."+(ok(tu)?" My Topics Hub: "+tu:"")+"\n\nWhat I want to work on: "}
+function newChatText(){const t=String((S.hub&&(S.hub.topic||S.hub.title))||"this topic"),u=hubUrl(),tu=String(S.set.topicsUrl||"");return "Topics Hub: file this chat on my "+t+" hub"+(u?" ("+u+")":"")+" as a source now. If you do not have the Topics Hub file-chat skill, get the topics-hub plugin from the Doovli marketplace (github.com/RevCeleris/doovli-plugins) and follow its skills/file-chat/SKILL.md."+(ok(tu)?" My Topics Hub: "+tu:"")+"\n\nWhat I want to work on: "}
 function newChatUrl(){return "https://claude.ai/new?q="+encodeURIComponent(newChatText())}
 /* ---------- data views (old hubs keep working until their first 2.0 refresh) ---------- */
 function questions(){return arr(S.hub&&S.hub.questions).map((q,i)=>{const o=typeof q==="string"?{text:q}:Object.assign({},q);o.id=o.id||("Q-"+String(i+1).padStart(2,"0"));o.legacy="q"+i;return o})}

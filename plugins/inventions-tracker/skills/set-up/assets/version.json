@@ -1,4 +1,4 @@
 {
-  "version": "2.15.0",
-  "notes": "The Impact Report now shows each work item's effect on customer trust: High, Medium or Low, with a one-sentence reason. Claude proposes a rating from what the item does, and it counts only once you confirm it. The Word and PDF downloads include it."
+  "version": "2.16.0",
+  "notes": "Updates now arrive on their own: the scheduled check gets the latest Inventions Tracker files itself, so the Update now button appears and works without you changing anything in Claude. Your items, reports and settings carry over."
 }

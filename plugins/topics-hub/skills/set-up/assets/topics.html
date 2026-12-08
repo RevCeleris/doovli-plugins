@@ -207,7 +207,7 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
 
 <script>
 {
-const APP_VERSION="1.20.0";
+const APP_VERSION="1.21.0";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -259,7 +259,7 @@ function tbSum(sts,useActual){const ps=Object.values(S.props).filter(p=>p&&p.kin
 const money=n=>"$"+Math.round(n).toLocaleString("en-US");
 const TRUST={high:"High",medium:"Medium",low:"Low"},PAT={repetition:"Repetition",waiting:"Waiting",rework:"Rework",handoff:"Handoff"};
 
-function newChatText(){const u=String((S.main||{}).topicsUrl||"");return "Topics Hub: file this chat. First ask me whether it is for an existing topic or a new one."+(/^https:\/\//.test(u)?" My Topics Hub: "+u:"")+"\n\nWhat I want to work on: "}
+function newChatText(){const u=String((S.main||{}).topicsUrl||"");return "Topics Hub: file this chat. First ask me whether it is for an existing topic or a new one. If you do not have the Topics Hub file-chat skill, get the topics-hub plugin from the Doovli marketplace (github.com/RevCeleris/doovli-plugins) and follow its skills/file-chat/SKILL.md."+(/^https:\/\//.test(u)?" My Topics Hub: "+u:"")+"\n\nWhat I want to work on: "}
 function newChatUrl(){return "https://claude.ai/new?q="+encodeURIComponent(newChatText())}
 function render(){
   const list=all(),live=list.filter(c=>!c.archived),inbox=props(),tl=topicsList(list),first=(S.main.name||"").split(" ")[0];

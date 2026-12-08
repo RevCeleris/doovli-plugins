@@ -2,7 +2,7 @@
   "name": "inventions-tracker",
   "displayName": "Inventions Tracker",
   "description": "Tracks what you build on your own, from software and methods to physical products and their patents, dates each item from a record you can check, and builds the list of prior inventions an employment or contractor agreement asks for, with a Word or PDF exhibit for your employer. It also records what you build for an employer and drafts a quarterly Impact Report of the time and money it gives back and its effect on customer trust. Nothing goes on the list until you approve it. Not legal advice.",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "author": {
     "name": "Rich Henderson",
     "url": "https://www.linkedin.com/in/rich-h-henderson/"

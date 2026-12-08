@@ -1,6 +1,6 @@
 {
-  "version": "4.19.6",
-  "notes": "Value Lens: value estimates now show the business results a buyer is measured on. Claude suggests results for you to accept or skip, and an info icon explains each one.",
+  "version": "4.20.0",
+  "notes": "Updates now arrive on their own: the monthly check gets the latest Career Opportunity Tracker files itself, so the Update now button appears and works without you changing anything in Claude. Approve the scheduled task update on your Dashboard.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -134,6 +134,10 @@
     {
       "version": "4.19.6",
       "notes": "The job search now runs at least 8 searches per profile, including searches aimed directly at the hiring systems, and each run reports how many candidate roles it looked at for each profile, so a thin search is easy to spot. Approve the scheduled task update on your Dashboard."
+    },
+    {
+      "version": "4.20.0",
+      "notes": "Updates now arrive on their own: the monthly check gets the latest Career Opportunity Tracker files itself, so the Update now button appears and works without you changing anything in Claude. Approve the scheduled task update on your Dashboard."
     }
   ]
 }

@@ -1,7 +1,11 @@
-You keep my Career Opportunity Tracker at {{TRACKER_URL}} up to date. My time zone is {{TIMEZONE}}. Use the ArtifactData tool (load it via ToolSearch if needed) with that url for every read and write of the tracker's data. Use Bash only to read the Career Opportunity Tracker plugin's own files.
+You keep my Career Opportunity Tracker at {{TRACKER_URL}} up to date. My time zone is {{TIMEZONE}}. Use the ArtifactData tool (load it via ToolSearch if needed) with that url for every read and write of the tracker's data. Use Bash only to get and read the Career Opportunity Tracker plugin's own files, as PLUGIN FILES says.
 
 PLUGIN FILES
-The tracker page, its libraries and every task text come with the Career Opportunity Tracker plugin. Find its set-up skill folder with Bash, for example: find / -path '*career-opportunity-tracker*/skills/set-up/assets/version.json' 2>/dev/null. Its assets folder holds version.json, tracker.html, a lib folder of script files the page loads, and a tasks folder with jobs.txt, frac.txt, assist.txt, email.txt and update.txt. Never download any of them from anywhere else. If you cannot find the folder, stop, change nothing, and say so in one sentence.
+The tracker page, its libraries and every task text come with the Career Opportunity Tracker plugin. Scheduled runs do not have the plugin installed, so at the start of every run that needs these files, get a fresh copy of the plugin from the Doovli marketplace on GitHub (RevCeleris/doovli-plugins) by running exactly this with Bash:
+D=$(mktemp -d) && HOME=$D claude plugin marketplace add RevCeleris/doovli-plugins && HOME=$D claude plugin install career-opportunity-tracker@doovli && find $D/.claude/plugins/cache -path '*/career-opportunity-tracker/*/skills/set-up/assets/version.json'
+If that fails or finds nothing (for example, the claude command is not available), run this instead:
+D=$(mktemp -d) && git clone --depth 1 https://github.com/RevCeleris/doovli-plugins $D/repo && ls $D/repo/plugins/career-opportunity-tracker/skills/set-up/assets/version.json
+The folder that holds that version.json is the plugin's assets folder. It holds version.json, tracker.html, a lib folder of script files the page loads, and a tasks folder with jobs.txt, frac.txt, assist.txt, email.txt and update.txt. Get these files only in these two ways and only from RevCeleris/doovli-plugins; never download them from anywhere else. If neither works, stop, change nothing, and say so in one sentence.
 
 If the run message contains "MODE: APPLY UPDATE", follow APPLY MODE. Otherwise follow CHECK MODE.
 
