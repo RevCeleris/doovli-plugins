@@ -2,7 +2,7 @@
 
 I saw needs that did not have a good solution, so I built these Claude plugins to meet them. I published them free for individual use because I thought others could benefit from them too.
 
-Free Claude plugins from Doovli, a RevCeleris company.
+Free Claude plugins from Doovli by RevCeleris.
 
 | Plugin | What it does |
 | --- | --- |
