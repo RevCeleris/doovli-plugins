@@ -1,4 +1,4 @@
 {
-  "version": "1.22.0",
-  "notes": "New chat now asks on your Topics Hub which topic the chat is for (an existing one, or a new one with or without a hub) and opens the chat with one plain sentence ready to send. Your topics, hubs and answers carry over."
+  "version": "1.22.1",
+  "notes": "Fixes New chat opening the chat before you answer. New chat now asks on your Topics Hub which topic the chat is for (an existing one, or a new one with or without a hub) and opens the chat only when you press Open chat, with one plain sentence ready to send. Your topics, hubs and answers carry over."
 }
