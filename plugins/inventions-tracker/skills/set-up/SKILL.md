@@ -176,7 +176,7 @@ Follow this when I already have a Prior Inventions page built from the download 
 
 ## Updating my page
 
-When I say "Update my Inventions Tracker" or "Update my Inventions Tracker page": get document "settings/tasks" on my page. If it has an "update" task ID, write document "activity/a-<timestamp>" with kind "update", label "Update to the latest version", status "running" and startedAt ISO now, then start that scheduled task with a two-line message: "ACTIVITY ID: a-<timestamp>" on the first line and "MODE: APPLY UPDATE" on the second, and tell me to reload my page when the notification arrives. If there is no task, or you cannot start it, follow APPLY MODE in update.txt yourself, with my page link and time zone, skipping any step about a scheduled task.
+When I say "Update my Inventions Tracker" or "Update my Inventions Tracker page": get document "settings/tasks" on my page. If it has an "update" task ID, first read that scheduled task's instructions with list_triggers; if they do not contain "claude plugin install inventions-tracker@doovli", replace them as in "Switching from the download version", step 3. Then write document "activity/a-<timestamp>" with kind "update", label "Update to the latest version", status "running" and startedAt ISO now, then start that scheduled task with a two-line message: "ACTIVITY ID: a-<timestamp>" on the first line and "MODE: APPLY UPDATE" on the second, and tell me to reload my page when the notification arrives. If there is no task, or you cannot start it, follow APPLY MODE in update.txt yourself, with my page link and time zone, skipping any step about a scheduled task.
 
 ## Looking now and changing the schedule
 

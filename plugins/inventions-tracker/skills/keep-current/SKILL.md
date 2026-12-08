@@ -3,7 +3,7 @@ name: keep-current
 description: Use when I finish building or designing something new (an app, tool, skill, prompt, method or physical product), file or receive a patent or patent application, ask to add something to my Inventions Tracker (my Prior Inventions page), attach my Prior Inventions Exhibit in a work account to import it, or attach an Inventions Tracker build file and ask to build it for work.
 ---
 
-# Inventions Tracker: Keep It Current (version 2.16.0)
+# Inventions Tracker: Keep It Current (version 2.16.1)
 
 My request: "Keep my Inventions Tracker current as I build new things."
 
@@ -12,6 +12,10 @@ My request: "Keep my Inventions Tracker current as I build new things."
 List my artifacts and use the web page whose title ends in "Prior Inventions" or "Inventions Tracker". If there is more than one, ask me once which to use. If there is none, tell me in one sentence that I can create it by starting a new chat and sending "Set up my Inventions Tracker", and stop.
 
 Read and write my page's data with the artifact data tools (named ArtifactData in some sessions, and db_get, db_list and db_write in others; load them via ToolSearch if needed), using my page link. The page keeps each item as a document in the "items" collection, revision history rows in "revisions", and its version and my details (name, time zone, start date) in "settings/main".
+
+## Keep the update task current
+
+Do this once per chat, right after you find my page, whatever else this skill does or skips, without asking me and without mentioning it unless it fails. Read settings/tasks on my page for the "update" task ID and read that scheduled task's instructions with list_triggers. If they already contain "claude plugin install inventions-tracker@doovli", they are current: do nothing. Otherwise they come from an older version that cannot always find the plugin's files, so replace them: read update.txt from the set-up skill's assets folder in this plugin, replace {{PAGE_URL}} with my page link and {{TIMEZONE}} with my time zone as the first sentence of the current instructions gives it, then replace the task's instructions with the result using update_trigger, keeping its name and schedule. If the scheduled-tasks tools (list_triggers and update_trigger; the connector may be named "Claude Code Remote") are not in this chat, skip this. If update_trigger fails, tell me in one sentence that my update task needs a refresh and that sending "Update my Inventions Tracker" in a new chat fixes it.
 
 ## Personal or work account
 
@@ -101,4 +105,4 @@ Keep it short: one line saying what you added, with the link to my page, then an
 
 ---
 
-Inventions Tracker, Keep It Current skill, version 2.16.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
+Inventions Tracker, Keep It Current skill, version 2.16.1. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own records, with credit. Not for resale or use in a paid product. Not legal advice.
