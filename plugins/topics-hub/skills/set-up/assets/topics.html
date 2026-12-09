@@ -60,6 +60,8 @@ main{padding:22px clamp(16px,3vw,36px) 120px}
 .stat{background:var(--surf);border-radius:12px;padding:10px 14px;min-width:130px}
 .stat b{display:block;font:800 24px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.stat span{font-size:12.5px;color:var(--muted)}
 .stat.g b{color:var(--ok)}
+.stat.gold{background:#ffc23d}.stat.gold b,.stat.gold span{color:#14213d}a.stat{text-decoration:none;cursor:pointer}a.stat:hover{filter:brightness(1.05)}a.stat:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+.nav small.wt{background:#ffc23d;color:#14213d;border-radius:999px;padding:0 7px;font-weight:700}aside .nav button[aria-current=true] small.wt{background:#14213d;color:#ffc23d}aside .nav button[aria-current=true] .tpri{color:#14213d}
 section.grp{margin-top:32px}
 .gh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
 .gh h2{font-size:23px;font-weight:700;letter-spacing:-.01em}.gh p{margin:0;color:var(--muted);font-size:13.5px;max-width:70ch}
@@ -208,7 +210,7 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
 
 <script>
 {
-const APP_VERSION="1.23.0";
+const APP_VERSION="1.24.0";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -231,6 +233,8 @@ function all(){
 function status(c){if(c.archived)return"arch";const d=days(c.date);if(d<=14)return"act";return d<=45?"ref":"stale"}
 function topicsList(list){const m={};list.filter(c=>!c.archived).forEach(c=>c.topics.forEach(t=>m[t]=(m[t]||0)+1));Object.values(S.hubs).forEach(h=>{if(h&&h.topic&&!(h.topic in m))m[h.topic]=0});const hiT=new Set(Object.values(S.hubs).filter(isHi).map(h=>h.topic));return Object.entries(m).sort((a,b)=>(hiT.has(b[0])-hiT.has(a[0]))||b[1]-a[1]||a[0].localeCompare(b[0]))}
 function hubFor(t){return Object.values(S.hubs).find(h=>h&&h.topic===t&&safeUrl(h.url))}
+function hubWait(h){const n=h&&h.counts&&Number(h.counts.waiting);return Number.isFinite(n)&&n>0?Math.round(n):0}
+function hasWaitCounts(){return Object.values(S.hubs).some(h=>h&&h.counts&&h.counts.waiting!=null)}
 const TYPES=[["","All"],["pages","Pages and apps"],["docs","Documents"],["chats","Chats"]];
 function kindGroup(k){k=String(k||"").toLowerCase();if(/chat/.test(k))return"chats";if(/doc|slide|deck|sheet|report|memo|pdf|word|excel|presentation|brief|letter|resume|spreadsheet/.test(k))return"docs";return"pages"}
 function linksFor(t){const e=Object.entries(S.links).find(([id,l])=>l&&l.topic===t);return e?Object.assign({id:e[0]},e[1]):null}
@@ -256,7 +260,7 @@ function visible(c){
 }
 function tbHrs(p,useActual){const a=+p.actualHoursPerWeek;return useActual&&p.actualHoursPerWeek!=null&&p.actualHoursPerWeek!==""&&a>=0?a:(+p.hoursPerWeek||0)}
 function tbDollars(p,useActual){const w=+p.wage||0;if(!w)return useActual?0:(+p.dollarsPerYear||0);return Math.round(tbHrs(p,useActual)*w*48)}
-function tbSum(sts,useActual){const ps=Object.values(S.props).filter(p=>p&&p.kind==="fix"&&sts.includes(p.status));return{n:ps.length,hrs:Math.round(ps.reduce((a,p)=>a+tbHrs(p,useActual),0)*10)/10,usd:ps.reduce((a,p)=>a+tbDollars(p,useActual),0)}}
+function tbSum(sts,useActual,topic){const ps=Object.values(S.props).filter(p=>p&&p.kind==="fix"&&sts.includes(p.status)&&(!topic||p.topic===topic));return{n:ps.length,hrs:Math.round(ps.reduce((a,p)=>a+tbHrs(p,useActual),0)*10)/10,usd:ps.reduce((a,p)=>a+tbDollars(p,useActual),0)}}
 const money=n=>"$"+Math.round(n).toLocaleString("en-US");
 const TRUST={high:"High",medium:"Medium",low:"Low"},PAT={repetition:"Repetition",waiting:"Waiting",rework:"Rework",handoff:"Handoff"};
 
@@ -282,7 +286,7 @@ function render(){
   const views=[["home","Home",""],["inbox","Suggestions",inbox.length,inbox.length?"hot":""],["scheduled","Scheduled",S.sch.list?(sp||S.sch.list.length):"",sp?"hot":""],["all","All work",live.length],["unsorted","Unsorted",live.filter(c=>!c.topics.length).length],["archive","Archive",list.length-live.length]];
   $("nav").innerHTML=views.map(v=>'<button type="button" class="'+(v[3]||"")+'" data-view="'+v[0]+'"'+(v[0]==="archive"?' id="archnav"':'')+' aria-current="'+(S.view===v[0]&&!S.topic)+'">'+v[1]+(v[2]!==""?'<small>'+v[2]+'</small>':'')+'</button>').join("");
   $("tcol").setAttribute("aria-expanded",String(!S.tcol));$("tnav").hidden=S.tcol;
-  $("tnav").innerHTML=tl.length?tl.map(([t,n])=>{const open=S.texp.has(t);let r='<div class="trow"><button type="button" class="tx" data-texp="'+esc(t)+'" aria-expanded="'+open+'" aria-label="'+(open?"Hide":"Show")+' items in '+esc(t)+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" data-topic="'+esc(t)+'" aria-current="'+(S.topic===t)+'">'+(isHi(hubFor(t))?'<span class="tpri" title="High priority">★</span><span class="sr">High priority: </span>':'')+esc(t)+'<small>'+n+'</small></button></div>';
+  $("tnav").innerHTML=tl.length?tl.map(([t,n])=>{const open=S.texp.has(t);let r='<div class="trow"><button type="button" class="tx" data-texp="'+esc(t)+'" aria-expanded="'+open+'" aria-label="'+(open?"Hide":"Show")+' items in '+esc(t)+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" data-topic="'+esc(t)+'" aria-current="'+(S.topic===t)+'">'+(isHi(hubFor(t))?'<span class="tpri" title="High priority">★</span><span class="sr">High priority: </span>':'')+esc(t)+(hubWait(hubFor(t))?'<small class="wt" title="Waiting on you"><span class="sr">Waiting on you: </span>'+hubWait(hubFor(t))+'</small>':'')+'</button></div>';
     if(open){const cs=list.filter(c=>!c.archived&&c.topics.includes(t)).sort((a,b)=>b.date.localeCompare(a.date));r+='<ul class="tsub">'+cs.slice(0,5).map(c=>'<li><button type="button" data-focus="'+esc(c.code)+'" title="'+esc(c.title)+'"><span class="t">'+esc(c.title)+'</span></button></li>').join("")+(cs.length>5?'<li><button type="button" class="all" data-topic="'+esc(t)+'">See all '+cs.length+'</button></li>':'')+'</ul>'}
     return r}).join(""):'<p class="status" style="padding:0 10px;color:var(--sidemut)">None yet</p>';
   $("stp").innerHTML=["act","ref","stale"].map(k=>'<button class="pill" type="button" data-st="'+k+'" aria-pressed="'+S.st.has(k)+'"><span class="dot d-'+k+'"></span>'+ST[k]+'</button>').join("");
@@ -290,11 +294,16 @@ function render(){
   $("h1").textContent=S.topic||titles[S.view];
   const s=S.sync||{};
   $("sub").textContent=S.topic?"Everything filed under this topic.":S.view==="scheduled"?"Every scheduled task on your Claude account, read live. Problems are listed first.":S.view==="archive"?"Hidden from every other view. Nothing here is deleted.":S.view==="unsorted"?"Work that has not joined a topic yet.":(s.lastRun?"Timeback Machine™ last checked your work "+s.lastRun+".":"Timeback Machine™ checks your work every day.");
-  const tbG=tbSum(["requested","ready","done"],true),tbW=tbSum(["proposed"],false),tbOn=S.main.timeback!==false;
+  const tpc=S.topic||"",tbG=tbSum(["requested","ready","done"],true,tpc),tbW=tbSum(["proposed"],false,tpc),tbOn=S.main.timeback!==false;
   const tbStats=[];if(tbG.n)tbStats.push(["g",tbG.hrs+" hrs","a week given back"+(tbG.usd?", about "+money(tbG.usd)+" a year":"")]);
   if(tbW.n)tbStats.push(["g",tbW.hrs+" hrs","a week ready to approve"+(tbW.usd?", about "+money(tbW.usd)+" a year":"")]);
   if(!tbStats.length)tbStats.push(["g",tbOn?"Watching":"Off",tbOn?"for process changes to suggest":"Timeback Machine™ is turned off"]);
-  $("stats").innerHTML=[["",tl.length,"topics"],["",live.length,"items filed"],["",(Array.isArray((S.upnext||{}).items)?S.upnext.items.filter(x=>x&&x.title).slice(0,6).length:0),"waiting on you"]].concat(tbStats).map(n=>'<div class="stat '+n[0]+'"><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></div>').join("");
+  const thub=S.topic?hubFor(S.topic):null;
+  const wN=S.topic?hubWait(thub):(hasWaitCounts()?Object.values(S.hubs).reduce((a,h)=>a+hubWait(h),0):(Array.isArray((S.upnext||{}).items)?S.upnext.items.filter(x=>x&&x.title).slice(0,6).length:0));
+  const wHref=S.topic?(thub&&wN?thub.url:""):(wN?"#upn":"");
+  const base=S.topic?[["",live.filter(c=>c.topics.includes(S.topic)).length,"items filed"]]:[["",tl.length,"topics"],["",live.length,"items filed"]];
+  if(!S.topic||thub)base.push([wN?"gold":"",wN,S.topic?"waiting on you in this hub":"waiting on you",wHref]);
+  $("stats").innerHTML=base.concat(tbStats).map(n=>n[3]?'<a class="stat '+n[0]+'" href="'+esc(n[3])+'"'+(n[3].charAt(0)==="#"?' data-jump="upn"':' target="_blank" rel="noopener"')+'><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></a>':'<div class="stat '+n[0]+'"><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></div>').join("");
   renderUpdate();renderCheck();
   renderDesk();
   let h="";
@@ -325,7 +334,7 @@ function render(){
 }
 const UPK={draft:["Ready for you","var(--ok)"],blocking:["Answer to finish a draft","var(--acc)"],move:["Next move","#8a5a00"],tbm:["Timeback Machine™","var(--ok)"],question:["Open question","var(--acc)"]};
 function upNextHtml(){const u=S.upnext||{},items=(Array.isArray(u.items)?u.items:[]).filter(x=>x&&x.title).slice(0,6);if(!items.length)return "";
-  return '<section class="grp"><div class="gh"><h2>Waiting on you</h2><p>Drafts ready for your approval, questions that hold up a draft, and what to work on next across all your hubs, ranked by Timeback Machine™'+(u.at?", "+esc(u.at):"")+'.</p></div><div class="upn">'+items.map((x,i)=>{const k=UPK[x.kind]||["Next","var(--acc)"];const tg=/^(move|tbm|q)-[A-Za-z0-9-]+$/.test(String(x.target||""))?"#"+x.target:"";const url=safeUrl(x.url)?String(x.url).split("#")[0]+tg:"";
+  return '<section class="grp"><div class="gh"><h2>Waiting on you</h2><p>Drafts ready for your approval, questions that hold up a draft, and what to work on next across all your hubs, ranked by Timeback Machine™'+(u.at?", "+esc(u.at):"")+'.</p></div><div class="upn" id="upn">'+items.map((x,i)=>{const k=UPK[x.kind]||["Next","var(--acc)"];const tg=/^(move|tbm|q)-[A-Za-z0-9-]+$/.test(String(x.target||""))?"#"+x.target:"";const url=safeUrl(x.url)?String(x.url).split("#")[0]+tg:"";
     return (url?'<a class="upi" href="'+esc(url)+'" target="_blank" rel="noopener">':'<div class="upi">')+'<span class="upr">'+(i+1)+'</span><span class="upb"><small><b style="color:'+k[1]+'">'+esc(k[0])+'</b>'+(x.hub?' · '+esc(x.hub):'')+'</small><b>'+esc(x.title)+'</b>'+(x.why?'<span>'+esc(x.why)+'</span>':'')+'</span>'+(url?'</a>':'</div>')}).join("")+'</div></section>'}
 function hubCounts(x){const c=x.counts||{},out=[];if(c.moves)out.push(c.moves+(c.moves===1?" next move":" next moves"));if(c.tbmHrs)out.push(c.tbmHrs+" hrs a week ready to approve");if(c.questions)out.push(c.questions+(c.questions===1?" open question":" open questions"));if(c.decisions)out.push(c.decisions+" decisions");return out.length?'<div class="hcounts">'+out.map(t=>'<span>'+esc(t)+'</span>').join("")+'</div>':''}
 function isHi(h){return!!(h&&h.priority==="high")}
@@ -554,6 +563,7 @@ document.addEventListener("change",e=>{
   const at=t.closest("[data-addtopic]");if(at&&at.value){const code=at.dataset.addtopic,add=v=>{const ts=topicsOf(code);if(!ts.includes(v))ts.push(v);save(code,{topics:ts})};if(at.value==="__new")newTopicFlow(at,add);else add(at.value)}
 });
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="rentxt"){if(e.key==="Enter"){e.preventDefault();const b=$("rengo");if(b)b.click()}if(e.key==="Escape"){S.renaming=false;render()}}});
+document.addEventListener("click",e=>{const j=e.target&&e.target.closest?e.target.closest("a[data-jump]"):null;if(!j)return;e.preventDefault();const el=document.getElementById(j.dataset.jump);if(el){const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;el.scrollIntoView({block:"start",behavior:rm?"auto":"smooth"})}});
 document.addEventListener("click",e=>{const nc=e.target&&e.target.closest?e.target.closest("#newchat"):null;if(!nc)return;e.preventDefault();openNewChatPanel()});
 document.addEventListener("click",async e=>{
   const t=e.target;

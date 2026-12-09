@@ -1,4 +1,4 @@
 {
-  "version": "1.23.0",
-  "notes": "Each open question on a hub now has a Remove button, for questions you do not need to answer. A removed question is not saved as a decision, is not asked again, and no longer holds up a next move. Your topics, hubs and answers carry over."
+  "version": "1.24.0",
+  "notes": "Each topic in the left menu now shows a gold number for what waits on you in its hub, in place of its item count. On a topic page, the cards at the top count only that topic, and the waiting card turns gold when something waits on you and opens the hub. Your topics, hubs and answers carry over."
 }
