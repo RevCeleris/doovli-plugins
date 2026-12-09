@@ -1,4 +1,4 @@
 {
-  "version": "1.28.0",
-  "notes": "On each hub, the cards now read Next moves, Open questions, Timeback Machine\u2122 and Decisions made, with the first two under a Waiting on you heading, and Quick links always sit between the cards and the Waiting on you list. Your topics, hubs and answers carry over."
+  "version": "1.29.0",
+  "notes": "Hubs no longer stop at 5 next moves. Every open move stays on the hub, and new ones are added as they come up. Your topics, hubs and answers carry over."
 }
