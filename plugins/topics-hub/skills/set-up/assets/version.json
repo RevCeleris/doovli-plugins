@@ -1,4 +1,4 @@
 {
-  "version": "1.25.0",
-  "notes": "Waiting on you now shows everywhere. On Home, Show more lists past the first 6, and items from high priority hubs carry a gold star. A topic page lists everything waiting in its hub below Quick links, and each hub lists its own at the top, below Quick links, each taking you to the item. Your topics, hubs and answers carry over."
+  "version": "1.26.0",
+  "notes": "You can now archive a topic: drag it onto Archived topics at the bottom of the left menu, or press Archive topic on its page. An archived topic keeps its work, and its hub stops being refreshed and leaves Waiting on you. Timeback Machine\u2122 suggests archiving topics that have been quiet for 60 days, and restoring archived topics when new work comes in. Your topics, hubs and answers carry over."
 }

@@ -2,7 +2,7 @@
   "name": "topics-hub",
   "displayName": "Topics Hub with Timeback Machine™",
   "description": "Topics Hub with Timeback Machine™. Topics Hub reads your Claude work and builds a page for each subject you keep coming back to, showing where things stand and what to work on next. Every day, Timeback Machine™ reads the trail your work leaves and recommends process changes Claude can take over, each scored in time, money and customer trust. Nothing happens until you approve it.",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "author": {
     "name": "Rich Henderson",
     "url": "https://www.linkedin.com/in/rich-h-henderson/"

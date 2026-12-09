@@ -180,6 +180,9 @@ footer{margin-top:44px;font-size:12.5px;color:var(--muted)}
 @media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;gap:12px;padding:16px}.nav{display:flex;overflow-x:auto;gap:6px}.nav button{white-space:nowrap;width:auto;background:#ffffff10}.sidef{display:none}.resize{display:none}}
 @media(prefers-reduced-motion:reduce){.card,.hub,.drawer,.bulk{transition:none}}
 
+.archask{border:1px solid var(--line);border-left:4px solid #ffc23d;border-radius:12px;padding:12px 16px;background:var(--card)}.archask p{margin:0 0 8px}
+#acount{font-weight:700}
+#asec.over,#tcol.over,#tnav.over{outline:2px dashed #ffc23d;outline-offset:2px;border-radius:10px}
 /* Sidebar colors: dark blue bar, gold/amber buttons */
 aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--sidehov:#ffffff1f;--sidecur:#ffc23d}aside .nav button[aria-current=true]{color:#14213d}aside .nav button[aria-current=true] small{color:#14213d}aside .nav .hot small{background:#ffc23d;color:#14213d}aside .nav .tsub .all{color:#ffc23d}aside .nav button.over{outline-color:#ffc23d}aside .qbtn{background:transparent;border-color:#ffc23d;color:#ffffff}aside .qbtn:hover{border-color:#ffc23d;color:#ffc23d}aside .qbtn.pri{background:#ffc23d;border-color:#ffc23d;color:#14213d}aside .qbtn.pri:hover{color:#14213d;filter:brightness(1.06)}aside .pill[aria-pressed=true]{background:#ffc23d;border-color:#ffc23d;color:#14213d}aside .tpri{color:#ffc23d}aside .d-ref{background:#9db8ff}aside .nav button:focus-visible,aside .pill:focus-visible,aside a:focus-visible,aside .sidehb:focus-visible{outline-color:#ffc23d}.resize:hover::after,.resize:focus-visible::after,body.resizing .resize::after{background:#ffc23d}
 </style>
@@ -193,6 +196,7 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
   <div class="quick"><button type="button" class="qbtn pri" id="newchat" title="Start a new Claude chat, filed under a topic you pick">+ New chat</button><a class="qbtn" href="https://claude.ai/projects" target="_blank" rel="noopener" title="Your Claude projects. New project is at the top right of that page.">Projects</a></div>
   <nav class="nav" id="nav" aria-label="Views"></nav>
   <div class="sidef"><button type="button" class="sidehb" id="tcol" aria-expanded="true" aria-controls="tnav"><span>Your topics</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav class="nav" id="tnav" aria-label="Topics"></nav></div>
+  <div class="sidef" id="asec"><button type="button" class="sidehb" id="acol" aria-expanded="false" aria-controls="anav"><span>Archived topics <small id="acount"></small></span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><nav class="nav" id="anav" aria-label="Archived topics" hidden></nav></div>
   <div class="sidef"><div class="sideh">Status filters</div><div class="pills" id="stp"></div></div>
 </aside>
 <main>
@@ -212,14 +216,14 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
 
 <script>
 {
-const APP_VERSION="1.25.0";
+const APP_VERSION="1.26.0";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
-const S={links:{},type:"",cards:{},over:{},hubs:{},props:{},main:{},tasks:{},upd:{},sync:{},acts:{},view:"home",topic:"",q:"",st:new Set(),focus:null,hits:null,sel:new Set(),db:null,sample:null,mcp:null,loaded:false,tcol:false,texp:new Set(),sch:{list:null,at:"",err:"",loading:false,overlap:[],confirm:"",msg:""},renaming:false};
+const S={links:{},type:"",cards:{},over:{},hubs:{},props:{},main:{},tasks:{},upd:{},sync:{},acts:{},view:"home",topic:"",q:"",st:new Set(),focus:null,hits:null,sel:new Set(),db:null,sample:null,mcp:null,loaded:false,tcol:false,texp:new Set(),sch:{list:null,at:"",err:"",loading:false,overlap:[],confirm:"",msg:""},renaming:false,tstate:{},acol:true,archAsk:""};
 try{const sw=+localStorage.getItem("th-sw");if(sw>=200&&sw<=600)document.documentElement.style.setProperty("--sw",sw+"px")}catch(e){}
-try{S.tcol=localStorage.getItem("th-tcol")==="1";S.texp=new Set(JSON.parse(localStorage.getItem("th-texp")||"[]"))}catch(e){}
-function remember(){try{localStorage.setItem("th-tcol",S.tcol?"1":"0");localStorage.setItem("th-texp",JSON.stringify([...S.texp]))}catch(e){}}
+try{S.acol=localStorage.getItem("th-acol")!=="0";S.tcol=localStorage.getItem("th-tcol")==="1";S.texp=new Set(JSON.parse(localStorage.getItem("th-texp")||"[]"))}catch(e){}
+function remember(){try{localStorage.setItem("th-acol",S.acol?"1":"0");localStorage.setItem("th-tcol",S.tcol?"1":"0");localStorage.setItem("th-texp",JSON.stringify([...S.texp]))}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=x=>Array.isArray(x)?x.filter(v=>typeof v==="string"):[];
@@ -233,7 +237,12 @@ function all(){
     topics:Array.isArray(o.topics)?arr(o.topics):arr(c.topics),companies:arr(c.companies),files:arr(c.files).slice(0,40),pin:!!o.pin,sug:String(c.sug||""),piId:String(c.piId||""),archived:!!o.archived,keep:!!o.keep}});
 }
 function status(c){if(c.archived)return"arch";const d=days(c.date);if(d<=14)return"act";return d<=45?"ref":"stale"}
-function topicsList(list){const m={};list.filter(c=>!c.archived).forEach(c=>c.topics.forEach(t=>m[t]=(m[t]||0)+1));Object.values(S.hubs).forEach(h=>{if(h&&h.topic&&!(h.topic in m))m[h.topic]=0});const hiT=new Set(Object.values(S.hubs).filter(isHi).map(h=>h.topic));return Object.entries(m).sort((a,b)=>(hiT.has(b[0])-hiT.has(a[0]))||b[1]-a[1]||a[0].localeCompare(b[0]))}
+function isArchT(t){return Object.values(S.tstate||{}).some(x=>x&&x.archived&&x.topic===t)}
+function archTopics(){const o=[];Object.values(S.tstate||{}).forEach(x=>{if(x&&x.archived&&x.topic&&!o.includes(x.topic))o.push(x.topic)});return o.sort((a,b)=>a.localeCompare(b))}
+function onlyArch(c){return c.topics.length>0&&c.topics.every(isArchT)}
+async function setArch(t,on){const id=topicId(t),d={topic:t,archived:!!on,at:new Date().toISOString()};S.tstate=Object.assign({},S.tstate,{[id]:d});S.archAsk="";render();if(await put("topicState/"+id,d))setStatus(on?t+" is archived. Find it under Archived topics at the bottom of the menu.":t+" is back in Your topics.")}
+function askArch(t){const hb=hubFor(t);if(!hb){setArch(t,true);return}S.archAsk=t;render();window.scrollTo({top:0})}
+function topicsList(list){const m={};list.filter(c=>!c.archived).forEach(c=>c.topics.forEach(t=>m[t]=(m[t]||0)+1));Object.values(S.hubs).forEach(h=>{if(h&&h.topic&&!(h.topic in m))m[h.topic]=0});archTopics().forEach(t=>{delete m[t]});const hiT=new Set(Object.values(S.hubs).filter(isHi).map(h=>h.topic));return Object.entries(m).sort((a,b)=>(hiT.has(b[0])-hiT.has(a[0]))||b[1]-a[1]||a[0].localeCompare(b[0]))}
 function hubFor(t){return Object.values(S.hubs).find(h=>h&&h.topic===t&&safeUrl(h.url))}
 function hubWait(h){if(!h)return 0;if((S.upnext||{}).all===true)return upAll().filter(x=>x.hub===h.topic).length;if(h.counts&&h.counts.waiting!=null){const n=Number(h.counts.waiting);return Number.isFinite(n)&&n>0?Math.round(n):0}const it=Array.isArray((S.upnext||{}).items)?S.upnext.items:[];return it.filter(x=>x&&x.title&&x.hub===h.topic).length}
 function hasWaitCounts(){return Object.values(S.hubs).some(h=>h&&h.counts&&h.counts.waiting!=null)}
@@ -288,7 +297,9 @@ function render(){
   const views=[["home","Home",""],["inbox","Suggestions",inbox.length,inbox.length?"hot":""],["scheduled","Scheduled",S.sch.list?(sp||S.sch.list.length):"",sp?"hot":""],["all","All work",live.length],["unsorted","Unsorted",live.filter(c=>!c.topics.length).length],["archive","Archive",list.length-live.length]];
   $("nav").innerHTML=views.map(v=>'<button type="button" class="'+(v[3]||"")+'" data-view="'+v[0]+'"'+(v[0]==="archive"?' id="archnav"':'')+' aria-current="'+(S.view===v[0]&&!S.topic)+'">'+v[1]+(v[2]!==""?'<small>'+v[2]+'</small>':'')+'</button>').join("");
   $("tcol").setAttribute("aria-expanded",String(!S.tcol));$("tnav").hidden=S.tcol;
-  $("tnav").innerHTML=tl.length?tl.map(([t,n])=>{const open=S.texp.has(t);let r='<div class="trow"><button type="button" class="tx" data-texp="'+esc(t)+'" aria-expanded="'+open+'" aria-label="'+(open?"Hide":"Show")+' items in '+esc(t)+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" data-topic="'+esc(t)+'" aria-current="'+(S.topic===t)+'">'+(isHi(hubFor(t))?'<span class="tpri" title="High priority">★</span><span class="sr">High priority: </span>':'')+'<span class="tn">'+esc(t)+'</span>'+(hubWait(hubFor(t))?'<small class="wt" title="Waiting on you"><span class="sr">Waiting on you: </span>'+hubWait(hubFor(t))+'</small>':'')+'</button></div>';
+  const at=archTopics();$("acount").textContent=at.length?String(at.length):"";$("acol").setAttribute("aria-expanded",String(!S.acol));$("anav").hidden=S.acol;
+  $("anav").innerHTML=at.length?at.map(t=>'<div class="trow"><button type="button" draggable="true" data-dragtopic="'+esc(t)+'" data-topic="'+esc(t)+'" aria-current="'+(S.topic===t)+'"><span class="tn">'+esc(t)+'</span></button></div>').join(""):'<p class="status" style="padding:0 10px;color:var(--sidemut)">Drag a topic here to archive it.</p>';
+  $("tnav").innerHTML=tl.length?tl.map(([t,n])=>{const open=S.texp.has(t);let r='<div class="trow"><button type="button" class="tx" data-texp="'+esc(t)+'" aria-expanded="'+open+'" aria-label="'+(open?"Hide":"Show")+' items in '+esc(t)+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" draggable="true" data-dragtopic="'+esc(t)+'" data-topic="'+esc(t)+'" aria-current="'+(S.topic===t)+'">'+(isHi(hubFor(t))?'<span class="tpri" title="High priority">★</span><span class="sr">High priority: </span>':'')+'<span class="tn">'+esc(t)+'</span>'+(hubWait(hubFor(t))?'<small class="wt" title="Waiting on you"><span class="sr">Waiting on you: </span>'+hubWait(hubFor(t))+'</small>':'')+'</button></div>';
     if(open){const cs=list.filter(c=>!c.archived&&c.topics.includes(t)).sort((a,b)=>b.date.localeCompare(a.date));r+='<ul class="tsub">'+cs.slice(0,5).map(c=>'<li><button type="button" data-focus="'+esc(c.code)+'" title="'+esc(c.title)+'"><span class="t">'+esc(c.title)+'</span></button></li>').join("")+(cs.length>5?'<li><button type="button" class="all" data-topic="'+esc(t)+'">See all '+cs.length+'</button></li>':'')+'</ul>'}
     return r}).join(""):'<p class="status" style="padding:0 10px;color:var(--sidemut)">None yet</p>';
   $("stp").innerHTML=["act","ref","stale"].map(k=>'<button class="pill" type="button" data-st="'+k+'" aria-pressed="'+S.st.has(k)+'"><span class="dot d-'+k+'"></span>'+ST[k]+'</button>').join("");
@@ -301,7 +312,7 @@ function render(){
   if(tbW.n)tbStats.push(["g",tbW.hrs+" hrs","a week ready to approve"+(tbW.usd?", about "+money(tbW.usd)+" a year":"")]);
   if(!tbStats.length)tbStats.push(["g",tbOn?"Watching":"Off",tbOn?"for process changes to suggest":"Timeback Machine™ is turned off"]);
   const thub=S.topic?hubFor(S.topic):null;
-  const wN=S.topic?hubWait(thub):((S.upnext||{}).all===true)?upAll().length:(hasWaitCounts()?Object.values(S.hubs).reduce((a,h)=>a+hubWait(h),0):(Array.isArray((S.upnext||{}).items)?S.upnext.items.filter(x=>x&&x.title).slice(0,6).length:0));
+  const wN=S.topic?hubWait(thub):((S.upnext||{}).all===true)?upAll().length:(hasWaitCounts()?Object.values(S.hubs).filter(h=>h&&!isArchT(h.topic)).reduce((a,h)=>a+hubWait(h),0):(Array.isArray((S.upnext||{}).items)?S.upnext.items.filter(x=>x&&x.title).slice(0,6).length:0));
   const wHref=S.topic?(thub&&wN?thub.url:""):(wN?"#upn":"");
   const base=S.topic?[["",live.filter(c=>c.topics.includes(S.topic)).length,"items filed"]]:[["",tl.length,"topics"],["",live.length,"items filed"]];
   if(!S.topic||thub)base.push([wN?"gold":"",wN,S.topic?"waiting on you in this hub":"waiting on you",wHref]);
@@ -309,20 +320,21 @@ function render(){
   renderUpdate();renderCheck();
   renderDesk();
   let h="";
+  if(S.archAsk){const t=S.archAsk,w=hubWait(hubFor(t));h+='<section class="grp"><div class="archask" role="alertdialog" aria-label="Archive topic"><p><b>Archive '+esc(t)+'?</b> Its hub stops being refreshed and leaves your hub list, Waiting on you and the gold numbers. Nothing is deleted, and you can restore it any time.'+(w?' '+w+(w===1?' item is':' items are')+' waiting on you there.':'')+'</p><div class="acts"><button class="btn pri sm" type="button" data-archgo="'+esc(t)+'">Archive</button><button class="btn sm" type="button" data-archno="1">Cancel</button></div></div></section>'}
   if(!S.loaded){h='<div class="empty" style="margin-top:20px">Loading your topics...</div>'}
   else if(!list.length&&!inbox.length&&!Object.keys(S.hubs).length){h='<section class="grp"><div class="empty">Setup is reading your recent chats and work. Your first topics and suggestions appear here in a few minutes. Leave this page open or come back later.</div></section>'}
   else if(S.topic){const hb=hubFor(S.topic);
-    h+='<section class="grp">'+(S.db?(S.renaming?'<div class="renbar"><label class="status" for="rentxt">New name</label><input id="rentxt" maxlength="60" value="'+esc(S.topic)+'"><button class="btn pri sm" type="button" id="rengo">Rename</button><button class="btn sm" type="button" id="renno">Cancel</button></div>':'<div class="renbar"><button class="btn sm" type="button" id="renopen">Rename topic</button></div>'):'')+quickLinks(S.topic,list)+'</section>'+(hb?topicUpHtml(S.topic):'')+'<section class="grp">'+(hb?'<div class="hubs"><a class="hub" href="'+esc(hb.url)+'" target="_blank" rel="noopener"><small>Topic hub'+(hb.lastRefreshed?" · updated "+esc(niceDate(hb.lastRefreshed)):"")+'</small><h3>'+esc(hb.title||S.topic)+'</h3><p>'+esc(hb.summary||"")+'</p></a></div>':'<p class="status">No hub for this topic yet. Timeback Machine™ suggests one when the topic keeps coming up.</p>')+'</section>';
+    h+='<section class="grp">'+(S.db?(S.renaming?'<div class="renbar"><label class="status" for="rentxt">New name</label><input id="rentxt" maxlength="60" value="'+esc(S.topic)+'"><button class="btn pri sm" type="button" id="rengo">Rename</button><button class="btn sm" type="button" id="renno">Cancel</button></div>':'<div class="renbar"><button class="btn sm" type="button" id="renopen">Rename topic</button>'+(isArchT(S.topic)?'<button class="btn sm" type="button" data-restore="'+esc(S.topic)+'">Restore topic</button>':'<button class="btn sm" type="button" data-archt="'+esc(S.topic)+'">Archive topic</button>')+'</div>'):'')+(isArchT(S.topic)?'<p class="status">This topic is archived. Its hub is not refreshed and stays out of Waiting on you. Restore it to bring it back.</p>':'')+quickLinks(S.topic,list)+'</section>'+(hb&&!isArchT(S.topic)?topicUpHtml(S.topic):'')+'<section class="grp">'+(hb?'<div class="hubs"><a class="hub" href="'+esc(hb.url)+'" target="_blank" rel="noopener"><small>Topic hub'+(hb.lastRefreshed?" · updated "+esc(niceDate(hb.lastRefreshed)):"")+'</small><h3>'+esc(hb.title||S.topic)+'</h3><p>'+esc(hb.summary||"")+'</p></a></div>':'<p class="status">No hub for this topic yet. Timeback Machine™ suggests one when the topic keeps coming up.</p>')+'</section>';
     h+=gridSection("Filed here",list.filter(visible),'<div class="types" role="group" aria-label="Show">'+TYPES.map(([k,n])=>'<button type="button" class="pill2" data-type="'+k+'" aria-pressed="'+(S.type===k)+'">'+n+'</button>').join("")+'</div>');}
   else if(S.view==="home"){
     h+=upNextHtml();
     if(inbox.length)h+='<section class="grp"><div class="gh"><h2>Suggestions</h2><button class="lnk" type="button" data-view="inbox">See all '+inbox.length+'</button></div><div class="props">'+inbox.slice(0,3).map(propHtml).join("")+'</div></section>';
     const ready=props(["ready"]);if(ready.length)h+='<section class="grp"><div class="gh"><h2>Ready to set up</h2><p>Approved suggestions with the steps to finish them.</p></div><div class="props">'+ready.map(propHtml).join("")+'</div></section>';
     h+=hubsHtml(tl);
-    const recent=live.filter(visible).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+    const recent=live.filter(c=>visible(c)&&!onlyArch(c)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
     h+=gridSection("Recent work",recent,'<button class="lnk" type="button" data-view="all">See all</button>');
   }
-  else if(S.view==="inbox"){const g=[["topic","Suggested hubs","Subjects that keep coming up where you are deciding or building something. A hub keeps each one organized and current."],["fix","Process changes","Changes Claude can take over in how your work gets done, each scored in time, money and customer trust."],["pi","Inventions Tracker candidates","Things you built that may belong on your Inventions Tracker list."]];
+  else if(S.view==="inbox"){const g=[["topic","Suggested hubs","Subjects that keep coming up where you are deciding or building something. A hub keeps each one organized and current."],["fix","Process changes","Changes Claude can take over in how your work gets done, each scored in time, money and customer trust."],["pi","Inventions Tracker candidates","Things you built that may belong on your Inventions Tracker list."],["archive","Topics to archive","Topics where nothing has been filed, changed or answered in 60 days."],["restore","Topics to restore","Archived topics where new work has come in."]];
     const all2=props();h+=g.map(([k,n,l])=>{const ps=all2.filter(p=>p.kind===k);return ps.length?'<section class="grp"><div class="gh"><h2>'+n+'</h2><p>'+l+'</p></div><div class="props">'+ps.map(propHtml).join("")+'</div></section>':""}).join("")||'<section class="grp"><div class="empty">Nothing waiting. Timeback Machine™ adds suggestions here after its daily check.</div></section>';
     const ready=props(["ready","requested"]);if(ready.length)h+='<section class="grp"><div class="gh"><h2>Approved</h2><p>Being built, or ready for you to finish.</p></div><div class="props">'+ready.map(propHtml).join("")+'</div></section>';
     const inuse=props(["done"]).filter(p=>p.kind==="fix");if(inuse.length)h+='<section class="grp"><div class="gh"><h2>In use</h2><p>Process changes you set up. Enter the hours a week each one actually gives back, and the totals use your number in place of the estimate.</p></div><div class="props">'+inuse.map(propHtml).join("")+'</div></section>';}
@@ -335,7 +347,7 @@ function render(){
   $("foot").textContent="Topics Hub with Timeback Machine™, version "+APP_VERSION+". Free for one person to use, at home or at work. Rolling it out to a team or company needs a license. Private to you until you share it.";
 }
 const UPK={draft:["Ready for you","var(--ok)"],blocking:["Answer to finish a draft","var(--acc)"],move:["Next move","#8a5a00"],tbm:["Timeback Machine™","var(--ok)"],question:["Open question","var(--acc)"]};
-function upAll(){const u=S.upnext||{};return(Array.isArray(u.items)?u.items:[]).filter(x=>x&&x.title)}
+function upAll(){const u=S.upnext||{};return(Array.isArray(u.items)?u.items:[]).filter(x=>x&&x.title&&!isArchT(x.hub))}
 function upItemHtml(x,i){const k=UPK[x.kind]||["Next","var(--acc)"];const tg=/^(move|tbm|q)-[A-Za-z0-9-]+$/.test(String(x.target||""))?"#"+x.target:"";const url=safeUrl(x.url)?String(x.url).split("#")[0]+tg:"";const hi=isHi(hubFor(x.hub));
     return (url?'<a class="upi" href="'+esc(url)+'" target="_blank" rel="noopener">':'<div class="upi">')+'<span class="upr">'+(i+1)+'</span><span class="upb"><small><b style="color:'+k[1]+'">'+esc(k[0])+'</b>'+(x.hub?' · '+(hi?'<span class="upstar" title="High priority">★</span><span class="sr">High priority: </span>':'')+esc(x.hub):'')+'</small><b>'+esc(x.title)+'</b>'+(x.why?'<span>'+esc(x.why)+'</span>':'')+'</span>'+(url?'</a>':'</div>')}
 function upNextHtml(){const u=S.upnext||{},all=upAll();if(!all.length)return "";const n=Math.min(all.length,Math.max(6,S.upN||6)),items=all.slice(0,n);
@@ -344,7 +356,7 @@ function topicUpHtml(t){const u=S.upnext||{},items=upAll().filter(x=>x.hub===t);
   return '<section class="grp"><div class="gh"><h2>Waiting on you</h2><p>'+(items.length?'Everything waiting on you in this topic\'s hub, ranked by Timeback Machine™'+(u.at?", "+esc(u.at):"")+'. Each one opens the hub at that item.':'Nothing in this topic\'s hub is waiting on you right now.')+'</p></div>'+(items.length?'<div class="upn">'+items.map(upItemHtml).join("")+'</div>':'')+'</section>'}
 function hubCounts(x){const c=x.counts||{},out=[];if(c.moves)out.push(c.moves+(c.moves===1?" next move":" next moves"));if(c.tbmHrs)out.push(c.tbmHrs+" hrs a week ready to approve");if(c.questions)out.push(c.questions+(c.questions===1?" open question":" open questions"));if(c.decisions)out.push(c.decisions+" decisions");return out.length?'<div class="hcounts">'+out.map(t=>'<span>'+esc(t)+'</span>').join("")+'</div>':''}
 function isHi(h){return!!(h&&h.priority==="high")}
-function hubsHtml(tl){const hs=Object.entries(S.hubs).map(([id,x])=>Object.assign({id},x)).filter(x=>safeUrl(x.url)).map((x,i)=>[x,i]).sort((a,b)=>(isHi(b[0])-isHi(a[0]))||(a[1]-b[1])).map(p=>p[0]);
+function hubsHtml(tl){const hs=Object.entries(S.hubs).map(([id,x])=>Object.assign({id},x)).filter(x=>safeUrl(x.url)&&!isArchT(x.topic)).map((x,i)=>[x,i]).sort((a,b)=>(isHi(b[0])-isHi(a[0]))||(a[1]-b[1])).map(p=>p[0]);
   return '<section class="grp"><div class="gh"><h2>Topic hubs</h2><p>One page per subject, kept current by Timeback Machine™. Press the star on a hub to make it high priority and keep it at the top.</p></div>'+(hs.length?'<div class="hubs">'+hs.map(x=>{const hi=isHi(x);return '<div class="hubw"><a class="hub'+(hi?' hi':'')+'" href="'+esc(x.url)+'" target="_blank" rel="noopener"><small>'+esc(x.topic||"Topic hub")+(hi?'<span class="hpri">High priority</span>':'')+(x.lastRefreshed?" · updated "+esc(niceDate(x.lastRefreshed)):"")+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||"")+'</p>'+hubCounts(x)+'</a><button type="button" class="hpb" data-hpri="'+esc(x.id)+'" aria-pressed="'+hi+'" aria-label="'+(hi?"Set "+esc(x.title)+" back to normal priority":"Make "+esc(x.title)+" high priority")+'" title="'+(hi?"High priority. Press to set back to normal.":"Make high priority")+'">'+(hi?'★':'☆')+'</button></div>'}).join("")+'</div>':'<div class="empty">No hubs yet. When a subject keeps coming up, Timeback Machine™ suggests one in your Suggestions.</div>')+'</section>'}
 function gridSection(title,cs,extra){cs=cs.slice().sort((a,b)=>b.date.localeCompare(a.date));return '<section class="grp"><div class="gh"><h2>'+esc(title)+' <span class="status">'+cs.length+'</span></h2>'+(extra||"")+'</div>'+(cs.length?'<div class="grid">'+cs.map(card).join("")+'</div>':'<div class="empty">Nothing here.</div>')+'</section>'}
 function tbBasis(p){let t="";
@@ -354,7 +366,7 @@ function tbBasis(p){let t="";
   return t}
 function propHtml(p){
   const ev=(Array.isArray(p.evidence)?p.evidence:[]).filter(e=>e&&safeUrl(e.url)).slice(0,6);
-  const kind={topic:"Suggested hub",fix:"Timeback Machine™",pi:"Inventions Tracker"}[p.kind]||"Suggestion";
+  const kind={topic:"Suggested hub",fix:"Timeback Machine™",pi:"Inventions Tracker",archive:"Archive topic",restore:"Restore topic"}[p.kind]||"Suggestion";
   let h='<div class="prop '+esc(p.kind)+'"><div class="k"><span>'+kind+'</span>'+(p.kind==="fix"&&p.pattern&&PAT[p.pattern]?'<span>'+PAT[p.pattern]+'</span>':'')+(p.kind==="fix"&&p.hoursPerWeek?'<span class="tb">About '+esc(p.hoursPerWeek)+' hrs a week back</span>':'')+(p.kind==="fix"&&tbDollars(p,false)?'<span class="tb">About '+money(tbDollars(p,false))+' a year</span>':'')+(p.kind==="fix"&&TRUST[p.trust]?'<span class="tr tr-'+esc(p.trust)+'">Customer trust: '+TRUST[p.trust]+'</span>':'')+(p.form&&FORM[p.form]?'<span>'+FORM[p.form]+'</span>':'')+(p.topic&&p.kind!=="topic"?'<span>'+esc(p.topic)+'</span>':'')+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.why||"")+'</p>';
   if(p.kind==="fix")h+=tbBasis(p);
   const pt=Array.isArray(S.main.piTypes)?S.main.piTypes.filter(x=>x&&x.code):[];
@@ -365,7 +377,7 @@ function propHtml(p){
   const pm=p.kind==="pi"&&p.priorMatch&&p.priorMatch.id?p.priorMatch:null;
   if(pm)h+='<p class="status">This looks similar to your prior invention '+esc(pm.id)+' '+esc(pm.name||"")+(pm.when?' (conceived '+esc(pm.when)+')':'')+'.'+(pm.why?' '+esc(pm.why):'')+(p.status==="proposed"?' Want to bring it here for '+esc(p.employer||"your employer")+'?':'')+(p.priorAnswer?' Your answer: '+esc({brought:"Bring it here",builds:"It builds on it",different:"It is different work"}[p.priorAnswer]||p.priorAnswer)+'.':'')+'</p>';
   if(pm&&p.status==="proposed")h+='<div class="acts"><button class="btn pri sm" type="button" data-prior="'+esc(p.id)+'|brought">Bring it here</button><button class="btn sm" type="button" data-prior="'+esc(p.id)+'|builds">It builds on it</button><button class="btn sm" type="button" data-prior="'+esc(p.id)+'|different">It is different work</button><button class="btn sm" type="button" data-later="'+esc(p.id)+'">Not now</button></div>';
-  else if(p.status==="proposed")h+='<div class="acts"><button class="btn pri sm" type="button" data-yes="'+esc(p.id)+'">'+(p.kind==="topic"?"Create hub":p.kind==="pi"?"Add to Inventions Tracker":"Yes, set it up")+'</button><button class="btn sm" type="button" data-later="'+esc(p.id)+'">Not now</button><button class="btn sm" type="button" data-never="'+esc(p.id)+'">Never</button></div>';
+  else if(p.status==="proposed")h+='<div class="acts"><button class="btn pri sm" type="button" data-yes="'+esc(p.id)+'">'+(p.kind==="topic"?"Create hub":p.kind==="pi"?"Add to Inventions Tracker":p.kind==="archive"?"Archive":p.kind==="restore"?"Restore":"Yes, set it up")+'</button><button class="btn sm" type="button" data-later="'+esc(p.id)+'">Not now</button><button class="btn sm" type="button" data-never="'+esc(p.id)+'">Never</button></div>';
   else if(p.status==="requested")h+='<p class="status">Approved. Claude is working on it and will notify you.</p>';
   else if(p.status==="ready"&&p.ready){const r=p.ready;
     if(Array.isArray(r.steps)&&r.steps.length)h+='<ol>'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>';
@@ -504,6 +516,7 @@ async function renameTopic(oldN,newN){
       if(arr(c.topics).includes(oldN)){await S.db.doc("cards/"+code).set(Object.assign({},c,{topics:swap(c.topics)}))}}
     for(const [id,h] of Object.entries(S.hubs))if(h&&h.topic===oldN){const n=Object.assign({},h,{topic:newN,title:(h.title&&h.title!==oldN)?String(h.title).split(oldN).join(newN):newN});await mv("hubs",id,n)}
     for(const [id,l] of Object.entries(S.links))if(l&&l.topic===oldN)await mv("links",id,Object.assign({},l,{topic:newN}));
+    for(const [id,x] of Object.entries(S.tstate||{}))if(x&&x.topic===oldN)await mv("topicState",id,Object.assign({},x,{topic:newN}));
     for(const [id,pr] of Object.entries(S.props))if(pr&&pr.topic===oldN)await S.db.doc("proposals/"+id).set(Object.assign({},pr,{topic:newN}));
     if(S.texp.has(oldN)){S.texp.delete(oldN);S.texp.add(newN);remember()}
     S.topic=newN;S.renaming=false;render();
@@ -600,7 +613,12 @@ document.addEventListener("click",async e=>{
   const ar=t.closest("[data-arch]");if(ar){const c=all().find(x=>x.code===ar.dataset.arch);save(ar.dataset.arch,{archived:!(c&&c.archived)});return}
   const ut=t.closest("[data-untag]");if(ut&&S.focus){save(S.focus,{topics:topicsOf(S.focus).filter(x=>x!==ut.dataset.untag)});return}
   const pr=t.closest("[data-prior]");if(pr){const q=pr.dataset.prior.split("|");decide(q[0],"requested",q[1]);return}
-  const y=t.closest("[data-yes]");if(y){decide(y.dataset.yes,"requested");return}
+  const ac=t.closest("#acol");if(ac){S.acol=!S.acol;remember();render();return}
+  const ark=t.closest("[data-archt]");if(ark){askArch(ark.dataset.archt);return}
+  const ag=t.closest("[data-archgo]");if(ag){setArch(ag.dataset.archgo,true);return}
+  if(t.closest("[data-archno]")){S.archAsk="";render();return}
+  const rs=t.closest("[data-restore]");if(rs){setArch(rs.dataset.restore,false);return}
+  const y=t.closest("[data-yes]");if(y){const yp=S.props[y.dataset.yes]||{};if((yp.kind==="archive"||yp.kind==="restore")&&yp.topic){await setArch(yp.topic,yp.kind==="archive");decide(y.dataset.yes,"done");return}decide(y.dataset.yes,"requested");return}
   const l=t.closest("[data-later]");if(l){decide(l.dataset.later,"later");return}
   const n=t.closest("[data-never]");if(n){decide(n.dataset.never,"never");return}
   const dn=t.closest("[data-done]");if(dn){decide(dn.dataset.done,"done");return}
@@ -619,10 +637,15 @@ document.addEventListener("click",async e=>{
   const cd=t.closest(".card");if(cd){S.focus=S.focus===cd.dataset.code?null:cd.dataset.code;render();return}
   if(S.focus&&!t.closest(".card")){S.focus=null;render()}
 });
-document.addEventListener("dragstart",e=>{const cd=e.target.closest&&e.target.closest(".card");if(cd)e.dataTransfer.setData("text/plain",cd.dataset.code)});
-document.addEventListener("dragover",e=>{const z=e.target.closest&&e.target.closest("#tnav [data-topic],#archnav");if(z){e.preventDefault();z.classList.add("over")}});
+document.addEventListener("dragstart",e=>{const tp=e.target.closest&&e.target.closest("[data-dragtopic]");if(tp){e.dataTransfer.setData("application/x-th-topic",tp.dataset.dragtopic);e.dataTransfer.setData("text/plain","");e.dataTransfer.effectAllowed="move";return}const cd=e.target.closest&&e.target.closest(".card");if(cd)e.dataTransfer.setData("text/plain",cd.dataset.code)});
+const isTopicDrag=e=>Array.from(e.dataTransfer&&e.dataTransfer.types||[]).includes("application/x-th-topic");
+function tzone(e){if(!e.target.closest)return null;return isTopicDrag(e)?e.target.closest("#asec,#tcol,#tnav"):null}
+document.addEventListener("dragover",e=>{const z=tzone(e);if(z){e.preventDefault();z.classList.add("over")}});
+document.addEventListener("dragleave",e=>{const z=tzone(e);if(z&&!z.contains(e.relatedTarget))z.classList.remove("over")});
+document.addEventListener("drop",e=>{const z=tzone(e);if(!z)return;e.preventDefault();z.classList.remove("over");const t=e.dataTransfer.getData("application/x-th-topic");if(!t)return;if(z.id==="asec"){if(!isArchT(t))askArch(t)}else if(isArchT(t))setArch(t,false)});
+document.addEventListener("dragover",e=>{if(isTopicDrag(e))return;const z=e.target.closest&&e.target.closest("#tnav [data-topic],#archnav");if(z){e.preventDefault();z.classList.add("over")}});
 document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest("#tnav [data-topic],#archnav");if(z&&!z.contains(e.relatedTarget))z.classList.remove("over")});
-document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest("#tnav [data-topic],#archnav");if(!z)return;e.preventDefault();z.classList.remove("over");const code=e.dataTransfer.getData("text/plain");if(!code)return;
+document.addEventListener("drop",e=>{if(isTopicDrag(e))return;const z=e.target.closest&&e.target.closest("#tnav [data-topic],#archnav");if(!z)return;e.preventDefault();z.classList.remove("over");const code=e.dataTransfer.getData("text/plain");if(!code)return;
   if(z.id==="archnav")save(code,{archived:true});else{const ts=topicsOf(code);if(!ts.includes(z.dataset.topic)){ts.push(z.dataset.topic);save(code,{topics:ts})}}});
 
 render();
@@ -642,6 +665,7 @@ render();
   sub("links",o=>S.links=o);
   sub("proposals",o=>S.props=o);
   sub("meta",o=>{S.sync=o.sync||{};S.upnext=o.upnext||{}});
+  sub("topicState",o=>S.tstate=o);
 })();
 }
 </script>
