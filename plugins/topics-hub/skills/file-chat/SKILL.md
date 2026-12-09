@@ -5,7 +5,7 @@ description: "Files the current chat on the person's Topics Hub right away, unde
 
 # File this chat on Topics Hub
 
-Version 1.29.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
+Version 1.30.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
 
 This skill files the chat you are in on my Topics Hub as soon as it starts, so a new subject does not wait for the daily Timeback Machine™ check. It works alongside the daily check and never replaces it. Write to me in plain language, with no em dashes. Keep every message about filing to one or two sentences, then get on with the work I came to do.
 
@@ -54,7 +54,7 @@ Do this when I say "update the hub", when I say yes to your offer near the end o
 
 1. Read the HUBS section of daily.txt in the set-up skill's assets folder (in this plugin, next to this skill's folder) and follow its rules for hub/main. Read the hub's hub/main, answers and decisions.
 2. From this chat, list what is new for the hub: decisions I stated (my words, never your suggestions), new facts for stance, timeline entries for decisions, questions now answered and new open questions (new IDs from nextQ, never reused), moves I finished and new realistic next moves (new IDs from nextM), and any new links or sources. Show me the list in a few short lines and ask "Add these to the hub?"
-3. When I say yes, update hub/main with only those changes (op "update" with ifVersion), raise its version by 0.1 and set updated to today's date. Then update hubs/<id> on my Topics Hub with lastRefreshed, a two-sentence summary and counts (open moves, open questions, decisions, and waiting: drafts ready for my approval, open questions, open "You do it" moves and this topic's process changes waiting for my answer), and update this chat's card date and desc. Tell me in one sentence that the hub is current, with its link.
+3. When I say yes, update hub/main with only those changes (op "update" with ifVersion), set updated to today's date (never set or raise a version in hub/main; a hub's version changes only with plugin features or fixes). Then update hubs/<id> on my Topics Hub with lastRefreshed, a two-sentence summary and counts (open moves, open questions, decisions, and waiting: drafts ready for my approval, open questions, open "You do it" moves and this topic's process changes waiting for my answer), and update this chat's card date and desc. Tell me in one sentence that the hub is current, with its link.
 
 ## Keep the daily check current
 

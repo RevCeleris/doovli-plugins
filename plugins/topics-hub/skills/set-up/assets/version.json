@@ -1,4 +1,4 @@
 {
-  "version": "1.29.0",
-  "notes": "Hubs no longer stop at 5 next moves. Every open move stays on the hub, and new ones are added as they come up. Your topics, hubs and answers carry over."
+  "version": "1.30.0",
+  "notes": "A hub no longer gets a new version number each time its content changes. The hub shows the date its content was last updated, and its version changes only when the hub page gains features or fixes. Your topics, hubs and answers carry over."
 }
