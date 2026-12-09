@@ -1,4 +1,4 @@
 {
-  "version": "1.24.1",
-  "notes": "Starred topics in the left menu line up on the left again, and the gold waiting numbers show for every hub, using the Waiting on you list until the daily check has counted each hub. Your topics, hubs and answers carry over."
+  "version": "1.25.0",
+  "notes": "Waiting on you now shows everywhere. On Home, Show more lists past the first 6, and items from high priority hubs carry a gold star. A topic page lists everything waiting in its hub below Quick links, and each hub lists its own at the top, below Quick links, each taking you to the item. Your topics, hubs and answers carry over."
 }
