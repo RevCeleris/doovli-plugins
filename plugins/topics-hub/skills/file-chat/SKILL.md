@@ -5,7 +5,7 @@ description: "Files the current chat on the person's Topics Hub right away, unde
 
 # File this chat on Topics Hub
 
-Version 1.24.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
+Version 1.24.1. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
 
 This skill files the chat you are in on my Topics Hub as soon as it starts, so a new subject does not wait for the daily Timeback Machine™ check. It works alongside the daily check and never replaces it. Write to me in plain language, with no em dashes. Keep every message about filing to one or two sentences, then get on with the work I came to do.
 

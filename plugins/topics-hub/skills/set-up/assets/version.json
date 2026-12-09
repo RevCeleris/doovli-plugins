@@ -1,4 +1,4 @@
 {
-  "version": "1.24.0",
-  "notes": "Each topic in the left menu now shows a gold number for what waits on you in its hub, in place of its item count. On a topic page, the cards at the top count only that topic, and the waiting card turns gold when something waits on you and opens the hub. Your topics, hubs and answers carry over."
+  "version": "1.24.1",
+  "notes": "Starred topics in the left menu line up on the left again, and the gold waiting numbers show for every hub, using the Waiting on you list until the daily check has counted each hub. Your topics, hubs and answers carry over."
 }

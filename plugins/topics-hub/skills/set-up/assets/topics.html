@@ -61,6 +61,7 @@ main{padding:22px clamp(16px,3vw,36px) 120px}
 .stat b{display:block;font:800 24px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.stat span{font-size:12.5px;color:var(--muted)}
 .stat.g b{color:var(--ok)}
 .stat.gold{background:#ffc23d}.stat.gold b,.stat.gold span{color:#14213d}a.stat{text-decoration:none;cursor:pointer}a.stat:hover{filter:brightness(1.05)}a.stat:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+.nav .tn,.nav .trow>button[data-topic] span.tn{flex:1 1 auto;min-width:0;text-align:left;white-space:normal;overflow:visible;text-overflow:clip}
 .nav small.wt{background:#ffc23d;color:#14213d;border-radius:999px;padding:0 7px;font-weight:700}aside .nav button[aria-current=true] small.wt{background:#14213d;color:#ffc23d}aside .nav button[aria-current=true] .tpri{color:#14213d}
 section.grp{margin-top:32px}
 .gh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -210,7 +211,7 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
 
 <script>
 {
-const APP_VERSION="1.24.0";
+const APP_VERSION="1.24.1";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -233,7 +234,7 @@ function all(){
 function status(c){if(c.archived)return"arch";const d=days(c.date);if(d<=14)return"act";return d<=45?"ref":"stale"}
 function topicsList(list){const m={};list.filter(c=>!c.archived).forEach(c=>c.topics.forEach(t=>m[t]=(m[t]||0)+1));Object.values(S.hubs).forEach(h=>{if(h&&h.topic&&!(h.topic in m))m[h.topic]=0});const hiT=new Set(Object.values(S.hubs).filter(isHi).map(h=>h.topic));return Object.entries(m).sort((a,b)=>(hiT.has(b[0])-hiT.has(a[0]))||b[1]-a[1]||a[0].localeCompare(b[0]))}
 function hubFor(t){return Object.values(S.hubs).find(h=>h&&h.topic===t&&safeUrl(h.url))}
-function hubWait(h){const n=h&&h.counts&&Number(h.counts.waiting);return Number.isFinite(n)&&n>0?Math.round(n):0}
+function hubWait(h){if(!h)return 0;if(h.counts&&h.counts.waiting!=null){const n=Number(h.counts.waiting);return Number.isFinite(n)&&n>0?Math.round(n):0}const it=Array.isArray((S.upnext||{}).items)?S.upnext.items:[];return it.filter(x=>x&&x.title&&x.hub===h.topic).length}
 function hasWaitCounts(){return Object.values(S.hubs).some(h=>h&&h.counts&&h.counts.waiting!=null)}
 const TYPES=[["","All"],["pages","Pages and apps"],["docs","Documents"],["chats","Chats"]];
 function kindGroup(k){k=String(k||"").toLowerCase();if(/chat/.test(k))return"chats";if(/doc|slide|deck|sheet|report|memo|pdf|word|excel|presentation|brief|letter|resume|spreadsheet/.test(k))return"docs";return"pages"}
@@ -286,7 +287,7 @@ function render(){
   const views=[["home","Home",""],["inbox","Suggestions",inbox.length,inbox.length?"hot":""],["scheduled","Scheduled",S.sch.list?(sp||S.sch.list.length):"",sp?"hot":""],["all","All work",live.length],["unsorted","Unsorted",live.filter(c=>!c.topics.length).length],["archive","Archive",list.length-live.length]];
   $("nav").innerHTML=views.map(v=>'<button type="button" class="'+(v[3]||"")+'" data-view="'+v[0]+'"'+(v[0]==="archive"?' id="archnav"':'')+' aria-current="'+(S.view===v[0]&&!S.topic)+'">'+v[1]+(v[2]!==""?'<small>'+v[2]+'</small>':'')+'</button>').join("");
   $("tcol").setAttribute("aria-expanded",String(!S.tcol));$("tnav").hidden=S.tcol;
-  $("tnav").innerHTML=tl.length?tl.map(([t,n])=>{const open=S.texp.has(t);let r='<div class="trow"><button type="button" class="tx" data-texp="'+esc(t)+'" aria-expanded="'+open+'" aria-label="'+(open?"Hide":"Show")+' items in '+esc(t)+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" data-topic="'+esc(t)+'" aria-current="'+(S.topic===t)+'">'+(isHi(hubFor(t))?'<span class="tpri" title="High priority">★</span><span class="sr">High priority: </span>':'')+esc(t)+(hubWait(hubFor(t))?'<small class="wt" title="Waiting on you"><span class="sr">Waiting on you: </span>'+hubWait(hubFor(t))+'</small>':'')+'</button></div>';
+  $("tnav").innerHTML=tl.length?tl.map(([t,n])=>{const open=S.texp.has(t);let r='<div class="trow"><button type="button" class="tx" data-texp="'+esc(t)+'" aria-expanded="'+open+'" aria-label="'+(open?"Hide":"Show")+' items in '+esc(t)+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" data-topic="'+esc(t)+'" aria-current="'+(S.topic===t)+'">'+(isHi(hubFor(t))?'<span class="tpri" title="High priority">★</span><span class="sr">High priority: </span>':'')+'<span class="tn">'+esc(t)+'</span>'+(hubWait(hubFor(t))?'<small class="wt" title="Waiting on you"><span class="sr">Waiting on you: </span>'+hubWait(hubFor(t))+'</small>':'')+'</button></div>';
     if(open){const cs=list.filter(c=>!c.archived&&c.topics.includes(t)).sort((a,b)=>b.date.localeCompare(a.date));r+='<ul class="tsub">'+cs.slice(0,5).map(c=>'<li><button type="button" data-focus="'+esc(c.code)+'" title="'+esc(c.title)+'"><span class="t">'+esc(c.title)+'</span></button></li>').join("")+(cs.length>5?'<li><button type="button" class="all" data-topic="'+esc(t)+'">See all '+cs.length+'</button></li>':'')+'</ul>'}
     return r}).join(""):'<p class="status" style="padding:0 10px;color:var(--sidemut)">None yet</p>';
   $("stp").innerHTML=["act","ref","stale"].map(k=>'<button class="pill" type="button" data-st="'+k+'" aria-pressed="'+S.st.has(k)+'"><span class="dot d-'+k+'"></span>'+ST[k]+'</button>').join("");
