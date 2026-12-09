@@ -1,4 +1,4 @@
 {
-  "version": "1.26.0",
-  "notes": "You can now archive a topic: drag it onto Archived topics at the bottom of the left menu, or press Archive topic on its page. An archived topic keeps its work, and its hub stops being refreshed and leaves Waiting on you. Timeback Machine\u2122 suggests archiving topics that have been quiet for 60 days, and restoring archived topics when new work comes in. Your topics, hubs and answers carry over."
+  "version": "1.27.0",
+  "notes": "Your daily check now reads its full instructions fresh from the plugin at the start of every run, so new versions take effect on their own and its instructions never need a manual refresh again. Your topics, hubs and answers carry over."
 }

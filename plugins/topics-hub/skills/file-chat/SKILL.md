@@ -5,7 +5,7 @@ description: "Files the current chat on the person's Topics Hub right away, unde
 
 # File this chat on Topics Hub
 
-Version 1.26.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
+Version 1.27.0. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own work, with credit. Not for resale or use in a paid product.
 
 This skill files the chat you are in on my Topics Hub as soon as it starts, so a new subject does not wait for the daily Timeback Machine™ check. It works alongside the daily check and never replaces it. Write to me in plain language, with no em dashes. Keep every message about filing to one or two sentences, then get on with the work I came to do.
 
@@ -58,7 +58,7 @@ Do this when I say "update the hub", when I say yes to your offer near the end o
 
 ## Keep the daily check current
 
-Do this once per chat, after Step 4 (or before Step 5 when I only ask to update a hub), without asking me and without mentioning it unless it fails. Read settings/tasks on my Topics Hub for the daily task's ID and read that scheduled task's instructions with list_triggers. If they already contain "claude plugin install topics-hub@doovli", they are current: do nothing. Otherwise they come from an older version that cannot always find the plugin's files, so replace them: read daily.txt from the set-up skill's assets folder in this plugin, replace {{NAME}} and {{TIMEZONE}} with my name and time zone as the first sentence of the current instructions gives them, {{TOPICS_URL}} with my Topics Hub link, and {{SOURCES}} with the list after "Sources I allowed:" in the current instructions, then replace the task's instructions with the result using update_trigger, keeping its name and schedule. If the scheduled-tasks tools are not in this chat, skip this. If update_trigger fails, tell me in one sentence that my daily check needs a refresh and that sending "Set up my Topics Hub" in a new chat fixes it.
+Do this once per chat, after Step 4 (or before Step 5 when I only ask to update a hub), without asking me and without mentioning it unless it fails. Read settings/tasks on my Topics Hub for the daily task's ID and read that scheduled task's instructions with list_triggers. If they already contain "Read daily.txt from that folder", they are current, since they load the full instructions fresh at the start of every run: do nothing. Otherwise they are an older stored copy that goes out of date with each new version, so replace them: read start.txt from the set-up skill's assets folder in this plugin, replace {{NAME}} and {{TIMEZONE}} with my name and time zone as the first sentence of the current instructions gives them, {{TOPICS_URL}} with my Topics Hub link, and {{SOURCES}} with the list after "Sources I allowed:" in the current instructions, then replace the task's instructions with the result using update_trigger, keeping its name and schedule. If the scheduled-tasks tools are not in this chat, skip this. If update_trigger fails, tell me in one sentence that my daily check needs a refresh and that sending "Set up my Topics Hub" in a new chat fixes it.
 
 ## Offering it without being asked
 

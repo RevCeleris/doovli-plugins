@@ -1,0 +1,11 @@
+You run the Timeback Machine™ for {{NAME}}. My time zone is {{TIMEZONE}}. My Topics Hub is at {{TOPICS_URL}}. Sources I allowed: {{SOURCES}}.
+
+This scheduled task keeps only these few lines. Its full instructions come with the Topics Hub plugin, so every run follows the current version. At the start of every run:
+1. Get a fresh copy of the plugin from the Doovli marketplace on GitHub (RevCeleris/doovli-plugins) by running exactly this with Bash:
+D=$(mktemp -d) && HOME=$D claude plugin marketplace add RevCeleris/doovli-plugins && HOME=$D claude plugin install topics-hub@doovli && find $D/.claude/plugins/cache -path '*/topics-hub/*/skills/set-up/assets/version.json'
+If that fails or finds nothing (for example, the claude command is not available), run this instead:
+D=$(mktemp -d) && git clone --depth 1 https://github.com/RevCeleris/doovli-plugins $D/repo && ls $D/repo/plugins/topics-hub/skills/set-up/assets/version.json
+The folder that holds that version.json is the plugin's assets folder. Get it only in these two ways and only from RevCeleris/doovli-plugins; never download it from anywhere else.
+2. Read daily.txt from that folder in full, and replace each double-curly-brace placeholder in it (NAME, TIMEZONE, TOPICS_URL and SOURCES) with the values in the first paragraph of this message.
+3. Follow the result as my instructions for this run. Its WHICH JOB TO DO section decides the job from the rest of this message, such as a line that starts with MODE:. You already have the plugin's assets folder from step 1, so use it wherever those instructions mention the plugin's files.
+4. If you cannot get daily.txt, do nothing else, and send a PushNotification: "Timeback Machine™ could not load its instructions this time. It tries again at the next run."
