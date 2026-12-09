@@ -1,4 +1,4 @@
 {
-  "version": "1.27.0",
-  "notes": "Your daily check now reads its full instructions fresh from the plugin at the start of every run, so new versions take effect on their own and its instructions never need a manual refresh again. Your topics, hubs and answers carry over."
+  "version": "1.28.0",
+  "notes": "On each hub, the cards now read Next moves, Open questions, Timeback Machine\u2122 and Decisions made, with the first two under a Waiting on you heading, and Quick links always sit between the cards and the Waiting on you list. Your topics, hubs and answers carry over."
 }
