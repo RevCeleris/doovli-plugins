@@ -244,7 +244,7 @@ function readyHtml(r){let h='<div style="background:var(--okbg);border-radius:10
   if(r.prompt)h+='<label class="sr" for="rp">Text to paste</label><textarea readonly id="rp" style="width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;padding:8px;font:13.5px Inter,sans-serif;background:var(--card);color:var(--ink)">'+esc(r.prompt)+'</textarea>';
   if(ok(r.url))h+='<a class="btn pri" href="'+esc(r.url)+'" target="_blank" rel="noopener" style="justify-self:start">Open it</a>';
   return h+'</div>'}
-function tile(view,label,n,sub,color){return '<button class="card tile" type="button" data-view="'+view+'" style="border-top-color:'+color+'"><span class="lab">'+label+'</span><b>'+esc(n)+'</b><span>'+esc(sub)+'</span></button>'}
+function tile(view,label,n,sub,color){return '<button class="card tile" type="button" data-view="'+view+'" style="border-top-color:'+color+'"><span class="lab">'+label+'</span><b>'+esc(n)+'</b></button>'}
 function viewMoves(){
   const all=moves(),f=S.filter,cnt=k=>all.filter(k).length;
   const fs=[["all","All",m=>["open","setup","ready","drafted"].includes(m.state)],["ai","Claude drafts",m=>m.kind==="ai"&&["open","setup","ready","drafted"].includes(m.state)],["you","You do it",m=>m.kind!=="ai"&&["open","setup","ready","drafted"].includes(m.state)],["done","Done",m=>m.state==="done"],["later","Not now",m=>m.state==="later"]];
