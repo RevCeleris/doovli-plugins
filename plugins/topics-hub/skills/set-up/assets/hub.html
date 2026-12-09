@@ -118,7 +118,7 @@ const TRUST={high:"High",medium:"Medium",low:"Low"},PAT={repetition:"Repetition"
 const TONE={risk:"t-warn",opening:"t-ok",missing:"t-info",note:"t-info"};
 
 function hubUrl(){const sl=String(S.set.hubSlug||"");return /^[A-Za-z0-9-]+$/.test(sl)?"https://claude.ai/artifact/"+sl:""}
-function newChatText(){const t=String((S.hub&&(S.hub.topic||S.hub.title))||"this topic");return "File this chat on my "+t+" hub."+"\n\n(Filing steps: the file-chat skill in the Topics Hub plugin, github.com/RevCeleris/doovli-plugins)"}
+function newChatText(){const t=String((S.hub&&(S.hub.topic||S.hub.title))||"this topic");return "File this chat on my "+t+" hub."+" Use my Topics Hub plugin for this."}
 function newChatUrl(){return "https://claude.ai/new?q="+encodeURIComponent(newChatText())}
 /* ---------- data views (old hubs keep working until their first 2.0 refresh) ---------- */
 function questions(){return arr(S.hub&&S.hub.questions).map((q,i)=>{const o=typeof q==="string"?{text:q}:Object.assign({},q);o.id=o.id||("Q-"+String(i+1).padStart(2,"0"));o.legacy="q"+i;return o})}

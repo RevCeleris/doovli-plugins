@@ -275,7 +275,7 @@ function tbSum(sts,useActual,topic){const ps=Object.values(S.props).filter(p=>p&
 const money=n=>"$"+Math.round(n).toLocaleString("en-US");
 const TRUST={high:"High",medium:"Medium",low:"Low"},PAT={repetition:"Repetition",waiting:"Waiting",rework:"Rework",handoff:"Handoff"};
 
-const FILING_NOTE="\n\n(Filing steps: the file-chat skill in the Topics Hub plugin, github.com/RevCeleris/doovli-plugins)";
+const FILING_NOTE=" Use my Topics Hub plugin for this.";
 function chatLine(o){let t=o.mode==="new"?"File this chat under a new topic, "+o.name+", on my Topics Hub"+(o.hub?", and build a hub for it.":"."):"File this chat under "+o.name+" on my Topics Hub.";if(o.work)t+=" I want to work on: "+o.work;return t+FILING_NOTE}
 function openNewChatPanel(){let p=$("ncp");if(!p){p=document.createElement("div");p.id="ncp";p.className="ncp";document.body.appendChild(p)}
 const tl=topicsList(all()).map(e=>e[0]);const opts=tl.map(t=>'<option value="'+esc(t)+'">'+esc(t)+(hubFor(t)?" (hub)":"")+"</option>").join("");
