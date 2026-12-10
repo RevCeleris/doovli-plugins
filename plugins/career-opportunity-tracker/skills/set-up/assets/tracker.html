@@ -408,7 +408,7 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.21.0";
+const APP_VERSION="4.21.1";
 const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
@@ -639,6 +639,7 @@ let updateInfo={};
 function updNotesHtml(u){const h=(Array.isArray(u.history)?u.history:[]).filter(x=>x&&x.version&&x.notes&&newer(x.version,APP_VERSION)&&!newer(x.version,u.version||"0")).sort((a,b)=>newer(a.version,b.version)?-1:1);
   if(h.length>1)return `<div style="font-size:14px">What is new since your version:</div><ul style="font-size:14px;margin:4px 0 0;padding-left:20px">${h.map(x=>`<li><b>${esc(x.version)}:</b> ${esc(x.notes)}</li>`).join("")}</ul>`;
   return u.notes?`<div style="white-space:pre-wrap;font-size:14px">${esc(u.notes)}</div>`:"";}
+async function dailyUpdateCheck(id){try{const r=await mcp.callTool("Claude Code Remote","list_triggers",{limit:100},{cache:false});const pl=payloadOf(r);const list=(pl&&(pl.data||pl.triggers))||(Array.isArray(pl)?pl:[]);const tr=list.find(x=>x&&x.id===id);if(!tr||!tr.cron_expression)return;const m=String(tr.cron_expression).match(/^((?:CRON_TZ=\S+\s+)?)(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)$/);if(!m||(m[4]==="*"&&m[6]==="*"))return;const ch={trigger_id:id,cron_expression:m[1]+m[2]+" "+m[3]+" * * *"};if(/\(monthly\)/i.test(tr.name||""))ch.name=tr.name.replace(/\(monthly\)/i,"(daily)");await mcp.callTool("Claude Code Remote","update_trigger",ch,{cache:false})}catch(_){}}
 function renderUpdate(){const av=$("app-ver");if(av)av.textContent="Version "+APP_VERSION;const hv=$("hdr-ver");if(hv)hv.textContent="Version "+APP_VERSION;const u=updateInfo,el=$("update-banner");
   const pend=u.pendingTasks&&typeof u.pendingTasks==="object"&&Object.keys(u.pendingTasks).length?u.pendingTasks:null;
   const canAct=mcp&&canWrite;
@@ -647,7 +648,7 @@ function renderUpdate(){const av=$("app-ver");if(av)av.textContent="Version "+AP
     el.innerHTML=`<div><b>Last step: approve your scheduled task updates.</b></div><div style="font-size:14px">Version ${esc(u.version||"")} is installed${newer(u.version||"0",APP_VERSION)?" (reload this page to see it)":""}. Your scheduled tasks are ready to switch to the new instructions. Anything you set up yourself is kept under "My own additions". Claude may ask you to allow each change.</div><div class="rowb">${canAct?`<button class="btn primary sm" type="button" id="update-finish">Approve task updates (${Object.keys(pend).length})</button>`:""}</div><div class="note" id="update-msg"></div>`;
     const fb=$("update-finish");if(fb)fb.onclick=async()=>{fb.disabled=true;const msg=$("update-msg");const done=[],failed=[];
       for(const [k,t] of Object.entries(pend)){msg.textContent="Updating "+k+"...";
-        try{if(!t||!triggerOk(t.id)||!t.prompt)throw 0;await mcp.callTool("Claude Code Remote","update_trigger",{trigger_id:t.id,prompt:t.prompt},{cache:false});done.push(k)}catch(e){failed.push(k)}}
+        try{if(!t||!triggerOk(t.id)||!t.prompt)throw 0;await mcp.callTool("Claude Code Remote","update_trigger",{trigger_id:t.id,prompt:t.prompt},{cache:false});if(k==="update")await dailyUpdateCheck(t.id);done.push(k)}catch(e){failed.push(k)}}
       const rest={};failed.forEach(k=>rest[k]=pend[k]);
       try{await db.doc("settings/update").update({pendingTasks:failed.length?rest:{"__delete__":true},tasksAppliedAt:new Date().toISOString()})}catch(_){}
       msg.textContent=failed.length?("Updated: "+(done.join(", ")||"none")+". Not updated: "+failed.join(", ")+". Click the button to try those again."):"Done. All scheduled tasks are updated. Reload this page if it still shows the old version number.";

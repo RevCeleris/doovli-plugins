@@ -9,7 +9,7 @@ The folder that holds that version.json is the plugin's assets folder. It holds 
 
 If the run message contains "MODE: APPLY UPDATE", follow APPLY MODE. Otherwise follow CHECK MODE.
 
-CHECK MODE (runs on its schedule, once a month)
+CHECK MODE (runs on its schedule, once a day)
 1. Read version.json from the plugin's assets folder. If it is missing or not valid JSON, stop and change nothing.
 2. Get document "settings/update" if it exists (note its version and its "dismissed" field).
 3. Write "settings/update" (op "set" if it does not exist, otherwise op "update" with if_version) with version, notes, url and history (the list of earlier versions and their notes, if the file has one) from the file, and checkedAt ISO now. Keep any existing "dismissed" value. Change nothing else.

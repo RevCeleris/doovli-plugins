@@ -7,7 +7,7 @@ description: "Sets up the Career Opportunity Tracker for the person: asks five s
 
 Version 4.4. (c) 2026 Rich Henderson. Shared under CC BY-NC 4.0: free to use and adapt for your own search, with credit. Not for resale or use in a paid product. Provided as is, with no warranty.
 
-You are setting up the Career Opportunity Tracker, version 4.21.0, for me, using the Career Opportunity Tracker plugin I added to Claude. The tracker finds jobs that match my resume and companies that need my consulting or fractional services, drafts my applications and outreach, updates itself from my email if I allow it, and keeps my weekly work search log ready.
+You are setting up the Career Opportunity Tracker, version 4.21.1, for me, using the Career Opportunity Tracker plugin I added to Claude. The tracker finds jobs that match my resume and companies that need my consulting or fractional services, drafts my applications and outreach, updates itself from my email if I allow it, and keeps my weekly work search log ready.
 
 Work through the steps in order. Ask me questions only in Step 1, and stop for my confirmation only where Step 4 says to. Write to me in plain language, with no em dashes.
 
@@ -15,7 +15,7 @@ Work through the steps in order. Ask me questions only in Step 1, and stop for m
 
 These files come with this skill, in its assets folder: tracker.html (the page), a lib folder of script files the page loads, a tasks folder with jobs.txt, frac.txt, assist.txt, email.txt and update.txt (the scheduled task texts), and version.json. Read tracker.html and the five task texts complete from the skill folder with your code tools. Never retype, summarize or edit them, and never download them from anywhere else.
 
-Check that tracker.html contains const APP_VERSION="4.21.0". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Career Opportunity Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
+Check that tracker.html contains const APP_VERSION="4.21.1". If you cannot read the files, tell me in one sentence that the plugin's files are missing and that removing and adding the Career Opportunity Tracker plugin again should fix it, then stop. Otherwise go on to Step 1 without mentioning the files.
 
 ## Step 1. Ask me first
 
@@ -53,13 +53,13 @@ Create these scheduled tasks from the task texts in Step 0. In each text, replac
 | Career Tracker Prospect Search | Mondays and Thursdays, about 20 minutes after the job search | frac.txt |
 | Career Tracker Assistant | No schedule. The page starts it when I ask a research question, request a deep check, add my website or ask for a Value Lens time-back model. | assist.txt |
 | Career Tracker Email Check | Weekdays, once mid-morning and once early afternoon. Create it only if I said yes to the email check. | email.txt |
-| Career Tracker Update Check | The 1st of each month, mid-morning | update.txt |
+| Career Tracker Update Check (daily) | Every day, mid-morning | update.txt |
 
 Give each task the connectors its text uses: every task needs access to my artifact data, the Email Check needs Gmail, and the Assistant and both searches need web search. Turn off every other connector for each task. If my plan will not let you create all of them, create them in the order listed above and tell me which ones could not be created and what that means.
 
 Also save my tracker link as pageUrl in document "settings/main" (op "update" with if_version, or "set" if it does not exist yet), keeping every other field. The page uses it for its Add to my desktop button.
 
-Then write the task IDs into my tracker as document "settings/tasks": {jobs: Job Search ID, frac: Prospect Search ID, assist: Assistant ID, email: Email Check ID or "", update: Update Check ID}. The page uses these IDs for its "Run job search now", "Run prospect search now", "Check email now" and research buttons. Also write document "settings/update": {installed: "4.21.0"}.
+Then write the task IDs into my tracker as document "settings/tasks": {jobs: Job Search ID, frac: Prospect Search ID, assist: Assistant ID, email: Email Check ID or "", update: Update Check ID}. The page uses these IDs for its "Run job search now", "Run prospect search now", "Check email now" and research buttons. Also write document "settings/update": {installed: "4.21.1"}.
 
 If I gave a website in Step 1, have the Assistant read it now so my offering drafts are ready when I open the tracker. Write document "activity/a-<the current time in milliseconds>-setup" with op "set": {kind: "website", label: "Reading your website", status: "running", startedAt: ISO now, trigger: the Assistant task ID, targetT: "", targetId: ""}. Then start the Assistant task with fire_trigger and this text, on three lines: "ACTIVITY ID: <that document id>", "MODE: WEBSITE PROFILE", "URL: <my website>". If it cannot be started, tell me to click Add website under Your setup, Sources instead.
 
@@ -96,7 +96,7 @@ Follow this when I already have a Career Opportunity Tracker from the Doovli dow
 1. Publish a new version of my existing tracker, using the link I gave, from files as in Step 2. Keep its title. Give it the capabilities listed in Step 2, adding any it does not already have.
 2. Read document "settings/tasks" in my tracker to find my scheduled task IDs (jobs, frac, assist, email, update).
 3. For each of those tasks that exists, read its current instructions with list_triggers. Take the matching task text from Step 0, with every {{TRACKER_URL}} replaced by my tracker link and every {{TIMEZONE}} by my time zone. If the current instructions contain anything specific to me that is not in the new text, such as a named company, a person's name or a rule I added, copy it to the end of the new text under the heading "My own additions". Then replace the task's instructions with the new text using update_trigger. Keep each task's name and schedule. Do not create new tasks unless one is missing, and if one is missing, tell me before creating it.
-4. Update "settings/update": installed "4.21.0", keeping its other fields.
+4. Update "settings/update": installed "4.21.1", keeping its other fields.
 5. Do not change, move or delete any records in my tracker. Do not run Step 2, Step 3 or Step 4 beyond what this section says.
 6. If I have a saved skill of my own named job-application-package, tell me in one sentence that the plugin now includes the same skill as Apply to a job, and that I can remove my own copy so the two do not both answer.
-7. Tell me which tasks you updated. Remind me to check the bottom of my tracker, which should now say "Version 4.21.0".
+7. Tell me which tasks you updated. Remind me to check the bottom of my tracker, which should now say "Version 4.21.1".
