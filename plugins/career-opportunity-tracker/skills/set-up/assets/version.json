@@ -1,6 +1,6 @@
 {
-  "version": "4.22.0",
-  "notes": "Value questions you can send. Copy questions gives a plain numbered list to paste into an email, and Download questions (Word) saves the same list as a Word file. In Present to buyer, drag the questions in Your answers to change their order. Questions can now be Yes or No, a pick list, or a number that is for your information only, and a team question can ask for total hours instead of people and hours each.",
+  "version": "4.23.0",
+  "notes": "Your own standard question set. Upload the questions you send prospects as a Word, PDF or text file, and every new estimate starts from them, in your order, with sub-questions and an opening line. Reorder any estimate's questions on its Question order card. When the prospect sends answers back, Upload answers reads their file or email, matches each answer to its question and converts units, and you confirm each one before the estimate updates.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -154,6 +154,10 @@
     {
       "version": "4.22.0",
       "notes": "Value questions you can send. Copy questions gives a plain numbered list to paste into an email, and Download questions (Word) saves the same list as a Word file. In Present to buyer, drag the questions in Your answers to change their order. Questions can now be Yes or No, a pick list, or a number that is for your information only, and a team question can ask for total hours instead of people and hours each."
+    },
+    {
+      "version": "4.23.0",
+      "notes": "Your own standard question set. Upload the questions you send prospects as a Word, PDF or text file, and every new estimate starts from them, in your order, with sub-questions and an opening line. Reorder any estimate's questions on its Question order card. When the prospect sends answers back, Upload answers reads their file or email, matches each answer to its question and converts units, and you confirm each one before the estimate updates."
     }
   ]
 }
