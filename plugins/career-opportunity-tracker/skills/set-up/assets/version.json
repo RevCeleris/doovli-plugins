@@ -1,6 +1,6 @@
 {
-  "version": "4.21.2",
-  "notes": "The Jobs tab now shows your last job search, with a Looked at but skipped list: every role the search turned down, with its link and the reason, so you can overrule a skip. A search started from the page no longer runs twice, and run times on your page are now exact. Approve the scheduled task update on your Dashboard.",
+  "version": "4.22.0",
+  "notes": "Value questions you can send. Copy questions gives a plain numbered list to paste into an email, and Download questions (Word) saves the same list as a Word file. In Present to buyer, drag the questions in Your answers to change their order. Questions can now be Yes or No, a pick list, or a number that is for your information only, and a team question can ask for total hours instead of people and hours each.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -150,6 +150,10 @@
     {
       "version": "4.21.2",
       "notes": "The Jobs tab now shows your last job search, with a Looked at but skipped list: every role the search turned down, with its link and the reason, so you can overrule a skip. A search started from the page no longer runs twice, and run times on your page are now exact. Approve the scheduled task update on your Dashboard."
+    },
+    {
+      "version": "4.22.0",
+      "notes": "Value questions you can send. Copy questions gives a plain numbered list to paste into an email, and Download questions (Word) saves the same list as a Word file. In Present to buyer, drag the questions in Your answers to change their order. Questions can now be Yes or No, a pick list, or a number that is for your information only, and a team question can ask for total hours instead of people and hours each."
     }
   ]
 }
