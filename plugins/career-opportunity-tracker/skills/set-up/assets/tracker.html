@@ -408,7 +408,7 @@ table.ws tr.off td{opacity:.45;text-decoration:line-through}
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.20.0";
+const APP_VERSION="4.21.0";
 const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
@@ -773,9 +773,10 @@ function jobCard(j){
     <div class="topbar" style="background:${esc(rt[1])}"><span>${esc(rt[0])}</span><small>Job${iep&&j.roleType==="both"?" · includes both RFP and Security/DD":""}</small></div>
     ${emailFlag("j",j)}
     <div style="min-width:0">
-      <div class="meta" style="margin:0 0 6px"><span class="pill ${s[2]}">${s[1]}</span>${j.postingClosed?'<span class="pill p-done">Posting closed</span>':""}${j.movedFrom?`<span class="pill p-new">Moved from Fractional</span>`:""}</div>
+      <div class="meta" style="margin:0 0 6px"><span class="pill ${s[2]}">${s[1]}</span>${j.postingClosed?'<span class="pill p-done">Posting closed</span>':""}${j.unconfirmed&&!j.postingClosed?'<span class="pill p-mid">Unconfirmed, check the posting</span>':""}${j.movedFrom?`<span class="pill p-new">Moved from Fractional</span>`:""}</div>
       <h2>${esc(j.title)}</h2><div class="co">${esc(j.company)}</div>
       <div class="meta">${j.location?`<span>${esc(j.location)}</span>`:""}${j.pay?`<span class="mono">${esc(j.pay)}</span>`:""}${j.sector?`<span>${esc(j.sector)}</span>`:""}${j.appliedDate?`<span>Applied ${esc(fmt(j.appliedDate))}</span>`:""}${j.foundDate?`<span>Found ${esc(fmt(j.foundDate))}</span>`:""}${j.lastVerified?`<span>Checked live ${esc(fmt(j.lastVerified))}</span>`:""}</div>
+      ${j.unconfirmed&&!j.postingClosed?`<div class="out warnbox unconf"><p class="note" style="margin:0">The search found this posting but could not confirm it is still open${j.unconfirmedWhy?": "+esc(j.unconfirmedWhy):"."} Open the listing to check. If it is closed, set the status to No longer active.</p>${canWrite?`<div class="rowb" style="margin-top:6px"><button class="btn sm" type="button" data-act="unconf-ok">It is still open</button></div>`:""}</div>`:""}
       ${j.fit?`<p class="fit">${esc(j.fit)}</p>`:""}
       <div class="links">${isUrl(j.url)?`<a href="${esc(j.url)}" target="_blank" rel="noopener">Open the listing</a>`:""}${isUrl(j.contact)?`<a href="${esc(j.contact)}" target="_blank" rel="noopener">Open my application</a>`:""}</div>
       ${docsBlock(j)}
@@ -1272,6 +1273,7 @@ async function cardClick(e){
   if(a==="move"){moving.set(t+":"+id,"confirm");return t==="j"?renderJobs():renderFrac()}
   if(a==="move-cancel"){moving.delete(t+":"+id);return t==="j"?renderJobs():renderFrac()}
   if(a==="move-go")return doMove(t,r);
+  if(a==="unconf-ok"&&t==="j"){r.unconfirmed=false;renderJobs();return saveRec(t,id,{unconfirmed:false,unconfirmedClearedBy:"me",unconfirmedWhy:"",lastVerified:new Date().toLocaleDateString("en-CA"),lastChange:"Confirmed open"},null)}
   if(t==="j")return jobAction(r,a,b,card);
   if(a==="draft")return draftOutreach(r);
   if(a==="copy-email"||a==="copy-li"){const o=r.outreach||{},txt=a==="copy-email"?(o.subject?"Subject: "+o.subject+"\n\n":"")+(o.email||""):(o.linkedin||"");try{await navigator.clipboard.writeText(txt);b.textContent="Copied"}catch(_){const ta=card.querySelector(a==="copy-email"?"[data-oe]":"[data-ol]");ta&&ta.select();b.textContent="Selected, press Ctrl+C"}return}

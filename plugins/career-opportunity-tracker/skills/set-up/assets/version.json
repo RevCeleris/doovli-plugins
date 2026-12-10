@@ -1,6 +1,6 @@
 {
-  "version": "4.20.0",
-  "notes": "Updates now arrive on their own: the monthly check gets the latest Career Opportunity Tracker files itself, so the Update now button appears and works without you changing anything in Claude. Approve the scheduled task update on your Dashboard.",
+  "version": "4.21.0",
+  "notes": "The job search finds new roles again. It now checks the posting the search actually found, ignores saved copies of a page older than 7 days, and adds a role it cannot confirm with an Unconfirmed, check the posting flag instead of dropping it. Every scheduled search now leaves a note on your page saying what it found, or why it found nothing. Approve the scheduled task update on your Dashboard.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -138,6 +138,10 @@
     {
       "version": "4.20.0",
       "notes": "Updates now arrive on their own: the monthly check gets the latest Career Opportunity Tracker files itself, so the Update now button appears and works without you changing anything in Claude. Approve the scheduled task update on your Dashboard."
+    },
+    {
+      "version": "4.21.0",
+      "notes": "The job search finds new roles again. It now checks the posting the search actually found, ignores saved copies of a page older than 7 days, and adds a role it cannot confirm with an Unconfirmed, check the posting flag instead of dropping it. Every scheduled search now leaves a note on your page saying what it found, or why it found nothing. Approve the scheduled task update on your Dashboard."
     }
   ]
 }
