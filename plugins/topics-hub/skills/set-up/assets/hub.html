@@ -104,7 +104,7 @@ footer{padding:20px 28px 40px;color:var(--muted);font-size:13px}
 <footer id="foot"></footer>
 <script>
 {
-const APP="2.11.0";
+const APP="2.11.1";
 const S={hub:null,set:{},prefs:{},piState:{},answers:{},decisions:{},dismissed:{},convos:{},moveState:{},tbmState:{},db:null,sample:null,mcp:null,view:"overview",convo:null,busy:false,filter:"all",q:"",syncT:null,draft:{}};
 const $=id=>document.getElementById(id);
 const anc=x=>String(x==null?"":x).replace(/[^A-Za-z0-9-]+/g,"-");
@@ -214,7 +214,7 @@ function viewOverview(){
     tD=tile("decisions","Decisions made",ds.length,last?"Latest: "+last.decision:"None yet","var(--mkt)");
   let o='<div class="tgroups"><div class="tgroup"><h2 class="tgh">Waiting on you</h2><div class="tiles2">'+tM+tQ+'</div></div><div class="tgroup"><h2 class="tgh" aria-hidden="true">&nbsp;</h2><div class="tiles2">'+tT+tD+'</div></div></div>';
   const ls=arr(h.links).filter(x=>x&&ok(x.url));
-  o+='<section class="card ql"><span class="lab" style="margin-right:6px">Quick links</span>'+(ls.length?ls.slice(0,8).map(x=>'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label||x.url)+'</a>').join(""):'<span style="color:var(--muted);font-size:13.5px">Quick links appear here when Timeback Machine™ finds this topic\'s main page, website or GitHub repository.</span>')+'</section>';
+  o+='<section class="card ql"><span class="lab" style="margin-right:6px">Quick links</span>'+(ls.length?ls.map(x=>'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label||x.url)+'</a>').join(""):'<span style="color:var(--muted);font-size:13.5px">Quick links appear here when Timeback Machine™ finds this topic\'s main page, website or GitHub repository.</span>')+'</section>';
   o+=waitHtml();
   const ins=insights();
   o+='<section style="display:grid;gap:12px">'+vh("What this hub sees","Claude's insight from everything on this topic, each with its reasoning.")+
