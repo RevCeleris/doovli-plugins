@@ -216,7 +216,7 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
 
 <script>
 {
-const APP_VERSION="1.30.1";
+const APP_VERSION="1.31.0";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -324,7 +324,7 @@ function render(){
   if(!S.loaded){h='<div class="empty" style="margin-top:20px">Loading your topics...</div>'}
   else if(!list.length&&!inbox.length&&!Object.keys(S.hubs).length){h='<section class="grp"><div class="empty">Setup is reading your recent chats and work. Your first topics and suggestions appear here in a few minutes. Leave this page open or come back later.</div></section>'}
   else if(S.topic){const hb=hubFor(S.topic);
-    h+='<section class="grp">'+(S.db?(S.renaming?'<div class="renbar"><label class="status" for="rentxt">New name</label><input id="rentxt" maxlength="60" value="'+esc(S.topic)+'"><button class="btn pri sm" type="button" id="rengo">Rename</button><button class="btn sm" type="button" id="renno">Cancel</button></div>':'<div class="renbar"><button class="btn sm" type="button" id="renopen">Rename topic</button>'+(isArchT(S.topic)?'<button class="btn sm" type="button" data-restore="'+esc(S.topic)+'">Restore topic</button>':'<button class="btn sm" type="button" data-archt="'+esc(S.topic)+'">Archive topic</button>')+'</div>'):'')+(isArchT(S.topic)?'<p class="status">This topic is archived. Its hub is not refreshed and stays out of Waiting on you. Restore it to bring it back.</p>':'')+quickLinks(S.topic,list)+'</section>'+(hb&&!isArchT(S.topic)?topicUpHtml(S.topic):'')+'<section class="grp">'+(hb?'<div class="hubs"><a class="hub" href="'+esc(hb.url)+'" target="_blank" rel="noopener"><small>Topic hub'+(hb.lastRefreshed?" · updated "+esc(niceDate(hb.lastRefreshed)):"")+'</small><h3>'+esc(hb.title||S.topic)+'</h3><p>'+esc(hb.summary||"")+'</p></a></div>':'<p class="status">No hub for this topic yet. Timeback Machine™ suggests one when the topic keeps coming up.</p>')+'</section>';
+    h+='<section class="grp">'+(S.db?(S.renaming?'<div class="renbar"><label class="status" for="rentxt">New name</label><input id="rentxt" maxlength="60" value="'+esc(S.topic)+'"><button class="btn pri sm" type="button" id="rengo">Rename</button><button class="btn sm" type="button" id="renno">Cancel</button></div>':'<div class="renbar">'+(!hb&&!isArchT(S.topic)&&!hubAsked(S.topic)?'<button class="btn pri sm" type="button" data-mkhub="'+esc(S.topic)+'">Create hub for this topic</button>':'')+'<button class="btn sm" type="button" id="renopen">Rename topic</button>'+(isArchT(S.topic)?'<button class="btn sm" type="button" data-restore="'+esc(S.topic)+'">Restore topic</button>':'<button class="btn sm" type="button" data-archt="'+esc(S.topic)+'">Archive topic</button>')+'</div>'):'')+(isArchT(S.topic)?'<p class="status">This topic is archived. Its hub is not refreshed and stays out of Waiting on you. Restore it to bring it back.</p>':'')+quickLinks(S.topic,list)+'</section>'+(hb&&!isArchT(S.topic)?topicUpHtml(S.topic):'')+'<section class="grp">'+(hb?'<div class="hubs"><a class="hub" href="'+esc(hb.url)+'" target="_blank" rel="noopener"><small>Topic hub'+(hb.lastRefreshed?" · updated "+esc(niceDate(hb.lastRefreshed)):"")+'</small><h3>'+esc(hb.title||S.topic)+'</h3><p>'+esc(hb.summary||"")+'</p></a></div>':(hubAsked(S.topic)?'<p class="status">Hub requested. Claude is building it and will notify you when it is ready.</p>':'<p class="status">No hub for this topic yet. Press Create hub for this topic above, or Timeback Machine™ suggests one when the topic keeps coming up.</p>'))+'</section>';
     h+=gridSection("Filed here",list.filter(visible),'<div class="types" role="group" aria-label="Show">'+TYPES.map(([k,n])=>'<button type="button" class="pill2" data-type="'+k+'" aria-pressed="'+(S.type===k)+'">'+n+'</button>').join("")+'</div>');}
   else if(S.view==="home"){
     h+=upNextHtml();
@@ -505,6 +505,17 @@ async function put(path,data){if(!S.db){setStatus("Sign in to save changes.");re
 async function save(code,patch){const o=Object.assign({},S.over[code]||{},patch);S.over[code]=o;render();await put("state/"+code,o)}
 async function saveMany(codes,fn){setStatus("Saving "+codes.length+" changes...");for(const c of codes)S.over[c]=fn(Object.assign({},S.over[c]||{}),c);render();for(const c of codes){if(!await put("state/"+c,S.over[c]))return}setStatus("Saved "+codes.length+" changes")}
 function topicsOf(code){const c=all().find(x=>x.code===code);return c?c.topics.slice():[]}
+function hubAsked(t){return Object.values(S.props||{}).some(p=>p&&p.kind==="topic"&&p.topic===t&&(p.status==="requested"||p.status==="ready"))}
+async function makeHub(t){
+  if(!t||hubFor(t)||hubAsked(t))return;
+  let id=topicId(t);const o=S.props[id];if(o&&!(o.kind==="topic"&&o.topic===t))id="hub-"+id;
+  const now=new Date().toISOString(),ev=all().filter(c=>!c.archived&&c.topics.includes(t)&&cardUrl(c)).slice(0,6).map(c=>({label:c.title,url:cardUrl(c)}));
+  const p=Object.assign({},S.props[id]||{},{kind:"topic",title:t,topic:t,why:"You asked for a hub for this topic from its page on "+niceDate(now)+".",evidence:ev,status:"requested",at:now,decidedAt:now});
+  S.props[id]=p;render();
+  if(!await put("proposals/"+id,p))return;
+  const ok=await fire("MODE: APPROVED\nPROPOSAL ID: "+id);
+  setStatus(ok?"Claude is building the hub for "+t+". You will get a notification when it is ready.":"Hub requested. Claude builds it on the next daily run.")
+}
 function topicId(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"topic"}
 async function renameTopic(oldN,newN){
   if(!S.db)return;setStatus("Renaming...");const hadHub=!!hubFor(oldN);
@@ -614,6 +625,7 @@ document.addEventListener("click",async e=>{
   const ut=t.closest("[data-untag]");if(ut&&S.focus){save(S.focus,{topics:topicsOf(S.focus).filter(x=>x!==ut.dataset.untag)});return}
   const pr=t.closest("[data-prior]");if(pr){const q=pr.dataset.prior.split("|");decide(q[0],"requested",q[1]);return}
   const ac=t.closest("#acol");if(ac){S.acol=!S.acol;remember();render();return}
+  const mh=t.closest("[data-mkhub]");if(mh){mh.disabled=true;makeHub(mh.dataset.mkhub);return}
   const ark=t.closest("[data-archt]");if(ark){askArch(ark.dataset.archt);return}
   const ag=t.closest("[data-archgo]");if(ag){setArch(ag.dataset.archgo,true);return}
   if(t.closest("[data-archno]")){S.archAsk="";render();return}
