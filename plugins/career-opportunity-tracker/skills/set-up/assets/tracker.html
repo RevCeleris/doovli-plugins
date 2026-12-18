@@ -415,7 +415,7 @@ details.skipped{margin-top:8px}details.skipped summary{cursor:pointer;font-weigh
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.23.1";
+const APP_VERSION="4.23.2";
 const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
@@ -819,6 +819,14 @@ function docsBlock(j){
   </div>`;
 }
 
+/* why a Claude call failed, in plain words, so a failure can be diagnosed */
+function failWhy(e){const c=e&&e.code,m=String((e&&(e.message||e.reason))||"").replace(/\s+/g," ").trim();
+  if(c==="bad_shape")return "Claude's reply was missing the resume or letter";
+  if(c==="cancelled"||c==="aborted")return "it was stopped";
+  if(c==="sampling_disabled")return "Claude is turned off for this page";
+  if(e instanceof SyntaxError||/JSON|parse/i.test(m))return "Claude's reply could not be read as a draft"+(m?" ("+m.slice(0,120)+")":"");
+  if(e&&e.truncated)return "Claude's reply was cut off before it finished";
+  return [c,m.slice(0,160)].filter(Boolean).join(": ")||"no reason was given";}
 /* ---------- tailoring (ported from the job log) ---------- */
 const KL={resume:"resume",letter:"cover letter"},RUNL={resume:"Tailoring resume...",letter:"Tailoring cover letter...",both:"Tailoring both..."};
 function migrateT(prev){const b={...(prev||{})};if(!b.resumeAt&&!b.letterAt&&b.at){b.resumeAt=b.at;b.letterAt=b.at;b.resumeNotes=b.notes||"";b.letterNotes=b.notes||"";b.resumeChanges=b.changes||[];b.letterChanges=[]}return b}
@@ -829,7 +837,7 @@ function tailorBlock(j){
   const hasR=!!t.resume,hasL=Array.isArray(t.cover_letter)&&t.cover_letter.length>0,k=run||kindSel.get(j.id)||"both";
   const o=(v,l)=>`<option value="${v}"${v===k?" selected":""}>${l}</option>`;
   let h=`<div class="sect"><h4>Tailored resume and cover letter</h4><label>Instructions for ${hasR||hasL?"the next draft":"this draft"} (optional)<textarea data-k="tailorNotes" style="min-height:56px"${canWrite?"":" disabled"}>${esc(j.tailorNotes||"")}</textarea></label>
-    <div class="rowb"><label class="wkf">Tailor<select data-tk="1"${off}>${o("both","Both")}${o("resume","Resume only")}${o("letter","Cover letter only")}</select></label><button class="btn primary" type="button" data-act="tailor"${off}>${run?RUNL[run]:"Tailor"}</button><span class="saved tmsg">${!hasResume?"Add your resume first":(!j.jd?"Paste the job description first for best results":"Uses your "+baseFor(j).label)}</span></div>`;
+    <div class="rowb"><label class="wkf">Tailor<select data-tk="1"${off}>${o("both","Both")}${o("resume","Resume only")}${o("letter","Cover letter only")}</select></label><button class="btn primary" type="button" data-act="tailor"${off}>${run?RUNL[run]:"Tailor"}</button><span class="saved tmsg">${!hasResume?"Add your resume first":(!run&&j.tailorError&&j.tailorError.reason?"Last try did not come back cleanly: "+esc(j.tailorError.reason)+" ("+esc(fmtT(j.tailorError.at))+"). Try again.":(!j.jd?"Paste the job description first for best results":"Uses your "+baseFor(j).label))}</span></div>`;
   const p=t.pending;
   if(p&&Array.isArray(p.items)&&p.items.length&&!run)h+=`<div class="out warnbox"><h5>Update the ${KL[p.target]}?</h5><p class="note" style="margin:0">The ${KL[p.target==="letter"?"resume":"letter"]} you just tailored now tells the story differently on these points.</p>${p.items.map((it,i)=>`<label class="check"><input type="checkbox" data-pi="${i}" checked><span>${esc(it.change)}${it.why?` <span class="note">${esc(it.why)}</span>`:""}</span></label>`).join("")}<div class="rowb"><button class="btn primary" type="button" data-act="apply-pending">Update the ${KL[p.target]}</button><button class="btn" type="button" data-act="dismiss-pending">No thanks</button></div></div>`;
   if(hasR||hasL){
@@ -872,10 +880,13 @@ async function tailor(j,kind,opts={}){
       const now=new Date().toISOString();
       cur=isR?{...cur,resume:out.resume,resumeChanges:(out.changes||[]).map(String),resumeNotes:notes,resumeAt:now,at:now}:{...cur,cover_letter:out.cover_letter.map(x=>nodash(x)),header:out.header||cur.header||null,letterChanges:(out.changes||[]).map(String),letterNotes:notes,letterAt:now,at:now};
       if(kind==="both")cur.pending=null;else if(check){const items=(Array.isArray(out.other_updates)?out.other_updates:[]).filter(x=>x&&x.change).map(x=>({change:String(x.change),why:String(x.why||"")}));cur.pending=items.length?{target:isR?"letter":"resume",items,at:now}:null}else if(cur.pending&&cur.pending.target===k)cur.pending=null;
-      await db.doc("jobs/"+j.id).update({tailored:cur,lastChange:"Resume and cover letter tailored",lastUpdated:now});
+      await db.doc("jobs/"+j.id).update({tailored:cur,tailorError:null,lastChange:"Resume and cover letter tailored",lastUpdated:now});
     }
     busy.delete("j:"+j.id);renderJobs();
-  }catch(e){busy.delete("j:"+j.id);renderJobs();const c=e&&e.code;set(c==="not_granted"?"Tailoring needs your permission to use Claude. Reload and allow it.":c==="rate_limited"?"Too many requests right now. Wait a minute and try again.":"That draft did not come back cleanly. Try again.")}
+  }catch(e){busy.delete("j:"+j.id);renderJobs();const c=e&&e.code;if(c==="not_granted"||c==="rate_limited"){set(c==="not_granted"?"Tailoring needs your permission to use Claude. Reload and allow it.":"Too many requests right now. Wait a minute and try again.");return}
+    const why=failWhy(e);try{console.warn("Tailor failed",e)}catch(_){}
+    db.doc("jobs/"+j.id).update({tailorError:{at:new Date().toISOString(),kind,reason:why}}).catch(()=>{});
+    set("That draft did not come back cleanly: "+why+". Try again.")}
 }
 function clean(s){return String(s??"").replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g," ").trim()}
 function heading(text){const {Paragraph,TextRun,BorderStyle}=docx;return new Paragraph({spacing:{before:240,after:80},border:{bottom:{style:BorderStyle.SINGLE,size:6,color:"1D5D78",space:2}},children:[new TextRun({text:text.toUpperCase(),bold:true,size:22,color:"1D5D78",font:"Calibri"})]})}
@@ -1049,7 +1060,7 @@ Reply with only one JSON object: {"subject":"","email":"full email text with gre
     await db.doc("prospects/"+p.id).update({outreach:o,outreachNotes:notes,lastChange:"Outreach drafted",lastUpdated:o.at});
     busy.delete("p:"+p.id);renderFrac();
     const left=named(o);if(left.length)set("This draft still names "+left.join(", ")+". Edit it out before sending.");
-  }catch(e){busy.delete("p:"+p.id);renderFrac();const c=e&&e.code;set(c==="not_granted"?"Drafting needs your permission to use Claude. Reload and allow it.":c==="rate_limited"?"Too many requests right now. Wait a minute and try again.":"That draft did not come back cleanly. Try again.")}
+  }catch(e){busy.delete("p:"+p.id);renderFrac();const c=e&&e.code;set(c==="not_granted"?"Drafting needs your permission to use Claude. Reload and allow it.":c==="rate_limited"?"Too many requests right now. Wait a minute and try again.":"That draft did not come back cleanly: "+failWhy(e)+". Try again.")}
 }
 
 /* ---------- HubSpot ---------- */

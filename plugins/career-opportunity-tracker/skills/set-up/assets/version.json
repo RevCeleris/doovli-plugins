@@ -1,6 +1,6 @@
 {
-  "version": "4.23.1",
-  "notes": "Fix: a research chat could keep flashing its New answer mark when a background task stamped its answer with a time ahead of the clock. Opening the answer now clears the mark for good, and every background task now reads the real clock before it saves a time.",
+  "version": "4.23.2",
+  "notes": "Fix: when Tailor or an outreach draft fails, the message now says why, and a failed Tailor keeps its reason on the job card until the next try, so a problem can be traced instead of guessed.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -162,6 +162,10 @@
     {
       "version": "4.23.1",
       "notes": "Fix: a research chat could keep flashing its New answer mark when a background task stamped its answer with a time ahead of the clock. Opening the answer now clears the mark for good, and every background task now reads the real clock before it saves a time."
+    },
+    {
+      "version": "4.23.2",
+      "notes": "Fix: when Tailor or an outreach draft fails, the message now says why, and a failed Tailor keeps its reason on the job card until the next try, so a problem can be traced instead of guessed."
     }
   ]
 }
