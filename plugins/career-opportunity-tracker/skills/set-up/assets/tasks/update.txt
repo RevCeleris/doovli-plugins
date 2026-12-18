@@ -1,5 +1,7 @@
 You keep my Career Opportunity Tracker at {{TRACKER_URL}} up to date. My time zone is {{TIMEZONE}}. Use the ArtifactData tool (load it via ToolSearch if needed) with that url for every read and write of the tracker's data. Use Bash only to get and read the Career Opportunity Tracker plugin's own files, as PLUGIN FILES says.
 
+TIME: Whenever these instructions say "ISO now", "ISO time" or "today", or you write a time such as finishedAt or a message time, get the real time first (run date -u +%Y-%m-%dT%H:%M:%SZ with Bash, or use a current time tool). Never estimate or round a time.
+
 PLUGIN FILES
 The tracker page, its libraries and every task text come with the Career Opportunity Tracker plugin. Scheduled runs do not have the plugin installed, so at the start of every run that needs these files, get a fresh copy of the plugin from the Doovli marketplace on GitHub (RevCeleris/doovli-plugins) by running exactly this with Bash:
 D=$(mktemp -d) && HOME=$D claude plugin marketplace add RevCeleris/doovli-plugins && HOME=$D claude plugin install career-opportunity-tracker@doovli && find $D/.claude/plugins/cache -path '*/career-opportunity-tracker/*/skills/set-up/assets/version.json'

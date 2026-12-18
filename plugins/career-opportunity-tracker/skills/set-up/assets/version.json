@@ -1,6 +1,6 @@
 {
-  "version": "4.23.0",
-  "notes": "Your own standard question set. Upload the questions you send prospects as a Word, PDF or text file, and every new estimate starts from them, in your order, with sub-questions and an opening line. Reorder any estimate's questions on its Question order card. When the prospect sends answers back, Upload answers reads their file or email, matches each answer to its question and converts units, and you confirm each one before the estimate updates.",
+  "version": "4.23.1",
+  "notes": "Fix: a research chat could keep flashing its New answer mark when a background task stamped its answer with a time ahead of the clock. Opening the answer now clears the mark for good, and every background task now reads the real clock before it saves a time.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -158,6 +158,10 @@
     {
       "version": "4.23.0",
       "notes": "Your own standard question set. Upload the questions you send prospects as a Word, PDF or text file, and every new estimate starts from them, in your order, with sub-questions and an opening line. Reorder any estimate's questions on its Question order card. When the prospect sends answers back, Upload answers reads their file or email, matches each answer to its question and converts units, and you confirm each one before the estimate updates."
+    },
+    {
+      "version": "4.23.1",
+      "notes": "Fix: a research chat could keep flashing its New answer mark when a background task stamped its answer with a time ahead of the clock. Opening the answer now clears the mark for good, and every background task now reads the real clock before it saves a time."
     }
   ]
 }

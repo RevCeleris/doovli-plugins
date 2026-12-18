@@ -415,7 +415,7 @@ details.skipped{margin-top:8px}details.skipped summary{cursor:pointer;font-weigh
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.23.0";
+const APP_VERSION="4.23.1";
 const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
@@ -1127,7 +1127,7 @@ function refreshChat(t,id){
   const log=box.querySelector(".chatlog");if(log){log.innerHTML=chatLogHtml(t,r);log.scrollTop=log.scrollHeight}
   const ctl=box.querySelector(".chatctl");if(ctl)ctl.innerHTML=chatCtlHtml(t,r);
 }
-async function markSeen(t,id){const k=rkey(t,id),doc=research[k];if(!doc||!hasUnseen(t,findRec(t,id)||{id}))return;try{await db.doc("research/"+k).update({seenAt:new Date().toISOString()})}catch(_){}}
+async function markSeen(t,id){const k=rkey(t,id),doc=research[k];if(!doc||!hasUnseen(t,findRec(t,id)||{id}))return;/* mark read at the later of now and the newest answer, so an answer stamped ahead of the clock cannot loop */const last=chatMsgs(t,id).filter(x=>x.role==="assistant"&&x.via==="web").pop();let s=new Date().toISOString();if(last&&last.at&&String(last.at)>s)s=String(last.at);try{await db.doc("research/"+k).update({seenAt:s})}catch(_){}}
 document.addEventListener("toggle",e=>{
   if(e.target.tagName!=="DETAILS")return;
   const box=e.target.closest("[data-chatbox]");
