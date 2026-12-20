@@ -60,7 +60,7 @@ main{padding:22px clamp(16px,3vw,36px) 120px}
 .stat{background:var(--surf);border-radius:12px;padding:10px 14px;min-width:130px}
 .stat b{display:block;font:800 24px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.stat span{font-size:12.5px;color:var(--muted)}
 .stat.g b{color:var(--ok)}
-.stat.gold{background:#ffc23d}.stat.gold b,.stat.gold span{color:#14213d}a.stat{text-decoration:none;cursor:pointer}a.stat:hover{filter:brightness(1.05)}a.stat:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+.stat.gold{background:#ffc23d}.stat.gold b,.stat.gold span{color:#14213d}.stat.blue{background:#2a4f9e}.stat.blue b,.stat.blue span{color:#fff}a.stat{text-decoration:none;cursor:pointer}a.stat:hover{filter:brightness(1.05)}a.stat:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
 .nav .tn,.nav .trow>button[data-topic] span.tn{flex:1 1 auto;min-width:0;text-align:left;white-space:normal;overflow:visible;text-overflow:clip}
 .nav small.wt{background:#ffc23d;color:#14213d;border-radius:999px;padding:0 7px;font-weight:700}aside .nav button[aria-current=true] small.wt{background:#14213d;color:#ffc23d}aside .nav button[aria-current=true] .tpri{color:#14213d}
 section.grp{margin-top:32px}
@@ -216,7 +216,7 @@ aside{--side:#2a4f9e;--sideline:#4467b3;--sideink:#ffffff;--sidemut:#d3ddf3;--si
 
 <script>
 {
-const APP_VERSION="1.31.0";
+const APP_VERSION="1.32.0";
 const TODAY=new Date();
 const ST={act:"Active",ref:"Reference",stale:"Stale",arch:"Archived"};
 const FORM={schedule:"Scheduled task",skill:"Skill",app:"Micro-app",checklist:"Checklist"};
@@ -316,6 +316,7 @@ function render(){
   const wHref=S.topic?(thub&&wN?thub.url:""):(wN?"#upn":"");
   const base=S.topic?[["",live.filter(c=>c.topics.includes(S.topic)).length,"items filed"]]:[["",tl.length,"topics"],["",live.length,"items filed"]];
   if(!S.topic||thub)base.push([wN?"gold":"",wN,S.topic?"waiting on you in this hub":"waiting on you",wHref]);
+  if(S.topic&&thub&&thub.url&&!isArchT(S.topic))tbStats.push(["blue","Go to hub",esc(thub.title||S.topic),thub.url]);
   $("stats").innerHTML=base.concat(tbStats).map(n=>n[3]?'<a class="stat '+n[0]+'" href="'+esc(n[3])+'"'+(n[3].charAt(0)==="#"?' data-jump="upn"':' target="_blank" rel="noopener"')+'><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></a>':'<div class="stat '+n[0]+'"><b>'+esc(n[1])+'</b><span>'+n[2]+'</span></div>').join("");
   renderUpdate();renderCheck();
   renderDesk();

@@ -1,4 +1,4 @@
 {
-  "version": "1.31.0",
-  "notes": "A topic page with no hub now has a Create hub for this topic button at the top. Press it and Claude builds the hub and notifies you when it is ready. Your topics, hubs and answers carry over."
+  "version": "1.32.0",
+  "notes": "A topic page with a hub now has a blue Go to hub card at the top, next to the Watching card. Click it to open that topic's hub. Your topics, hubs and answers carry over."
 }
