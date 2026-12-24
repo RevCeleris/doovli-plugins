@@ -212,7 +212,7 @@ function viewOverview(){
     tQ=tile("questions","Open questions",oq.length,oq[0]?oq[0].id+" "+oq[0].text:"None open","var(--acc)"),
     tT=tile("tbm","Timeback Machine™",tb.n?tb.hrs+" hrs":tg.n?tg.hrs+" hrs":"0",tb.n?"a week ready to approve"+(tb.usd?", about "+money(tb.usd)+" a year":""):tg.n?"a week given back":"Watching this topic for process changes","var(--you)"),
     tD=tile("decisions","Decisions made",ds.length,last?"Latest: "+last.decision:"None yet","var(--mkt)");
-  let o='<div class="tgroups"><div class="tgroup"><h2 class="tgh">Waiting on you</h2><div class="tiles2">'+tM+tQ+'</div></div><div class="tgroup"><h2 class="tgh" aria-hidden="true">&nbsp;</h2><div class="tiles2">'+tT+tD+'</div></div></div>';
+  let o='<div class="tgroups"><div class="tgroup"><h2 class="tgh">Highlights</h2><div class="tiles2">'+tM+tQ+'</div></div><div class="tgroup"><h2 class="tgh" aria-hidden="true">&nbsp;</h2><div class="tiles2">'+tT+tD+'</div></div></div>';
   const ls=arr(h.links).filter(x=>x&&ok(x.url));
   o+='<section class="card ql"><span class="lab" style="margin-right:6px">Quick links</span>'+(ls.length?ls.map(x=>'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label||x.url)+'</a>').join(""):'<span style="color:var(--muted);font-size:13.5px">Quick links appear here when Timeback Machine™ finds this topic\'s main page, website or GitHub repository.</span>')+'</section>';
   o+=waitHtml();
