@@ -16,6 +16,7 @@ CHECK MODE (runs on its schedule, once a day)
 2. Get document "settings/update" if it exists (note its version and its "dismissed" field).
 3. Write "settings/update" (op "set" if it does not exist, otherwise op "update" with if_version) with version, notes, url and history (the list of earlier versions and their notes, if the file has one) from the file, and checkedAt ISO now. Keep any existing "dismissed" value. Change nothing else.
 4. Send no notification. The tracker shows a notice with an "Update now" button when the version is newer than the one installed.
+5. If the run message starts "ACTIVITY ID: <id>" (my "Check for updates" button started it), read collection "activity" doc <id> and op "update" with if_version: status "done", finishedAt ISO now, result one short sentence: "Version <version> is ready. Update from the notice on the Dashboard." when it is newer than the version in "settings/update" field "installed", otherwise "You have the latest version."
 
 APPLY MODE (started by my "Update now" button; the message starts "ACTIVITY ID: <id>")
 1. Read version.json and tracker.html from the plugin's assets folder. Check that tracker.html contains const APP_VERSION="<version from version.json>". If it does not, stop, change nothing, and finish step 6 with status "failed" and the reason.

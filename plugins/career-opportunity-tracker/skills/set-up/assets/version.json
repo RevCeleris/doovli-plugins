@@ -1,6 +1,6 @@
 {
-  "version": "4.24.0",
-  "notes": "New: the Fractional tab has a Go/No-Go filter. Show only Go, only Conditional Go, both together, No-Go, or prospects not checked yet, with a count beside each choice.",
+  "version": "4.24.1",
+  "notes": "New: a Check for updates button beside the version number at the top of the page. It checks for a new version right away instead of waiting for the daily check, and the Update now notice appears on the Dashboard when one is ready.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -170,6 +170,10 @@
     {
       "version": "4.24.0",
       "notes": "New: the Fractional tab has a Go/No-Go filter. Show only Go, only Conditional Go, both together, No-Go, or prospects not checked yet, with a count beside each choice."
+    },
+    {
+      "version": "4.24.1",
+      "notes": "New: a Check for updates button beside the version number at the top of the page. It checks for a new version right away instead of waiting for the daily check, and the Update now notice appears on the Dashboard when one is ready."
     }
   ]
 }
