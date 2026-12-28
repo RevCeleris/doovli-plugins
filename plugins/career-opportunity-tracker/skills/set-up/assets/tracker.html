@@ -416,7 +416,7 @@ details.skipped{margin-top:8px}details.skipped summary{cursor:pointer;font-weigh
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.25.0";
+const APP_VERSION="4.25.1";
 const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
@@ -1567,9 +1567,12 @@ function renderSettings(){
   $("set-excl").value=(settings.exclusions||[]).join("\n");$("set-rules").value=settings.rules||DEFAULT_RULES_OUT;
   const hc=hubCfg();$("hs-on").checked=!!hc.enabled;
   const ad=settings.autoDeepCheck||{enabled:true,threshold:75,cap:3};$("ad-on").checked=ad.enabled!==false;$("ad-th").value=ad.threshold||75;$("ad-cap").value=ad.cap||3;
-  const pipes=hsOpts?hsOpts.pipes:(hc.pipeline?[[hc.pipeline,hc.pipelineLabel||hc.pipeline]]:[]),stages=hsOpts?hsOpts.stages:(hc.stage?[[hc.stage,hc.stageLabel||hc.stage]]:[]);
-  $("set-pipe").innerHTML=opt(pipes,hc.pipeline||"","Choose");$("set-stage").innerHTML=opt(stages,hc.stage||"","Choose");
+  fillHsMenus();
 }
+/* fills the HubSpot pipeline and stage menus; runs on its own after Load, because renderSettings skips while the form has focus */
+function fillHsMenus(){const hc=hubCfg(),ps=$("set-pipe"),ss=$("set-stage");if(!ps||!ss)return;const curP=ps.value||hc.pipeline||"",curS=ss.value||hc.stage||"";
+  const pipes=hsOpts?hsOpts.pipes:(hc.pipeline?[[hc.pipeline,hc.pipelineLabel||hc.pipeline]]:[]),stages=hsOpts?hsOpts.stages:(hc.stage?[[hc.stage,hc.stageLabel||hc.stage]]:[]);
+  ps.innerHTML=opt(pipes,curP,"Choose");ss.innerHTML=opt(stages,curS,"Choose");}
 $("hs-load").onclick=async()=>{
   if(!mcp){$("hs-msg").textContent="Connectors are not available on this page.";return}
   $("hs-msg").textContent="Loading...";
@@ -1578,7 +1581,7 @@ $("hs-load").onclick=async()=>{
     const res=(r&&r.results)||[],gp=n=>((res.find(x=>x.name===n)||{}).options||[]).map(o=>[String(o.value),String(o.label)]);
     hsOpts={pipes:gp("pipeline"),stages:gp("dealstage")};
     let hubId=hubCfg().hubId||"";try{const u=payloadOf(await mcp.callTool("HubSpot","get_user_details",{},{cache:false}));hubId=String((u&&(u.accountId||u.hubId))||hubId)}catch(_){}
-    hsOpts.hubId=hubId;renderSettings();$("hs-msg").textContent=hsOpts.pipes.length?"Loaded. Pick a pipeline and its first stage, then save.":"No pipelines came back.";
+    hsOpts.hubId=hubId;fillHsMenus();$("hs-msg").textContent=hsOpts.pipes.length?"Loaded. Pick a pipeline and its first stage, then save.":"No pipelines came back.";
   }catch(e){$("hs-msg").textContent=e&&e.code==="needs_reauth"?"Reconnect HubSpot in Settings, Connectors.":"Could not reach HubSpot. Is the connector on?"}
 };
 $("settings-form").addEventListener("submit",async e=>{e.preventDefault();$("set-msg").textContent="Saving";

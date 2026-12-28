@@ -1,6 +1,6 @@
 {
-  "version": "4.25.0",
-  "notes": "New: each Fractional prospect card links to the company's LinkedIn page next to Company site. The prospect search and the Go/No-Go deep check now save the page when they find it; until then the link searches LinkedIn for the company.",
+  "version": "4.25.1",
+  "notes": "Fix: after Load my pipelines from HubSpot, the Pipeline for new deals and Starting stage menus now fill in. Before, the page said the pipelines had loaded but left both menus empty.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -178,6 +178,10 @@
     {
       "version": "4.25.0",
       "notes": "New: each Fractional prospect card links to the company's LinkedIn page next to Company site. The prospect search and the Go/No-Go deep check now save the page when they find it; until then the link searches LinkedIn for the company."
+    },
+    {
+      "version": "4.25.1",
+      "notes": "Fix: after Load my pipelines from HubSpot, the Pipeline for new deals and Starting stage menus now fill in. Before, the page said the pipelines had loaded but left both menus empty."
     }
   ]
 }
