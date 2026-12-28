@@ -416,7 +416,7 @@ details.skipped{margin-top:8px}details.skipped summary{cursor:pointer;font-weigh
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.25.1";
+const APP_VERSION="4.26.0";
 const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
@@ -1006,7 +1006,7 @@ function fracCard(p){
     <div class="form">
       <label>Status<select data-k="status"${dis}>${opt(FSTAT.map(x=>[x[0],x[1]]),p.status||"new")}</select></label>
       <div class="row2"><label>Outreach date<input type="date" data-k="outreachDate" value="${esc(p.outreachDate||"")}"${dis}></label><label>Outreach method<select data-k="outreachMethod"${dis}>${opt(OUTMETHODS,p.outreachMethod||"Email")}</select></label></div>
-      <label>Lead offering<select data-k="offering"${dis}>${opt(OFFERS,p.offering||"","Not set")}</select></label>
+      <label>Lead offering<select data-k="offering"${dis}>${opt(OFFERS,p.offering||"","Not set")}</select>${!p.offering&&p.offeringSuggested&&OMAP[p.offeringSuggested]?`<span class="note">Suggested: ${esc(OMAP[p.offeringSuggested])}. Your pick, usually after a discovery call.</span>`:""}</label>
       ${STACKS.length?`<label>Proposed stack<select data-k="stack"${dis}>${opt(STACKS,p.stack||"","Not set")}</select></label>`:""}
       ${PARTNERS.length?`<div class="row2">${PARTNERS.map(t=>`<label>${esc(t.name)}<select data-pt="${esc(t.name)}"${dis}>${opt(PT_STATES,ptState(p,t.name))}</select></label>`).join("")}</div>`:""}
       <label>Primary ICP<select data-k="icpId"${dis}>${opt(icps.map(i=>[i.id,i.name]),p.icpId||"","Not set")}</select></label>
@@ -1104,7 +1104,7 @@ function hubspotBlock(p){
   if(pend&&pend.state==="error")inner=`<div class="rowb"><button class="btn sm" type="button" data-act="hs-check">Try again</button><span class="saved" style="color:var(--bad)">${esc(pend.msg)}</span></div>`;
   return `<div class="sect"><h4>HubSpot</h4>${inner}</div>`;
 }
-async function hsCheck(p){hsPending.set(p.id,{state:"checking"});renderFrac();try{let companyId=null,contactId=null;if(p.domain)companyId=await hsSearch("COMPANY","domain",domainOf(p.domain));if(!companyId)companyId=await hsSearch("COMPANY","name",p.company);const c=p.contact||{};if(c.email)contactId=await hsSearch("CONTACT","email",c.email.trim().toLowerCase());hsPending.set(p.id,{state:"confirm",companyId,contactId})}catch(e){hsPending.set(p.id,{state:"error",msg:hsErr(e)})}renderFrac()}
+async function hsCheck(p){hsPending.set(p.id,{state:"checking"});renderFrac();try{const sv=p.hubspot||{};let companyId=sv.companyId?String(sv.companyId):null,contactId=sv.contactId?String(sv.contactId):null;if(!companyId&&p.domain)companyId=await hsSearch("COMPANY","domain",domainOf(p.domain));if(!companyId)companyId=await hsSearch("COMPANY","name",p.company);const c=p.contact||{};if(!contactId&&c.email)contactId=await hsSearch("CONTACT","email",c.email.trim().toLowerCase());hsPending.set(p.id,{state:"confirm",companyId,contactId})}catch(e){hsPending.set(p.id,{state:"error",msg:hsErr(e)})}renderFrac()}
 async function hsCreate(p){
   const pend=hsPending.get(p.id)||{};hsPending.set(p.id,{...pend,state:"saving"});renderFrac();
   const hc=hubCfg(),pipeKey=hc.pipeline,stage=hc.stage;
@@ -1112,7 +1112,7 @@ async function hsCreate(p){
   try{
     if(!companyId){const props={name:p.company};if(p.domain)props.domain=domainOf(p.domain);companyId=createdId(await mcp.callTool("HubSpot","manage_crm_objects",{confirmationStatus:"CONFIRMED",createRequest:{objects:[{objectType:"companies",properties:props}]}},{cache:false}));if(!companyId)throw{code:"hs_failed",message:"no company id came back"}}
     const c=p.contact||{};
-    if(!contactId&&(c.name||c.email)){const parts=String(c.name||"").trim().split(/\s+/),props={};if(parts[0])props.firstname=parts[0];if(parts.length>1)props.lastname=parts.slice(1).join(" ");if(c.email)props.email=c.email.trim();if(c.title)props.jobtitle=c.title;contactId=createdId(await mcp.callTool("HubSpot","manage_crm_objects",{confirmationStatus:"CONFIRMED",createRequest:{objects:[{objectType:"contacts",properties:props,associations:[{targetObjectId:+companyId,targetObjectType:"COMPANY"}]}]}},{cache:false}))}
+    if(!contactId&&(c.name||c.email)){const parts=String(c.name||"").trim().split(/\s+/),props={};if(parts[0])props.firstname=parts[0];if(parts.length>1)props.lastname=parts.slice(1).join(" ");if(c.email)props.email=c.email.trim();if(c.title)props.jobtitle=c.title;if(c.linkedin&&/linkedin\.com\//i.test(c.linkedin))props.hs_linkedin_url=c.linkedin;contactId=createdId(await mcp.callTool("HubSpot","manage_crm_objects",{confirmationStatus:"CONFIRMED",createRequest:{objects:[{objectType:"contacts",properties:props,associations:[{targetObjectId:+companyId,targetObjectType:"COMPANY"}]}]}},{cache:false}))}
     const desc=[`ICP: ${icpLabel(p)}`,`Lead offering: ${OMAP[p.offering]||"not set"}`,`Proposed stack: ${p.stack||"not set"}`,p.title?`Job posting: ${p.title}`:"",p.fit?`Fit: ${p.fit}`:"","Signals:"].concat((p.signals||[]).map(s=>"- "+(s.date?s.date+": ":"")+s.text+(s.url?" ("+s.url+")":""))).concat(p.url?["Source: "+p.url]:[]).filter(Boolean).join("\n").slice(0,4000);
     const assoc=[{targetObjectId:+companyId,targetObjectType:"COMPANY"}];if(contactId)assoc.push({targetObjectId:+contactId,targetObjectType:"CONTACT"});
     const dealId=createdId(await mcp.callTool("HubSpot","manage_crm_objects",{confirmationStatus:"CONFIRMED",createRequest:{objects:[{objectType:"deals",properties:{dealname:dealName(p),pipeline:pipeKey,dealstage:stage,description:desc},associations:assoc}]}},{cache:false}));

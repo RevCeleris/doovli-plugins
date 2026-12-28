@@ -1,6 +1,6 @@
 {
-  "version": "4.25.1",
-  "notes": "Fix: after Load my pipelines from HubSpot, the Pipeline for new deals and Starting stage menus now fill in. Before, the page said the pipelines had loaded but left both menus empty.",
+  "version": "4.26.0",
+  "notes": "Change: the prospect search no longer picks your Lead offering. It saves a suggestion that shows under the Lead offering menu, and the choice stays yours, usually after a discovery call. Fix: Add deal to HubSpot reuses a company and contact already saved on the card instead of creating a second copy, and new HubSpot contacts get their LinkedIn link.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -182,6 +182,10 @@
     {
       "version": "4.25.1",
       "notes": "Fix: after Load my pipelines from HubSpot, the Pipeline for new deals and Starting stage menus now fill in. Before, the page said the pipelines had loaded but left both menus empty."
+    },
+    {
+      "version": "4.26.0",
+      "notes": "Change: the prospect search no longer picks your Lead offering. It saves a suggestion that shows under the Lead offering menu, and the choice stays yours, usually after a discovery call. Fix: Add deal to HubSpot reuses a company and contact already saved on the card instead of creating a second copy, and new HubSpot contacts get their LinkedIn link."
     }
   ]
 }
