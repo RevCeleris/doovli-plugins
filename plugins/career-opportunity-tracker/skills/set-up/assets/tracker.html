@@ -416,7 +416,7 @@ details.skipped{margin-top:8px}details.skipped summary{cursor:pointer;font-weigh
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.24.1";
+const APP_VERSION="4.25.0";
 const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
@@ -999,7 +999,7 @@ function fracCard(p){
       <div class="meta">${p.domain?`<span>${esc(p.domain)}</span>`:""}${p.size?`<span>${esc(p.size)}</span>`:""}${p.sector?`<span>${esc(p.sector)}</span>`:""}${p.foundDate?`<span>Found ${esc(fmt(p.foundDate))}</span>`:""}${p.lastVerified?`<span>Checked ${esc(fmt(p.lastVerified))}</span>`:""}</div>
       ${p.fit?`<p class="fit">${esc(p.fit)}</p>`:""}
       ${sigs.length?`<ul class="sigs">${sigs.map(x=>`<li>${x.date?`<span class="d">${esc(fmt(x.date))}</span> `:""}${esc(x.text)}${isUrl(x.url)?` <a href="${esc(x.url)}" target="_blank" rel="noopener">source</a>`:""}</li>`).join("")}</ul>`:""}
-      <div class="links">${isUrl(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Open the source</a>`:""}${p.domain?`<a href="https://${esc(p.domain)}" target="_blank" rel="noopener">Company site</a>`:""}${p.hubspot&&p.hubspot.url?`<a href="${esc(p.hubspot.url)}" target="_blank" rel="noopener">Open deal in HubSpot</a>`:""}</div>
+      <div class="links">${isUrl(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Open the source</a>`:""}${p.domain?`<a href="https://${esc(p.domain)}" target="_blank" rel="noopener">Company site</a>`:""}${isUrl(p.linkedinUrl)&&/linkedin\.com\//i.test(p.linkedinUrl)?`<a href="${esc(p.linkedinUrl)}" target="_blank" rel="noopener">LinkedIn page</a>`:(p.company?`<a href="https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(p.company)}" target="_blank" rel="noopener" title="Searches LinkedIn for this company">Find on LinkedIn</a>`:"")}${p.hubspot&&p.hubspot.url?`<a href="${esc(p.hubspot.url)}" target="_blank" rel="noopener">Open deal in HubSpot</a>`:""}</div>
       ${p.jd?`<details class="jd"><summary>Job description (carried over)</summary><textarea readonly aria-label="Job description">${esc(p.jd)}</textarea></details>`:""}
       ${gngBlock(p)}${outreachBlock(p)}${hubspotBlock(p)}${moveBlock("p",p)}
     </div>
