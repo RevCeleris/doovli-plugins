@@ -300,6 +300,7 @@ details.skipped{margin-top:8px}details.skipped summary{cursor:pointer;font-weigh
         <label class="wkf" for="f-status">Status<select id="f-status"></select></label>
         <label class="wkf" for="f-icp">ICP<select id="f-icp"></select></label>
         <label class="wkf" for="f-off">Offering<select id="f-off"></select></label>
+        <label class="wkf" for="f-gng">Go/No-Go<select id="f-gng"></select></label>
         <label class="wkf srch" for="f-q">Search<input id="f-q" type="search" placeholder="Company, signal, note" autocomplete="off"></label>
       </div>
       <div class="rowb"><button class="btn" id="toggle-addp" type="button">Add a prospect</button><label class="runnotes scope" for="frac-scope" hidden>Run for<select id="frac-scope"><option value="">All ICPs</option></select></label><button class="btn primary" id="run-frac" type="button" hidden>Run prospect search now</button></div>
@@ -415,7 +416,7 @@ details.skipped{margin-top:8px}details.skipped summary{cursor:pointer;font-weigh
 <script src="lib/xlsx-0.18.5.js"></script>
 <script>
 /* ================= constants ================= */
-const APP_VERSION="4.23.2";
+const APP_VERSION="4.24.0";
 const jdIsSum=j=>!!(j&&j.jd)&&/^Summary of the (posting|employer posting)/i.test(String(j.jd).trim());
 let T_JOBS="",T_FRAC="",T_ASSIST="",T_EMAIL="",T_UPDATE="";
 const JSTAT=[["new","New","p-new"],["reviewing","Reviewing","p-mid"],["applied","Applied","p-good"],["interviewing","Interviewing","p-good"],["offer","Offer","p-good"],["rejected","Rejected","p-done"],["not_pursuing","Not pursuing","p-done"],["withdrawn","Withdrawn","p-done"],["inactive","No longer active","p-done"]];
@@ -449,7 +450,7 @@ Cover letter: 4 to 6 short paragraphs of plain connected prose, opening with som
 let allActivity=[];let offer={},tasks={},suggestions=[],ieps=[],jobset={},jobs=[],prospects=[],icps=[],settings={},profile={},research={},activity=[],inbox=[];
 let db=null,mcp=null,sample=null,dl=null,canWrite=true;
 let curTab="dashboard";
-const F={j:{status:"active",type:"",iep:"",q:"",week:"",pre:""},p:{status:"active",icp:"",off:"",q:"",pre:""}};
+const F={j:{status:"active",type:"",iep:"",q:"",week:"",pre:""},p:{status:"active",icp:"",off:"",gng:"",q:"",pre:""}};
 const busy=new Map(),hsPending=new Map(),openJD=new Set(),openDocAdd=new Set(),openChats=new Set(),moving=new Map(),kindSel=new Map();
 const chatDraft={},chatLive={},chatCtl={},chatNote={};
 const timers={};
@@ -941,11 +942,15 @@ $("addjob-form").addEventListener("submit",async e=>{
 });
 
 /* ================= FRACTIONAL ================= */
+/* Go/No-Go verdict as a filter key: go, cond, no, or none when not checked yet */
+const gngKey=p=>{const v=String((p.goNoGo&&p.goNoGo.verdict)||"").trim();return !v?"none":/^no/i.test(v)?"no":/cond/i.test(v)?"cond":"go"};
+const gngOk=(p,f)=>!f||(f==="goany"?["go","cond"].includes(gngKey(p)):gngKey(p)===f);
 function pMatch(p){
   const f=F.p,s=p.status||"new";
   if(f.pre&&PRE[f.pre]){if(!PRE[f.pre][1](p))return false;if(f.q){const sig=(p.signals||[]).map(x=>x.text).join(" ");return [p.company,p.domain,p.title,p.fit,p.notes,sig,p.icpName].join(" ").toLowerCase().includes(f.q)}return true}
   if(f.icp==="__multi"){if(!multi(p))return false}else if(f.icp&&!icpList(p).some(i=>i.id===f.icp)&&p.icpId!==f.icp)return false;
   if(f.off&&p.offering!==f.off)return false;
+  if(!gngOk(p,f.gng))return false;
   if(f.q){const sig=(p.signals||[]).map(x=>x.text).join(" ");if(![p.company,p.domain,p.title,p.fit,p.notes,sig,p.icpName].join(" ").toLowerCase().includes(f.q))return false}
   if(f.status==="all")return true;
   if(f.status==="active")return !FDONE.includes(s)&&s!=="won";
@@ -958,6 +963,7 @@ function renderFrac(){fillScope("frac-scope",icps,"All ICPs");
   $("f-status").innerHTML=opt([["active","Active"],["all","All"],["closed","Closed out"]].concat(FSTAT.map(s=>[s[0],s[1]])),F.p.status);
   $("f-icp").innerHTML=`<option value="">All ICPs</option><option value="__multi"${F.p.icp==="__multi"?" selected":""}>Covers more than one</option>`+icps.map(i=>`<option value="${esc(i.id)}"${i.id===F.p.icp?" selected":""}>${esc(i.name)}</option>`).join("");
   $("f-off").innerHTML=`<option value="">All offerings</option>`+OFFERS.map(([k,l])=>`<option value="${k}"${k===F.p.off?" selected":""}>${l}</option>`).join("");
+  {const n=k=>prospects.filter(p=>gngOk(p,k)).length;$("f-gng").innerHTML=[["","All verdicts"],["goany","Go and Conditional Go"],["go","Go"],["cond","Conditional Go"],["no","No-Go"],["none","Not checked yet"]].map(([k,l])=>`<option value="${k}"${k===F.p.gng?" selected":""}>${l}${k?` (${n(k)})`:""}</option>`).join("")}
   $("ap-icp").innerHTML=icps.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join("")||`<option value="">No ICPs yet</option>`;
   preBar("p");if(!prospects.length){$("frac-list").innerHTML=`<div class="empty">No prospects yet. The prospect search adds them each Monday and Thursday.</div>`;return}
   preBar("p");const shown=prospects.filter(pMatch).sort((a,b)=>(b.foundDate||"").localeCompare(a.foundDate||"")||(+b.score||0)-(+a.score||0)||String(a.company).localeCompare(b.company));
@@ -966,6 +972,7 @@ function renderFrac(){fillScope("frac-scope",icps,"All ICPs");
 $("f-status").onchange=e=>{F.p.pre="";F.p.status=e.target.value;renderFrac()};
 $("f-icp").onchange=e=>{F.p.pre="";F.p.icp=e.target.value;renderFrac()};
 $("f-off").onchange=e=>{F.p.pre="";F.p.off=e.target.value;renderFrac()};
+$("f-gng").onchange=e=>{F.p.pre="";F.p.gng=e.target.value;renderFrac()};
 $("f-q").oninput=e=>{F.p.q=e.target.value.trim().toLowerCase();renderFrac()};
 
 function fracCard(p){

@@ -1,6 +1,6 @@
 {
-  "version": "4.23.2",
-  "notes": "Fix: when Tailor or an outreach draft fails, the message now says why, and a failed Tailor keeps its reason on the job card until the next try, so a problem can be traced instead of guessed.",
+  "version": "4.24.0",
+  "notes": "New: the Fractional tab has a Go/No-Go filter. Show only Go, only Conditional Go, both together, No-Go, or prospects not checked yet, with a count beside each choice.",
   "url": "https://www.doovli.app/",
   "history": [
     {
@@ -166,6 +166,10 @@
     {
       "version": "4.23.2",
       "notes": "Fix: when Tailor or an outreach draft fails, the message now says why, and a failed Tailor keeps its reason on the job card until the next try, so a problem can be traced instead of guessed."
+    },
+    {
+      "version": "4.24.0",
+      "notes": "New: the Fractional tab has a Go/No-Go filter. Show only Go, only Conditional Go, both together, No-Go, or prospects not checked yet, with a count beside each choice."
     }
   ]
 }
