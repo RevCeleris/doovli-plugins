@@ -1,4 +1,4 @@
 {
-  "version": "1.32.0",
-  "notes": "A topic page with a hub now has a blue Go to hub card at the top, next to the Watching card. Click it to open that topic's hub. Your topics, hubs and answers carry over."
+  "version": "1.33.0",
+  "notes": "You can now star a topic as high priority right at the top of its topic page, and at the top of its hub page. The two stars stay in step within a few minutes. The version number now shows as plain text instead of in an outlined badge. Your topics, hubs and answers carry over."
 }
